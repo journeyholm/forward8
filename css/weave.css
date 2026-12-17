@@ -5,8 +5,9 @@
 .vw:hover,.vw:focus{background:rgba(124,58,237,.1);outline:none}
 .vw:focus-visible{outline:3px solid #7c3aed;outline-offset:1px}
 .wv-off .vw{border-bottom:none;cursor:auto;background:none}
-.lens-on .cr{background:#fff3c4;box-shadow:inset 0 -2px 0 #f59e0b;border-radius:3px;cursor:pointer}
-.lens-on .cr:hover,.lens-on .cr:focus{background:#ffe58a;outline:none}
+/* the orange line is a background, not a box-shadow: Firefox stretches an inset shadow across the whole reading box */
+.lens-on .cr{background:linear-gradient(#f59e0b,#f59e0b) 0 100%/100% 2px no-repeat #fff3c4;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:3px;cursor:pointer}
+.lens-on .cr:hover,.lens-on .cr:focus{background-color:#ffe58a;outline:none}
 .lens-on .cr:focus-visible{outline:3px solid #f59e0b}
 .lens-on .cr[data-cri]::before{content:attr(data-cri);font-size:.8em;margin-right:3px}
 .wv-off .cr,.lens-on .cr.cr-wait{background:none!important;box-shadow:none!important;cursor:auto}
@@ -93,7 +94,7 @@
 
 /* ---- accessibility settings ---- */
 body.a11y-contrast .vw{border-bottom-color:#000}
-body.a11y-contrast .lens-on .cr{background:#fde047;box-shadow:inset 0 -3px 0 #000}
+body.a11y-contrast .lens-on .cr{background:linear-gradient(#000,#000) 0 100%/100% 3px no-repeat #fde047}
 body.a11y-contrast .wv-pop{border:3px solid #000}
 body.a11y-contrast .wv-day{border-color:#000}
 body.a11y-motion .wv-pop{animation:none}

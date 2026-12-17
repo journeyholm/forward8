@@ -7,7 +7,7 @@ Double-click `index.html`. It opens in your browser and works right from the fol
 
 ## Put it on GitHub Pages
 1. Create a new **public** repository on GitHub (for example, `forward-quest`).
-2. Click **Add file → Upload files** and drag in everything inside this folder: `index.html`, `README.md`, and the `css` and `js` folders. Keep the folder structure.
+2. Click **Add file → Upload files** and drag in everything inside this folder: `index.html`, `README.md`, and the `css`, `fonts`, and `js` folders. Keep the folder structure.
 3. Click **Commit changes**.
 4. Go to **Settings → Pages**. Under "Branch," choose `main` and `/ (root)`, then click **Save**.
 5. After about a minute, your link appears at the top of that page: `https://YOUR-USERNAME.github.io/forward-quest/`
@@ -207,6 +207,7 @@ Based on Wisconsin DPI's published test design, blueprint, accessibility guide, 
 - `js/data/lessons2.js`: Quests 4–7, the DPI short-write rubrics, Writing Studio outlines, and 3-point models
 - `js/data/lessons3.js`: Quests 8–12 (Writable poetry and prose sets)
 - `js/game-core.js`: shared bonus-game pieces (loadouts, Comeback questions, stars, personal bests, effects)
+- `js/stickers.js` + `js/sticker-art.js` + `css/stickers.css`: the Sticker Book, sticker sets, page backgrounds, and the look of the Shop and Trophy Case
 - `js/progress.js`: save slots, progress codes, coin shop and companions, spaced review
 - `js/boss.js`: World Boss battles
 - `js/surgeon.js`: Paragraph Surgeon puzzles and game
@@ -222,7 +223,7 @@ Based on Wisconsin DPI's published test design, blueprint, accessibility guide, 
 
 Content note: DPI passages and prompts appear as published by Wisconsin DPI for practice. The Writable texts (Owen, Pope, Crane) are public domain. Question wording is adapted throughout. "Bonus" and "warm-up" items are teacher-made, and so is everything in Quests 13–17. The facts in the lighthouse article (the Fresnel lens in 1822, its 20+ mile range versus 8–12 miles before, the Life-Saving Service in 1878, the Coast Guard in 1915, and the Apostle Islands having the most lighthouses in the National Park System) were checked against National Park Service and U.S. Coast Guard history pages. The 1939 Lighthouse Service merger is also Coast Guard history. The story's characters and the Sand Rock light are fictional.
 
-## Economy v2: rewards, badges, critters, My Room, Buddy
+## Economy v2: rewards, badges, critters, Sticker Book, Buddy
 
 **Design goal: most coins come from learning, and the best stuff needs stars.**
 
@@ -237,15 +238,15 @@ Content note: DPI passages and prompts appear as published by Wisconsin DPI for 
 | Bonus games | about score ÷ 5 | 🎮 Play |
 | Bosses | 1,500 first win; repeat wins drop (300 → 200 → 100 → 50 minimum) plus a small combo bonus | 🎮 Play |
 | Surgeon cases | full the first time, half on repeats | 🎮 Play |
-| 🏅 Badges | 100–500 each, one time | Milestones |
+| 🏅 Badges | 100–1,000 each, one time | Milestones |
 
-- **🏠 Me page:**
-  - **My Room:** 10 decor spots filled with *Room Decor* items from the Shop. Your Buddy sits on the pet bed, shinies and badges are shown off, and your avatar stands in the middle.
+- **📒 Me page:**
+  - **Sticker Book:** 4 pages to decorate (see "Sticker Book + map scores" below). It replaced My Room.
   - **Where My Coins Came From:** shows the 📚 learning vs. 🎮 play split.
-  - **Trophy Case:** 20 badges, each with a progress bar.
+  - **Trophy Case:** 22 badges, each with a progress bar.
 - **⭐ Star gates:**
-  - Top avatars, themes, companions, and some decor need stars as well as coins. For example, the Dragon needs 10★ and the Crown needs 25★.
-  - **Legend** needs 30★ plus the *Star Collector* badge. **Boss Slayer** needs a boss badge.
+  - Top avatars, themes, companions, stickers, and backgrounds need stars as well as coins. For example, the Dragon needs 10★ and the Crown needs 25★.
+  - **Legend** needs 30★ plus the *Star Student* badge. **Boss Slayer** needs a boss badge.
   - Coins alone can't buy the best items; learning progress can.
 - **🐾 Critters:**
   - **Evolve:** 3 copies of a critter make it ✨shiny (you keep 1).
@@ -255,16 +256,14 @@ Content note: DPI passages and prompts appear as published by Wisconsin DPI for 
   - Any collected critter can be your Buddy. It sits beside your practice questions and reacts to your answers.
   - It gives **1 hint per session** (2 if it's shiny). A hint crosses out one wrong answer, or gives a strategy tip on other question types. That question then pays 70 instead of 100.
   - Hints are hidden in Test-Day Mode. Shop companions keep their separate game perks.
-- **Saves:** all new data (ledger, badges, shinies, dust, Buddy, room, weak standards) goes into save slots and FQ1 progress codes.
+- **Saves:** all new data (ledger, badges, shinies, dust, Buddy, Sticker Book, weak standards) goes into save slots and FQ1 progress codes.
 
 ### Economy v2.1 (polish pass)
 - **📌 Goals:**
-  - Pin any shop item to save up for it. The goal shows at the top of the Shop, on 🏠 Me, and in the new **🪙 Coin Report** on every session's results screen.
+  - Pin any shop item to save up for it. The goal shows at the top of the Shop, on 📒 Me, and in the new **🪙 Coin Report** on every session's results screen.
   - The Shop also suggests the 3 items you're closest to ("almost there"), with coin and star progress bars.
 - **Shop filters:** All / Can buy now / Locked / Owned, plus jump buttons for each category (they stay at the top while you scroll).
   - Locked items now show a clear "Earn N ★" panel with a progress bar. It no longer covers the item.
-  - Decor cards show which room spot they go in.
-- **My Room:** tap any spot to swap between the decor you own, or to empty it. Items you don't own yet show their price.
 - **💞 Buddy friendship:**
   - Hearts grow only from first-try correct answers made with that Buddy (at 3, 10, 20, 35 and 55 answers). At 5 hearts the Buddy wears a 👑 and you earn the *Best Buddies* badge (+300).
   - Friendship is cosmetic: it gives no extra hints and no extra coins per answer.
@@ -333,6 +332,28 @@ Built for 8th graders: plain words, a clear "what do I do now?" everywhere.
 ## Fit & browser fixes
 - **Short screens:** on windows 820px tall or less (typical Chromebook once the browser bars are counted), the header, step bar, tip and simulator bars shrink. Under 680px the simulator title bar hides. The passage and question area is ~30% taller at 1366×657, and the home screen fits and scrolls if needed.
 - **Firefox:** removed `:has()` selectors, which older Firefox doesn't support; an unsupported one there broke the whole Off-mode hiding rule. Sorting-question cards are no longer `<button>`s, which Firefox can't drag. They also work by keyboard now (Enter/Space on a card, then on a box). All JavaScript parses as ES2019 (Firefox 2019+).
+
+### Firefox test + display fixes
+Tested in Firefox 162 (all 25 days and all 17 sessions, the reading tools, games, saving and class links). These fixes are in `css/style.css` and `css/weave.css` only:
+- **Craft Lens:** the orange line now stays under the marked words in Firefox. It is drawn as a background, because Firefox stretches an inset `box-shadow` across the whole reading box.
+- **Top bar:** fits from 320px to 1920px wide, with or without the timer. Long names are shortened with "…". On phones, coins and buttons are on the top row and the menu is below, and the streak count is hidden.
+- **Large text and the readable font:** the "✕ Map" button stays on the screen. The day title shortens first.
+- **Arcade on phones:** one card per row, so the game names aren't cut off.
+- **Me page:** the coin bars all start at the left.
+- **Game-over screens:** the prize critter's name and "Your best" are now dark text on their light backgrounds.
+- **Café Rush:** the whole menu sign shows on Chromebook-size screens. On phones the sign is hidden and all five foods fit.
+
+### Sticker Book + map scores
+- **📒 Sticker Book (Me page):** 4 pages, up to 24 stickers on each.
+  - Tap a sticker to stick it, or drag it onto the page. On the page, stickers can be moved, turned, resized, flipped, moved to the front, or peeled off. Undo goes back 20 steps.
+  - Keyboard: Tab to a sticker, arrow keys to move, `+` / `-` to resize, `[` / `]` to turn, Delete to peel off.
+  - A sticker can be used as many times as the student wants. There are 4 free starter stickers. Every critter a student collects and every badge a student earns is also a sticker.
+- **🌟 Stickers in the Shop:** 9 sets of 6 (54 stickers). Finishing a set wins a holo bonus sticker. Some stickers have a glitter or holo finish.
+- **🖼️ Backgrounds:** 11 drawn scenes: 2 are free and 9 are in the Shop.
+- **Card colors in the Shop:** Common, Rare, Epic, and Legendary come from the price and the stars an item needs. They do not change how an item works.
+- **Old saves and codes still work.** Everything bought for My Room is now a sticker or a background, and decorated rooms are placed on page 1. Never rename an `rm-` id in `js/sticker-art.js`: that is how old purchases are found.
+- **🏆 Trophy Case:** badges are Bronze (100–150 coins), Silver (200–300), or Gold (500–1,000), with a "How do badges work?" box for students. *Interior Designer* became *Sticker Artist* (use 8 different stickers), and *Set Finisher* (finish one sticker set, +300) is new.
+- **🗺️ Scores on the Session Map:** every finished session card and Daily Plan day shows its score. It is the percent right on the first try, the same number as the Results screen. A day counts only that day's questions, and a session card counts every question answered in the session, so the two can differ. Green is 80%+, orange is 50–79%, red is under 50%.
 
 ## Fit every screen + full proofread (v4)
 - **Every device:**

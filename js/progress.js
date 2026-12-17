@@ -98,8 +98,9 @@ FQ.Slots = {
   remove(n) { try { localStorage.removeItem(SLOT_KEY(n)); } catch (e) { } }
 };
 FQ.restore = st => {
-  const keep = ['player', 'coins', 'earned', 'streak', 'bestStreak', 'testMode', 'results', 'critters', 'shop', 'review', 'warmups', 'bosses', 'best', 'surgeon', 'reviewMastered', 'ledger', 'badges', 'shiny', 'dust', 'buddy', 'room', 'weakStd', 'goal', 'friend', 'seenHelp', 'learnLog', 'rehearsalTM'];
+  const keep = ['player', 'coins', 'earned', 'streak', 'bestStreak', 'testMode', 'results', 'critters', 'shop', 'review', 'warmups', 'bosses', 'best', 'surgeon', 'reviewMastered', 'ledger', 'badges', 'shiny', 'dust', 'buddy', 'room', 'book', 'weakStd', 'goal', 'friend', 'seenHelp', 'learnLog', 'rehearsalTM'];
   keep.forEach(k => { if (st[k] !== undefined) FQ.state[k] = st[k]; });
+  if (!st.book) { delete FQ.state.book; FQ.state.room = st.room || {}; }   // older saves: the Sticker Book is built from what was in My Room
   FQ.state.startedAt = new Date();
   FQ.ensureState(); FQ.run = null; FQ.applyShop();
 };
@@ -117,7 +118,7 @@ FQ.Code = {
       const gym = (x.gym || []), talk = (x.talk || []);
       r[L.id] = [x.stars || 0, items, gym.map(g => g.k + (g.ok ? 1 : 0)).join('.'), talk.filter(t => t.ok).length + '/' + talk.length, x.boxes || 0, (x.opened || []).join(','), x.game ? (x.game.win ? 1 : 0) : -1, x.rematch ? x.rematch.correct + '/' + x.rematch.total : '', x.perfectPaid ? 1 : 0];
     });
-    const o = { v: 1, n: S.player, c: S.coins, e: S.earned, k: S.critters, b: S.best, s: S.shop, rv: S.review, w: S.warmups, x: S.bosses, sg: S.surgeon, m: S.reviewMastered || 0, lg: S.ledger, bd: S.badges, sh: S.shiny, du: S.dust, bu: S.buddy, rm: S.room, ws: S.weakStd, bs: S.bestStreak, gl: S.goal || null, fr: S.friend || {}, hp: S.seenHelp ? 1 : 0, ll: (() => { const g = S.learnLog || {}, n = o => Object.keys(o || {}).length; return [n(g.w), Object.keys(g.c || {}).filter(k => k.charAt(0) !== '✓').length, n(g.t), n(g.q), (g.tr || {}).ok || 0, (g.tr || {}).n || 0]; })(), r };
+    const o = { v: 1, n: S.player, c: S.coins, e: S.earned, k: S.critters, b: S.best, s: S.shop, rv: S.review, w: S.warmups, x: S.bosses, sg: S.surgeon, m: S.reviewMastered || 0, lg: S.ledger, bd: S.badges, sh: S.shiny, du: S.dust, bu: S.buddy, rm: S.book ? undefined : S.room, sb: FQ.Stickers.pack() || undefined, ws: S.weakStd, bs: S.bestStreak, gl: S.goal || null, fr: S.friend || {}, hp: S.seenHelp ? 1 : 0, ll: (() => { const g = S.learnLog || {}, n = o => Object.keys(o || {}).length; return [n(g.w), Object.keys(g.c || {}).filter(k => k.charAt(0) !== '✓').length, n(g.t), n(g.q), (g.tr || {}).ok || 0, (g.tr || {}).n || 0]; })(), r };
     const json = JSON.stringify(o);
     if (window.LZString) { const z = LZString.compressToEncodedURIComponent(json); return 'FQ2.' + z + '.' + sum(z); }
     const body = b64(json);
@@ -131,7 +132,7 @@ FQ.Code = {
     try { o = m[1] === '2' ? JSON.parse(LZString.decompressFromEncodedURIComponent(m[2])) : JSON.parse(unb64(m[2])); }
     catch (e) { throw new Error('This code is incomplete. Copy the whole code again.'); }
     if (!o) throw new Error('This code is incomplete. Copy the whole code again.');
-    const st = { player: o.n, coins: o.c, earned: o.e, critters: o.k || {}, best: o.b || {}, shop: o.s, review: o.rv || {}, warmups: o.w || 0, bosses: o.x || {}, surgeon: o.sg, reviewMastered: o.m || 0, ledger: o.lg || {}, badges: o.bd || {}, shiny: o.sh || {}, dust: o.du || 0, buddy: o.bu || null, room: o.rm || {}, weakStd: o.ws || {}, bestStreak: o.bs || 0, goal: o.gl || null, friend: o.fr || {}, seenHelp: !!o.hp, results: {}, learnLog: (() => { const a = o.ll || [], fill = (k, n) => { const x = {}; for (let i = 0; i < (n || 0); i++) x[k + i] = 1; return x; }; return { w: fill('w', a[0]), c: fill('c', a[1]), t: fill('t', a[2]), q: fill('q', a[3]), tr: { ok: a[4] || 0, n: a[5] || 0 }, fromCode: 1 }; })() };
+    const st = { player: o.n, coins: o.c, earned: o.e, critters: o.k || {}, best: o.b || {}, shop: o.s, review: o.rv || {}, warmups: o.w || 0, bosses: o.x || {}, surgeon: o.sg, reviewMastered: o.m || 0, ledger: o.lg || {}, badges: o.bd || {}, shiny: o.sh || {}, dust: o.du || 0, buddy: o.bu || null, room: o.rm || {}, book: FQ.Stickers.unpack(o.sb) || undefined, weakStd: o.ws || {}, bestStreak: o.bs || 0, goal: o.gl || null, friend: o.fr || {}, seenHelp: !!o.hp, results: {}, learnLog: (() => { const a = o.ll || [], fill = (k, n) => { const x = {}; for (let i = 0; i < (n || 0); i++) x[k + i] = 1; return x; }; return { w: fill('w', a[0]), c: fill('c', a[1]), t: fill('t', a[2]), q: fill('q', a[3]), tr: { ok: a[4] || 0, n: a[5] || 0 }, fromCode: 1 }; })() };
     Object.entries(o.r || {}).forEach(([lid, a]) => {
       const L = FQ.lessons.find(l => l.id === lid); if (!L) return;
       const items = {};

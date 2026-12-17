@@ -278,6 +278,11 @@ FQ.Weave = (() => {
     if (!ids.length && D.items) ids = D.items;   // a day of only ⭐ questions (a writing Plan day) needs all of them
     return ids.length > 0 && ids.every(id => r.items[id] && r.items[id].status !== 'retry');
   }
+  // a finished day's score: the same first-try percent as its Results screen (only that day's questions count)
+  function dayScore(D) {
+    const r = FQ.state.results[D.L], recs = Object.values(r.items).filter(x => x.status !== 'retry' && (!D.items || D.items.includes(x.id)));
+    const ok = recs.filter(x => x.status === 'ok').length; return { ok, n: recs.length, pct: recs.length ? Math.round(ok / recs.length * 100) : 0 };
+  }
   function dayTitle(D) {
     if (!D.L || D.rehearsal) return '🎭 ' + (D.label || 'Dress Rehearsal');
     const L = lessonOf(D.L); return `${L.icon} ${L.title}`;
@@ -346,9 +351,9 @@ FQ.Weave = (() => {
     return `<section class="wv-plan" aria-label="Daily Plan"><div class="wv-plan-head"><h2>📅 Daily Plan <small>10 minutes a day · 5 weeks</small></h2>
       <div class="wv-prog" title="${nDone} of ${FQ.days.length} days done"><div class="wv-progbar" role="progressbar" aria-valuemin="0" aria-valuemax="${FQ.days.length}" aria-valuenow="${nDone}" aria-label="Days done"><i style="width:${pct}%"></i></div><b>${nDone}/${FQ.days.length}</b> days</div><span>Tap your day. ${today ? `Your teacher picked <b>Day ${today}</b>.` : 'Not sure? Ask your teacher which day it is.'}</span></div>
       <div class="wv-weeks">${FQ.dayWeeks.map((w, wi) => { const wd = FQ.days.filter(d => d.n >= w[0] && d.n <= w[1]), wkDone = wd.length && wd.every(dayDone); return `<div class="wv-week"><div class="wv-wk ${wkDone ? 'wkdone' : ''}">Week ${wi + 1}${wkDone ? '<span title="Week complete!">🏅</span>' : ''}</div><div class="wv-days">${wd.map(d => {
-        const done = dayDone(d), soon = !playable(d), isToday = today === d.n || (!today && d === firstOpen);
+        const done = dayDone(d), soon = !playable(d), isToday = today === d.n || (!today && d === firstOpen), sc = done ? dayScore(d) : null;
         return `<button class="wv-day ${done ? 'done' : ''} ${soon ? 'soon' : ''} ${isToday ? 'today' : ''} ${d.items ? 'woven' : ''} ${d.rehearsal ? 'rehearsal' : ''}" data-day="${d.n}" ${soon ? 'aria-disabled="true"' : ''} title="${esc(strip(dayTitle(d)))}${dayPart(d) ? ' · ' + esc(dayPart(d)) : ''}">
-          ${isToday ? `<span class="wv-flag">${today ? '📌 Today' : '▶ Next'}</span>` : ''}<b>Day ${d.n}</b><span class="wv-dt">${esc(dayTitle(d))}</span><small>${done ? '✔ Done' : soon ? 'Coming soon' : d.rehearsal ? esc(lessonOf(d.L).title) + ' · test day practice' : esc(dayPart(d) || 'Full session')}</small></button>`;
+          ${isToday ? `<span class="wv-flag">${today ? '📌 Today' : '▶ Next'}</span>` : ''}<b>Day ${d.n}</b>${sc ? `<span class="wv-pct ${FQ.scoreLevel(sc.pct)}" title="${sc.ok} of ${sc.n} right on the first try">${sc.pct}%</span>` : ''}<span class="wv-dt">${esc(dayTitle(d))}</span><small>${done ? `✔ Done · ${sc.ok} of ${sc.n} right` : soon ? 'Coming soon' : d.rehearsal ? esc(lessonOf(d.L).title) + ' · test day practice' : esc(dayPart(d) || 'Full session')}</small></button>`;
       }).join('')}</div></div>`; }).join('')}</div></section>`;
   }
   function bindPlan(root) {

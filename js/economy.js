@@ -1,5 +1,5 @@
 /* Forward Quest — economy v2: coin ledger (learning vs. play), badges & trophy case, critter evolution + dust,
-   My Room (home base decor), lesson buddy (any collected critter), star-gated shop items.
+   the Sticker Book page (the book itself is js/stickers.js), lesson buddy (any collected critter), star-gated shop items.
    Balance goal: ~75%+ of coins come from learning; games are a bonus, never the main income. */
 window.FQ = window.FQ || {};
 
@@ -60,7 +60,8 @@ FQ.badges = [
   { id: 'collectall', e: '🏆', n: 'Completionist', d: 'Collect all 22 critters.', coins: 1000, prog: () => [Object.keys(FQ.state.critters).length, 22] },
   { id: 'shiny', e: '✨', n: 'Shiny Hunter', d: 'Evolve a critter into its shiny form.', coins: 200, prog: () => [Object.keys(FQ.state.shiny || {}).length, 1] },
   { id: 'bff', e: '💞', n: 'Best Buddies', d: 'Reach 5 hearts with a Buddy (answer questions right on the first try with your Buddy).', coins: 300, prog: () => [Math.max(0, ...Object.values(FQ.state.friend || {}).map(v => FQ.Friend.hearts(v))), 5] },
-  { id: 'decor', e: '🏠', n: 'Interior Designer', d: 'Decorate 5 spots in My Room.', coins: 100, prog: () => [Object.keys((FQ.state.room || {})).length, 5] }
+  { id: 'decor', e: '🎨', n: 'Sticker Artist', d: 'Use 8 different stickers in your Sticker Book.', coins: 100, prog: () => [FQ.Stickers.kindsUsed(), 8] },
+  { id: 'stickerset', e: '📒', n: 'Set Finisher', d: 'Collect every sticker in one set from the Shop.', coins: 300, prog: () => [FQ.StickerArt.SETS.filter(FQ.Stickers.setDone).length, 1] }
 ];
 FQ.checkBadges = (quiet) => {
   const S = FQ.ensureState(); S.badges = S.badges || {};
@@ -68,7 +69,7 @@ FQ.checkBadges = (quiet) => {
   fresh.forEach((b, i) => {
     S.badges[b.id] = new Date().toLocaleDateString();
     if (window.award) award(b.coins, null, '', 'badges');
-    if (!quiet) setTimeout(() => { const t = document.createElement('div'); t.className = 'badge-pop'; t.innerHTML = `<span>${b.e}</span><div><small>BADGE UNLOCKED</small><b>${FQ.esc(b.n)}</b><em>+${b.coins} 🪙</em></div>`; document.body.appendChild(t); FQ.say && FQ.say(`Badge unlocked: ${b.n}`); setTimeout(() => t.remove(), 3600); }, 600 + i * 1200);
+    if (!quiet) setTimeout(() => { const t = document.createElement('div'); t.className = 'badge-pop'; t.innerHTML = `${FQ.StickerArt.html('bd-' + b.id)}<div><small>BADGE UNLOCKED</small><b>${FQ.esc(b.n)}</b><em>+${b.coins} 🪙</em></div>`; document.body.appendChild(t); FQ.StickerArt.paint(t); FQ.say && FQ.say(`Badge unlocked: ${b.n}`); setTimeout(() => t.remove(), 3600); }, 600 + i * 1200);
   });
   return fresh;
 };
@@ -89,25 +90,6 @@ FQ.critterCard = (c, owned) => {
       ${n >= 2 ? `<button class="cbtn" data-recycle="${c.id}">♻️ +${FQ.dustValue[c.r]} dust</button>` : ''}`
       : FQ.dustCost[c.r] != null ? `<button class="cbtn" data-craft="${c.id}" ${(S.dust || 0) >= FQ.dustCost[c.r] ? '' : 'disabled'}>🔮 Craft: ${FQ.dustCost[c.r]} dust</button>` : '<small>Only from boxes!</small>'}</div></div>`;
 };
-
-/* ---------------- My Room ---------------- */
-FQ.roomSpots = {
-  wall: { n: 'Wallpaper', x: 0, y: 0 }, window: { n: 'Window view', x: 66, y: 12 }, poster: { n: 'Poster', x: 14, y: 12 },
-  shelf: { n: 'Bookshelf', x: 4, y: 52 }, desk: { n: 'Desk', x: 36, y: 56 }, seat: { n: 'Seat', x: 58, y: 66 },
-  plant: { n: 'Plant', x: 86, y: 58 }, rug: { n: 'Rug', x: 40, y: 84 }, lamp: { n: 'Lamp', x: 30, y: 44 }, pet: { n: 'Buddy bed', x: 74, y: 80 }
-};
-FQ.decor = [
-  ['wall-stripes', 'wall', '🟨', 'Sunny Stripes', 300, 0], ['wall-stars', 'wall', '🌌', 'Starry Night Sky', 700, 8], ['wall-brick', 'wall', '🧱', 'Brick Loft', 500, 0], ['wall-forest', 'wall', '🌿', 'Leafy Jungle', 900, 15],
-  ['win-city', 'window', '🌆', 'City View', 300, 0], ['win-lake', 'window', '🏞️', 'Lake View', 400, 0], ['win-space', 'window', '🪐', 'Space Station View', 1200, 20],
-  ['po-map', 'poster', '🗺️', 'World Map', 200, 0], ['po-guitar', 'poster', '🎸', 'Guitar on the Wall', 400, 0], ['po-trophy', 'poster', '🏅', 'Medal Frame', 800, 12],
-  ['sh-books', 'shelf', '📚', 'Book Stack', 200, 0], ['sh-globe', 'shelf', '🌎', 'Globe Shelf', 400, 0], ['sh-crystal', 'shelf', '🔮', 'Crystal Ball', 1000, 18],
-  ['de-desk', 'desk', '🖥️', 'Computer Desk', 500, 0], ['de-art', 'desk', '🎨', 'Art Station', 500, 0], ['de-lab', 'desk', '🔬', 'Science Lab', 900, 10],
-  ['se-chair', 'seat', '🪑', 'Wooden Chair', 150, 0], ['se-couch', 'seat', '🛋️', 'Comfy Couch', 600, 0], ['se-throne', 'seat', '👑', 'Royal Throne', 2000, 30],
-  ['pl-cactus', 'plant', '🌵', 'Cactus', 150, 0], ['pl-sun', 'plant', '🌻', 'Sunflower', 250, 0], ['pl-bonsai', 'plant', '🌳', 'Bonsai Tree', 600, 6],
-  ['rug-red', 'rug', '🟥', 'Red Rug', 200, 0], ['rug-rainbow', 'rug', '🌈', 'Rainbow Rug', 600, 8],
-  ['la-lamp', 'lamp', '💡', 'Desk Lamp', 150, 0], ['la-lava', 'lamp', '🪔', 'Lava Lamp', 450, 0], ['la-disco', 'lamp', '🪩', 'Disco Ball', 1200, 22],
-  ['pet-basket', 'pet', '🧺', 'Cozy Basket', 200, 0], ['pet-cushion', 'pet', '🛏️', 'Royal Cushion', 700, 10]
-].map(([id, spot, e, n, p, stars]) => ({ id: 'rm-' + id, cat: 'Room Decor', spot, e, n, p, stars, desc: `${FQ.roomSpots[spot].n} for My Room.` }));
 
 /* ---------------- lesson buddy (any collected critter) ---------------- */
 /* ---------------- Buddy friendship (cosmetic, earned only by first-try correct answers) ---------------- */
@@ -189,7 +171,8 @@ FQ.Buddy = {
   }
 };
 
-FQ.shopItems.push(...FQ.decor);
+// stickers and page backgrounds come first in the Shop
+FQ.shopItems.unshift(...FQ.Stickers.items);
 
 /* ---------------- Critters page (collection + evolve + dust + buddy) ---------------- */
 FQ.renderCritters = () => {
@@ -214,59 +197,38 @@ FQ.renderCritters = () => {
   main.querySelectorAll('[data-craft]').forEach(b => b.onclick = () => { if (FQ.Critters.craft(b.dataset.craft)) { FQ.confetti(40); done('🔮 Crafted a new critter!'); } });
 };
 
-/* ---------------- Me: My Room + goals + Coin Story + Trophy Case ---------------- */
-FQ.renderMe = (pickSpot) => {
-  const S = FQ.ensureState(), main = document.getElementById('main'); S.room = S.room || {}; const room = S.room;
-  const item = spot => FQ.decor.find(d => d.id === room[spot]);
-  const buddy = FQ.Buddy.current(), shinies = Object.keys(S.shiny || {}).map(id => FQ.critters.find(c => c.id === id)).filter(Boolean);
-  const earnedBadges = FQ.badges.filter(b => (S.badges || {})[b.id]);
-  const wallCls = room.wall ? room.wall.replace('rm-', '') : 'plain';
+/* ---------------- Me: Sticker Book + goals + Coin Story + Trophy Case ---------------- */
+const TIER_NAME = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' };
+FQ.renderMe = todo => {   // todo: { add: sticker key } or { bg: background id } when the student comes from the Shop or Trophy Case
+  const S = FQ.ensureState(), main = document.getElementById('main'), earned = FQ.badges.filter(b => (S.badges || {})[b.id]);
+  const buddy = FQ.Buddy.current(), goal = FQ.Goals.pinned(), nb = FQ.Goals.nextBadge();
   const L = S.ledger || {}, sp = FQ.coinSplit(L), tot = Object.values(L).reduce((a, b) => a + b, 0) || 1;
-  const goal = FQ.Goals.pinned(), nb = FQ.Goals.nextBadge();
-  const picker = spot => { const sp2 = FQ.roomSpots[spot], all = FQ.decor.filter(d => d.spot === spot);
-    return `<div class="room-pick" role="dialog" aria-label="Choose ${sp2.n}"><b>${sp2.n}</b>
-      <div class="rp-row">${all.map(d => { const own = FQ.Goals.owned(d.id), on = room[spot] === d.id;
-        return own ? `<button class="rp ${on ? 'on' : ''}" data-place="${d.id}" title="${FQ.esc(d.n)}">${d.e}<small>${on ? '✔ placed' : FQ.esc(d.n)}</small></button>`
-          : `<span class="rp off" title="${FQ.esc(d.n)}: buy it in the Shop">${d.e}<small>🪙 ${d.p}${d.stars ? ` · ★${d.stars}` : ''}</small></span>`; }).join('')}
-        ${room[spot] ? `<button class="rp" data-place="">🚫<small>Empty</small></button>` : ''}</div>
-      <div class="rp-acts"><button class="btn small yellow" data-go2="shop">🛒 Shop for more</button><button class="btn small white" data-closepick>Done</button></div></div>`; };
   main.innerHTML = `<div class="page">
-    <h1 class="page-title">🏠 ${FQ.esc(S.player || 'Player')}’s Space <small class="me-title">${FQ.titleText ? FQ.titleText() : ''}</small></h1>
+    <h1 class="page-title">📒 ${FQ.esc(S.player || 'Player')}’s Sticker Book <small class="me-title">${FQ.titleText ? FQ.titleText() : ''}</small></h1>
+    ${FQ.Stickers.html()}
     <div class="me-goals">
       <div class="mg">${goal ? FQ.Goals.card(goal, true) : `<div class="gcard empty"><div class="g-e">📌</div><div class="g-body"><b>No goal yet</b><small>Tap 📌 on anything in the Shop to save up for it. Your progress shows here and on your session results.</small></div></div>`}</div>
       <div class="mg">${nb ? `<div class="gcard"><div class="g-e">${nb[0].e}</div><div class="g-body"><b>Next badge: ${FQ.esc(nb[0].n)}</b><div class="g-bar stars"><i style="width:${nb[1] / nb[2] * 100}%"></i><span>${nb[1]} / ${nb[2]}</span></div><small class="g-tip">${FQ.esc(nb[0].d)} (+${nb[0].coins} 🪙)</small></div></div>` : ''}</div>
       <div class="mg">${buddy ? `<div class="gcard"><div class="g-e">${buddy.e}</div><div class="g-body"><b>Buddy: ${FQ.esc(buddy.name)}</b>${FQ.Friend.row(buddy.id)}<small class="g-tip">${FQ.Friend.next(buddy.id) ? `${FQ.Friend.next(buddy.id)} more first-try answer${FQ.Friend.next(buddy.id) > 1 ? 's' : ''} to the next heart` : '👑 Best Buddies!'}</small></div></div>` : `<div class="gcard empty"><div class="g-e">🤝</div><div class="g-body"><b>No Buddy yet</b><small>Pick one on the 🐾 Critters page. Buddies give a hint each session.</small></div></div>`}</div>
     </div>
-    <div class="me-grid">
-      <section class="room-wrap"><h2 class="shop-cat">🛋️ My Room <small class="shop-hint">Tap a spot to decorate it</small></h2>
-        <div class="room ${wallCls}">
-          <div class="r-floor"></div>
-          <button class="r-wallbtn" data-spot="wall" title="Wallpaper">🖌️ Wallpaper</button>
-          ${Object.entries(FQ.roomSpots).filter(([k]) => k !== 'wall').map(([k, sp]) => { const it = item(k);
-            return `<button class="r-spot r-${k} ${it ? 'filled' : ''} ${pickSpot === k ? 'picking' : ''}" data-spot="${k}" style="left:${sp.x}%;top:${sp.y}%" aria-label="${sp.n}: ${it ? FQ.esc(it.n) : 'empty'}. Tap to change.">${it ? it.e : '<span class="r-empty">+</span>'}${k === 'pet' && buddy ? `<span class="r-buddy ${(S.shiny || {})[buddy.id] ? 'shinyglow' : ''}">${buddy.e}</span>` : ''}</button>`; }).join('')}
-          <div class="r-trophies">${earnedBadges.slice(-6).map(b => `<span title="${FQ.esc(b.n)}">${b.e}</span>`).join('')}</div>
-          <div class="r-shinies">${shinies.slice(0, 4).map(c => `<span class="shinyglow" title="Shiny ${FQ.esc(c.name)}">${c.e}</span>`).join('')}</div>
-          <div class="r-avatar">${(S.shop && S.shop.avatar) || '⭐'}</div>
-          ${pickSpot ? picker(pickSpot) : ''}
-        </div>
-        <div class="room-acts"><button class="btn small yellow" data-go2="shop">🛒 Buy decor</button><button class="btn small white" data-go2="collection">🐾 Pick a Buddy</button><span class="selcount">${Object.keys(room).filter(k => room[k]).length}/${Object.keys(FQ.roomSpots).length} spots decorated</span></div>
-      </section>
-      <section><h2 class="shop-cat">💰 Where My Coins Came From</h2>
-        <div class="ledger">${sp.total ? `<div class="lsplit"><i style="width:${sp.pct}%"></i><span>📚 Lessons & practice ${sp.pct}% · 🎮 Games & bosses ${100 - sp.pct}%</span></div>` : ''}
-          ${Object.entries(L).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const c = FQ.coinCats[k] || FQ.coinCats.other; return `<div class="lrow"><span>${c.e} ${c.n}</span><div class="lbar"><i class="${c.learn === null ? 'neutral' : c.learn ? 'learn' : 'play'}" style="width:${v / tot * 100}%"></i></div><b>${v.toLocaleString()}</b></div>`; }).join('') || '<p class="selcount">Play a session to start earning!</p>'}
-          <p class="selcount">💡 The biggest boosts come from learning: first-try answers (100), fixing a weak spot (📈 +40), mastering a review (🔁 +60), Evidence Hunt bullseyes (🎯 +30), and perfect sessions (💯 +150).</p></div>
-      </section>
-    </div>
-    <h2 class="shop-cat">🏅 Trophy Case <small style="font-size:14px;opacity:.85">${earnedBadges.length} / ${FQ.badges.length} badges</small></h2>
-    <div class="trophies">${FQ.badges.map(b => { const got = (S.badges || {})[b.id]; const [a, t] = b.prog(); return `<div class="tro ${got ? 'got' : ''}"><div class="te">${b.e}</div><b>${FQ.esc(b.n)}</b><small>${FQ.esc(b.d)}</small>${got ? `<span class="tdate">✔ ${got} · +${b.coins} 🪙</span>` : `<div class="tprog"><i style="width:${Math.min(100, a / t * 100)}%"></i></div><span class="tnum">${Math.min(a, t)} / ${t} · +${b.coins} 🪙</span>`}</div>`; }).join('')}</div>
+    <h2 class="shop-cat">🏆 Trophy Case <small style="font-size:14px;opacity:.85">${earned.length} / ${FQ.badges.length} badges</small></h2>
+    <div class="tcase"><div class="tcase-in">
+      <details class="tcase-how"><summary>How do badges work?</summary><ul>
+        <li>Each badge has a goal. The bar shows how close you are.</li>
+        <li>Reach the goal and the badge is yours. The game checks by itself, so you don’t have to press anything.</li>
+        <li>Each badge pays coins <b>one time</b>: Bronze 100–150, Silver 200–300, Gold 500–1,000.</li>
+        <li>Every badge you earn is also a sticker for your Sticker Book.</li>
+        <li>Badges are not the same as ⭐ stars. Stars come from finishing sessions, scoring 80%+ on the first try, and winning the Bonus Game.</li></ul></details>
+      <div class="trophies">${FQ.badges.map(b => { const got = (S.badges || {})[b.id], [a, t] = b.prog(), tier = FQ.StickerArt.tierOf(b); return `<div class="tro ${got ? 'got' : ''}"><div class="te">${FQ.StickerArt.html('bd-' + b.id)}</div><span class="tier ${tier}">${TIER_NAME[tier]}</span><b>${FQ.esc(b.n)}</b><small>${FQ.esc(b.d)}</small>${got ? `<span class="tdate">✔ ${FQ.esc(got)} · +${b.coins.toLocaleString()} 🪙</span><button class="tstick" data-stick="bd-${b.id}" aria-label="Put the ${FQ.esc(b.n)} sticker in my book">📒 Stick it!</button>` : `<div class="tprog"><i style="width:${Math.min(100, a / t * 100)}%"></i></div><span class="tnum">${Math.min(a, t)} / ${t} · +${b.coins.toLocaleString()} 🪙</span>`}</div>`; }).join('')}</div>
+    </div></div>
+    <h2 class="shop-cat">💰 Where My Coins Came From</h2>
+    <div class="ledger">${sp.total ? `<div class="lsplit"><i style="width:${sp.pct}%"></i><span>📚 Lessons & practice ${sp.pct}% · 🎮 Games & bosses ${100 - sp.pct}%</span></div>` : ''}
+      ${Object.entries(L).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const c = FQ.coinCats[k] || FQ.coinCats.other; return `<div class="lrow"><span>${c.e} ${c.n}</span><div class="lbar"><i class="${c.learn === null ? 'neutral' : c.learn ? 'learn' : 'play'}" style="width:${v / tot * 100}%"></i></div><b>${v.toLocaleString()}</b></div>`; }).join('') || '<p class="selcount">Play a session to start earning!</p>'}
+      <p class="selcount">💡 The biggest boosts come from learning: first-try answers (100), fixing a weak spot (📈 +40), mastering a review (🔁 +60), Evidence Hunt bullseyes (🎯 +30), and perfect sessions (💯 +150).</p></div>
   </div>`;
-  main.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => go(b.dataset.go2));
-  main.querySelectorAll('[data-spot]').forEach(b => b.onclick = () => FQ.renderMe(pickSpot === b.dataset.spot ? null : b.dataset.spot));
-  const cp = main.querySelector('[data-closepick]'); if (cp) cp.onclick = () => FQ.renderMe();
-  main.querySelectorAll('[data-place]').forEach(b => b.onclick = () => { if (b.dataset.place) room[pickSpot] = b.dataset.place; else delete room[pickSpot];
-    if (FQ.state.slot) FQ.Slots.save(); FQ.checkBadges(); FQ.renderMe(pickSpot); });
+  FQ.Stickers.hydrate(main); FQ.Stickers.mount(main, todo);
+  main.querySelectorAll('.tcase [data-stick]').forEach(b => b.onclick = () => FQ.Stickers.open({ add: b.dataset.stick }));
 };
-
 /* session coin report for the results screen */
 FQ.coinReport = R => {
   const sp = FQ.coinSplit(R.led || {}), goal = FQ.Goals.pinned(), nb = FQ.Goals.nextBadge();

@@ -127,15 +127,18 @@ function lessonStatus(L) {
   const r = FQ.state.results[L.id];
   if (!r) return null;
   const S = summarize(L);
-  return { done: S.coreDone, answered: S.recs.length, ok: S.okFirst, total: L.items.length };
+  return { done: S.coreDone, answered: S.recs.length, ok: S.okFirst, total: L.items.length, pct: S.pct };
 }
+// the score on a finished session: the same first-try percent as its Results screen
+FQ.scoreLevel = p => p >= 80 ? '' : p >= 50 ? 'mid' : 'low';
+const scoreBox = s => `<div class="scorebox ${FQ.scoreLevel(s.pct)}"><span class="sring" style="--p:${s.pct}">${s.pct}%</span><span><b>✔ Done</b><small>${s.ok} of ${s.answered} right on the first try</small></span></div>`;
 function renderMap() {
   const nextUp = (FQ.todayLesson && FQ.todayLesson()) || FQ.lessons.find(L => L.ready && !L.writeDay && !(lessonStatus(L) || {}).done);
   main().innerHTML = `<div class="page">
     <h1 class="page-title">🗺️ Session Map</h1>
     ${FQ.Weave ? FQ.Weave.planHTML() : ''}
     ${(() => { const t = FQ.GameKit.totals(), r = FQ.GameKit.tier(); return `<div class="starroad"><b>★ ${t.got} / ${t.max} stars</b><div class="sr-bar"><i style="width:${t.got / t.max * 100}%"></i><span style="left:${12 / t.max * 100}%">🥈 Pro</span><span style="left:${30 / t.max * 100}%">👑 Legend</span></div><span title="Your Bonus Game rivals get tougher as you earn more stars">Bonus Game rivals: ${r.icon} ${r.name}</span></div>`; })()}
-    <div class="map-how"><span><b>1</b> Tap today’s day in the 📅 Daily Plan, or pick any session below</span><span><b>2</b> Follow the steps: Warm-Up → Read → Practice → Results</span><span><b>3</b> Earn ⭐ stars and 🪙 coins</span><span class="mh-note">✍️ Writing days: Plan on the first day, write the paragraph on the next.</span></div>
+    <div class="map-how"><span><b>1</b> Tap today’s day in the 📅 Daily Plan, or pick any session below</span><span><b>2</b> Follow the steps: Warm-Up → Read → Practice → Results</span><span><b>3</b> Earn ⭐ stars and 🪙 coins</span><span class="mh-note">✔ Your score = the percent you got right on the first try.</span><span class="mh-note">✍️ Writing days: Plan on the first day, write the paragraph on the next.</span></div>
     ${FQ.worlds.map(W => `<section class="world"><div class="world-head"><div class="wi">${W.icon}</div><div style="flex:1"><h2>World ${W.num}: ${esc(W.name)}</h2><p>${esc(W.sub)}</p></div>${FQ.bosses[W.num] ? (() => { const b = FQ.bosses[W.num], st = FQ.bossStatus(W.num); return `<button class="bossbtn ${st.open ? 'open' : ''}" data-boss="${W.num}" aria-label="World ${W.num} boss ${b.name}${st.open ? '' : ', locked'}"><span class="be">${b.e}</span><span><b>${st.wins ? '🏆 ' : st.open ? '⚔️ ' : '🔒 '}${b.name}</b><small>${st.open ? (st.wins ? `Defeated ${st.wins}× · fight again` : 'Boss unlocked! Fight!') : `${st.done.length}/${st.list.length} sessions to unlock`}</small></span></button>`; })() : ''}</div>
       <div class="lesson-grid">${FQ.lessons.filter(L => L.world === W.num).map(L => {
         const s = L.ready ? lessonStatus(L) : null;
@@ -144,7 +147,7 @@ function renderMap() {
           <div class="top"><div class="ic">${L.icon}</div><div><div class="n">${L.writeDay ? '✍️ WRITING DAY' : 'SESSION'} ${L.num}</div><div class="t">${esc(L.title)}</div></div></div>
           <div class="bot"><div>${esc(L.tagline)}</div>
             ${L.bell ? `<div class="bellrow"><b>🏋️ Gym:</b> ${L.bell.gym.map(k => esc(FQ.gymSkills[k].name)).join(' · ')}</div><div class="bellrow"><b>💬 Words:</b> ${L.bell.words.map(esc).join(', ')}</div>` : L.skills ? `<div class="tags">${L.skills.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div>` : ''}
-            <div class="meta"><span>⏱ ${L.minutes} min</span>${L.ready ? `<span>${L.writeDay ? '1 short write' : L.items.filter(i => !i.bonus).length + ' questions' + (L.items.some(i => i.bonus) ? ` + ${L.items.filter(i => i.bonus).length} bonus` : '')}</span>` : ''}${s ? `<span class="st ${s.done ? 'done' : 'prog'}">${s.done ? '✔ Done' : `In progress ${s.answered}/${s.total}`}</span>` : L.writeDay ? '<span>optional</span>' : ''}</div>
+            ${s && s.done ? scoreBox(s) : ''}<div class="meta"><span>⏱ ${L.minutes} min</span>${L.ready ? `<span>${L.writeDay ? '1 short write' : L.items.filter(i => !i.bonus).length + ' questions' + (L.items.some(i => i.bonus) ? ` + ${L.items.filter(i => i.bonus).length} bonus` : '')}</span>` : ''}${s && s.done ? '' : s ? `<span class="st ${s.done ? 'done' : 'prog'}">${s.done ? '✔ Done' : `In progress ${s.answered}/${s.total}`}</span>` : L.writeDay ? '<span>optional</span>' : ''}</div>
         </button>`;
       }).join('')}</div></section>`).join('')}
   </div>`;
@@ -898,22 +901,23 @@ let shopView = 'all';
 function renderShop() {
   const S = FQ.ensureState().shop;
   const cats = [...new Set(FQ.shopItems.map(i => i.cat))];
-  const icon = { Avatars: '😎', Titles: '🏷️', Themes: '🎨', Companions: '🐾', 'Critter Boxes': '🎁', 'Room Decor': '🏠' };
+  const icon = { Stickers: '🌟', Backgrounds: '🖼️', Avatars: '😎', Titles: '🏷️', Themes: '🎨', Companions: '🐾', 'Critter Boxes': '🎁' }, K = FQ.Stickers;
+  const hint = { Stickers: 'They go in your 📒 Sticker Book. Use each one as many times as you want. Finish a set to win a bonus sticker!', Backgrounds: 'A whole new page for your 📒 Sticker Book', Companions: 'Perks for Bonus Games and Boss fights (your lesson Buddy is any critter you collect)', 'Critter Boxes': 'Spare copies turn into ♻️ dust on the Critters page' };
+  const inBook = i => i.cat === 'Stickers' || i.cat === 'Backgrounds';
   const owned = id => S.owned.includes(id) || id === 'th-purple';
-  const equipped = i => (i.cat === 'Avatars' && S.avatar === i.e) || (i.cat === 'Titles' && S.title === i.id) || (i.cat === 'Themes' && S.theme === i.id.slice(3)) || (i.cat === 'Companions' && S.companion === i.id) || (i.cat === 'Room Decor' && (FQ.state.room || {})[i.spot] === i.id);
+  const equipped = i => (i.cat === 'Avatars' && S.avatar === i.e) || (i.cat === 'Titles' && S.title === i.id) || (i.cat === 'Themes' && S.theme === i.id.slice(3)) || (i.cat === 'Companions' && S.companion === i.id);
   const got = FQ.GameKit.totals().got, nBadges = Object.keys(FQ.state.badges || {}).length;
   const show = i => shopView === 'all' || (shopView === 'afford' && !(owned(i.id) && !i.repeat) && FQ.state.coins >= i.p && !FQ.itemLock(i)) || (shopView === 'owned' && owned(i.id) && !i.repeat) || (shopView === 'locked' && !owned(i.id) && FQ.itemLock(i));
   const pinned = FQ.Goals.pinned(), near = FQ.Goals.near(pinned ? 2 : 3);
   const canNow = FQ.shopItems.filter(i => !i.repeat && !owned(i.id) && FQ.state.coins >= i.p && !FQ.itemLock(i)).length;
   const card = i => { const own = owned(i.id) && !i.repeat, eq = equipped(i), lock = own ? '' : FQ.itemLock(i), can = FQ.state.coins >= i.p && !lock, isGoal = FQ.state.goal === i.id;
-    const g = !own && FQ.Goals.gap(i), spot = i.cat === 'Room Decor' && FQ.roomSpots[i.spot];
-    return `<div class="shop-item ${eq ? 'eq' : ''} ${lock ? 'locked' : ''} ${isGoal ? 'isgoal' : ''}">
+    const g = !own && FQ.Goals.gap(i), lv = K.level(i);
+    return `<div class="shop-item l-${lv[0]} ${eq ? 'eq' : ''} ${lock ? 'locked' : ''} ${isGoal ? 'isgoal' : ''}">
       ${!own && !i.repeat ? `<button class="pin ${isGoal ? 'on' : ''}" data-pin="${i.id}" title="${isGoal ? 'Remove goal' : 'Save up for this'}" aria-label="${isGoal ? 'Remove goal' : 'Make ' + esc(i.n) + ' my goal'}">📌</button>` : ''}
       ${i.stars && !lock && !own ? `<span class="starline">★ ${i.stars}</span>` : ''}
-      <div class="si-e">${i.e}</div><b>${esc(i.n)}</b><small>${esc(i.desc)}</small>
-      ${spot ? `<span class="spottag">📍 ${spot.n}</span>` : ''}
+      <div class="art ${i.cat === 'Themes' || i.cat === 'Backgrounds' ? 'wide' : ''}">${K.art(i)}</div><span class="rar">${lv[1]}</span><b>${esc(i.n)}</b><small>${esc(i.desc)}</small>
       ${lock ? `<div class="lockreq">${g.stars ? `<span>🔒 Earn ${i.stars} ★</span><div class="mini-bar"><i style="width:${Math.min(100, got / i.stars * 100)}%"></i></div><small>${got} / ${i.stars} stars</small>` : `<span>🔒 Badge: ${g.badge ? g.badge.e + ' ' + esc(g.badge.n) : ''}</span>`}</div>` : ''}
-      ${own ? (eq ? `<button class="btn small" disabled>✔ Equipped</button>` : `<button class="btn small green" data-equip="${i.id}">Equip</button>`)
+      ${own && inBook(i) ? `<button class="btn small green" ${i.cat === 'Stickers' ? 'data-stick' : 'data-usebg'}="${i.id}" aria-label="Use ${esc(i.n)} in my Sticker Book">📒 ${i.cat === 'Stickers' ? 'Stick it!' : 'Use it'}</button>` : own ? (eq ? `<button class="btn small" disabled>✔ Equipped</button>` : `<button class="btn small green" data-equip="${i.id}">Equip</button>`)
         : `<button class="btn small ${can ? 'yellow' : 'white'}" data-buy="${i.id}" ${can ? '' : 'disabled'} aria-label="Buy ${esc(i.n)} for ${i.p} coins">${lock ? '🔒 ' : ''}🪙 ${i.p.toLocaleString()}</button>`}</div>`; };
   main().innerHTML = `<div class="page">
     <h1 class="page-title">🛒 Coin Shop</h1>
@@ -924,21 +928,24 @@ function renderShop() {
     </div>
     <div class="shop-filters" role="toolbar" aria-label="Shop filters">
       ${[['all', 'All'], ['afford', '🪙 Can buy now'], ['locked', '🔒 Locked'], ['owned', '✔ Owned']].map(([k, n]) => `<button class="chip ${shopView === k ? 'on' : ''}" data-view="${k}" aria-pressed="${shopView === k}">${n}</button>`).join('')}
-      <span class="sep"></span>${cats.map(c => `<button class="chip ghost" data-jump="${c}">${icon[c]} ${c}</button>`).join('')}
+      <span class="sep"></span>${cats.map(c => `<button class="chip ghost" data-jump="${c}">${icon[c]} ${c === 'Critter Boxes' ? 'Boxes' : c}</button>`).join('')}
     </div>
     ${cats.map(c => { const list = FQ.shopItems.filter(i => i.cat === c && show(i)); if (!list.length) return '';
-      return `<h2 class="shop-cat" id="cat-${c.replace(/\s/g, '')}">${icon[c]} ${c}${c === 'Room Decor' ? ' <small class="shop-hint">Shows up in 🏠 Me → My Room. Tap a spot there to swap things you own.</small>' : ''}${c === 'Companions' ? ' <small class="shop-hint">Perks for Bonus Games and Boss fights (your lesson Buddy is any critter you collect)</small>' : ''}${c === 'Critter Boxes' ? ' <small class="shop-hint">Spare copies turn into ♻️ dust on the Critters page</small>' : ''}</h2>
-      <div class="shop-grid">${list.map(card).join('')}</div>`; }).join('') || '<p class="selcount" style="color:#fff">Nothing here yet!</p>'}
+      return `<h2 class="shop-cat" id="cat-${c.replace(/\s/g, '')}">${icon[c]} ${c}${hint[c] ? ` <small class="shop-hint">${hint[c]}</small>` : ''}</h2>
+      ${c === 'Stickers' ? FQ.StickerArt.SETS.map(s => { const l = list.filter(i => i.set === s.id); return l.length ? K.setHTML(s, l.map(card).join('')) : ''; }).join('') : `<div class="shop-grid ${c === 'Backgrounds' ? 'bgs' : ''}">${list.map(card).join('')}</div>`}`; }).join('') || '<p class="selcount" style="color:#fff">Nothing here yet!</p>'}
     <div class="boxes" id="shopbox" style="margin-top:12px"></div>
   </div>`;
+  K.hydrate(main());
+  main().querySelectorAll('[data-stick]').forEach(b => b.onclick = () => K.open({ add: b.dataset.stick }));
+  main().querySelectorAll('[data-usebg]').forEach(b => b.onclick = () => K.open({ bg: b.dataset.usebg }));
   const equip = id => { const i = FQ.shopItems.find(x => x.id === id);
-    if (i.cat === 'Avatars') S.avatar = i.e; if (i.cat === 'Titles') S.title = i.id; if (i.cat === 'Themes') S.theme = i.id.slice(3); if (i.cat === 'Companions') S.companion = i.id; if (i.cat === 'Room Decor') { FQ.state.room = FQ.state.room || {}; FQ.state.room[i.spot] = i.id; }
+    if (i.cat === 'Avatars') S.avatar = i.e; if (i.cat === 'Titles') S.title = i.id; if (i.cat === 'Themes') S.theme = i.id.slice(3); if (i.cat === 'Companions') S.companion = i.id;
     FQ.applyShop(); updateHUD(); };
   const keep = fn => { const y = window.scrollY, m = main().scrollTop; fn(); window.scrollTo(0, y); main().scrollTop = m; };
   main().querySelectorAll('[data-view]').forEach(b => b.onclick = () => { shopView = b.dataset.view; keep(renderShop); });
   main().querySelectorAll('[data-jump]').forEach(b => b.onclick = () => { if (shopView !== 'all') { shopView = 'all'; renderShop(); } const h = document.getElementById('cat-' + b.dataset.jump.replace(/\s/g, '')); if (h) h.scrollIntoView({ behavior: FQ.state.reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
   main().querySelectorAll('[data-pin]').forEach(b => b.onclick = () => { const id = b.dataset.pin; FQ.state.goal = FQ.state.goal === id ? null : id;
-    FQ.toast(FQ.state.goal ? '📌 Goal set! Track it here, on 🏠 Me, and on your session results.' : 'Goal removed.'); keep(renderShop); if (FQ.state.slot) FQ.Slots.save(); });
+    FQ.toast(FQ.state.goal ? '📌 Goal set! Track it here, on 📒 Me, and on your session results.' : 'Goal removed.'); keep(renderShop); if (FQ.state.slot) FQ.Slots.save(); });
   main().querySelectorAll('[data-equip]').forEach(b => b.onclick = () => { equip(b.dataset.equip); FQ.toast('Equipped! ✨'); keep(renderShop); if (FQ.state.slot) FQ.Slots.save(); });
   main().querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
     const i = FQ.shopItems.find(x => x.id === b.dataset.buy); if (FQ.state.coins < i.p || FQ.itemLock(i)) return;
@@ -950,7 +957,8 @@ function renderShop() {
       const d = $('#shopbox'); d.innerHTML = FQ.critterHTML(c, true, true); d.scrollIntoView({ behavior: 'smooth', block: 'center' });
       FQ.toast(dupe ? `${c.name} again! You have ${FQ.state.critters[c.id]}. ${FQ.state.critters[c.id] >= 3 && !(FQ.state.shiny || {})[c.id] ? '✨ You can evolve it on the Critters page!' : 'Spare copies can become ♻️ dust.'}` : `New critter: ${c.name} (${c.r})!`, 3500);
       if (['Epic', 'Legendary', 'Chroma'].includes(c.r)) FQ.confetti();
-    } else { S.owned.push(i.id); if (FQ.state.goal === i.id) { FQ.state.goal = null; FQ.confetti(); FQ.toast(`🎯 Goal reached! ${i.e} ${i.n} is yours!`); } else { FQ.confetti(40); FQ.toast(`${i.e} ${i.n} unlocked and equipped!`); } equip(i.id); keep(renderShop); }
+    } else { S.owned.push(i.id); if (FQ.state.goal === i.id) { FQ.state.goal = null; FQ.confetti(); FQ.toast(`🎯 Goal reached! ${i.e} ${i.n} is yours!`); } else { FQ.confetti(40); FQ.toast(inBook(i) ? `${i.e} ${i.n} is yours! Press 📒 to use it in your Sticker Book.` : `${i.e} ${i.n} unlocked and equipped!`, 3200); } equip(i.id); keep(renderShop);
+      const set = i.set && FQ.StickerArt.SETS.find(s => s.id === i.set); if (set && K.setDone(set)) { FQ.confetti(); setTimeout(() => FQ.toast(`🎉 You finished the ${set.n} set! Bonus sticker: ${set.prize.n}!`, 4000), 900); } }
     FQ.checkBadges(); if (FQ.state.slot) FQ.Slots.save();
   });
 }
