@@ -14,7 +14,7 @@ FQ.phaseTips = {
 FQ.phaseTipHTML = (L, phase, next) => {
   const T = FQ.phaseTips[phase === 'practice' && L.writeDay ? 'practiceW' : phase]; if (!T) return '';
   const nextLbl = next ? { learn: 'Learn', read: 'Read', practice: 'Practice', results: 'Results', game: 'Bonus Game' }[next] : '';
-  return `<div class="phase-tip" role="note"><span class="pt-t">👉 ${T.t}:</span> <span class="pt-d">${T.d}</span>${next ? `<button class="pt-next" data-ph-next="${next}">Next step: ${nextLbl} ▶</button>` : ''}</div>`;
+  return `<div class="phase-tip" role="note" title="${T.d.replace(/"/g, '&quot;')}"><span class="pt-t">👉 ${T.t}:</span> <span class="pt-d">${T.d}</span>${next ? `<button class="pt-next" data-ph-next="${next}">Next step: ${nextLbl} ▶</button>` : ''}</div>`;
 };
 
 FQ.showHelp = (welcome) => {

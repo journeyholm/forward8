@@ -331,12 +331,12 @@ FQ.Items = (() => {
         const cardHTML = i => {
           const c = ['scardx']; if (st.picked === i) c.push('picked');
           if (st.marks) c.push(st.marks[i]); else if (st.okCard[i]) c.push('right');
-          return `<button class="${c.join(' ')} rd" data-card="${i}" draggable="${!(finished || st.okCard[i])}">${esc(item.cards[i].t)}</button>`;
+          return `<div role="button" tabindex="${finished || st.okCard[i] ? -1 : 0}" class="${c.join(' ')} rd" data-card="${i}" draggable="${!(finished || st.okCard[i])}">${esc(item.cards[i].t)}</div>`;
         };
         const bank = item.cards.map((c, i) => st.place[i] === null ? cardHTML(i) : '').join('');
         body.innerHTML = `<div class="selcount" style="margin-bottom:6px">${finished ? '' : 'Click an idea, then click a box (or drag it). Click a placed idea to move it.'}</div>
           <div class="sortbank" data-col="-1">${bank || (finished ? '' : '<div class="selcount">All ideas placed ✔</div>')}</div>
-          <div class="sortcols" style="grid-template-columns:repeat(${item.columns.length > 2 ? 2 : item.columns.length},1fr)">${item.columns.map((col, k) => `<div class="scol ${st.picked !== null ? 'armed' : ''}" data-col="${k}"><h4>${esc(col)}</h4>
+          <div class="sortcols" style="grid-template-columns:repeat(${item.columns.length > 2 ? 2 : item.columns.length},1fr)">${item.columns.map((col, k) => `<div class="scol ${st.picked !== null ? 'armed' : ''}" data-col="${k}" role="button" tabindex="0" aria-label="Put the picked idea in: ${esc(col)}"><h4>${esc(col)}</h4>
             ${item.cards.map((c, i) => st.place[i] === k ? cardHTML(i) : '').join('')}</div>`).join('')}</div>`;
         if (finished) return;
         body.querySelectorAll('[data-card]').forEach(b => {
@@ -348,11 +348,13 @@ FQ.Items = (() => {
             if (st.picked !== null && st.picked !== i && st.place[i] !== null) { st.place[st.picked] = st.place[i]; st.picked = null; draw(); upd(); return; }
             st.picked = st.picked === i ? null : i; draw();
           };
-          b.ondragstart = e => { e.dataTransfer.setData('text/plain', i); st.picked = i; };
+          b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } };
+          b.ondragstart = e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); st.picked = i; };
         });
         body.querySelectorAll('[data-col]').forEach(z => {
           const k = +z.dataset.col;
           z.onclick = () => { if (st.picked === null) return; st.place[st.picked] = k < 0 ? null : k; st.picked = null; draw(); upd(); };
+          z.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === z) { e.preventDefault(); z.click(); } };
           z.ondragover = e => { e.preventDefault(); z.classList.add('drop'); };
           z.ondragleave = () => z.classList.remove('drop');
           z.ondrop = e => { e.preventDefault(); const i = +e.dataTransfer.getData('text/plain'); st.place[i] = k < 0 ? null : k; st.picked = null; draw(); upd(); };

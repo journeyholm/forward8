@@ -1202,7 +1202,7 @@ body.a11y-motion .lcard.nextup{animation:none}
 .nextflag{top:-13px}
 .scard.mission{display:block!important}.scard.mission h3{margin:0 0 4px}
 .scard.mission .btn{width:100%}
-@media (max-width:1440px){.hud .chip:has(#hud-lvl){display:none}.help-btn .hl{display:none}.help-btn{padding:6px 9px}#mode-btn .tl{font-size:11px}}
+@media (max-width:1440px){#hud-lvl-chip{display:none}.help-btn .hl{display:none}.help-btn{padding:6px 9px}#mode-btn .tl{font-size:11px}}
 .boss-todo{list-style:none;padding-left:4px}.boss-todo li{margin:4px 0;font-weight:700}
 /* keep the menu words visible on Chromebook-size screens: shrink the logo instead */
 @media (max-width:1300px){#nav .lbl{display:inline}#nav .btn{padding:7px 9px;font-size:13.5px}.logo-sm .lt{display:none}}
@@ -1232,7 +1232,7 @@ body.a11y-motion .lcard.nextup{animation:none}
 .rw-card code{font-size:12px;background:#f1f5f9;padding:1px 5px;border-radius:5px}
 /* Off mode hides the game/economy layer */
 body.rewards-off #nav [data-go="shop"],body.rewards-off #nav [data-go="arcade"],body.rewards-off #nav [data-go="collection"],body.rewards-off #nav [data-go="me"],
-body.rewards-off .hud .chip:has(#hud-coins),body.rewards-off .bossbtn,body.rewards-off .boxpanel,body.rewards-off .coinreport,body.rewards-off .buddy,
+body.rewards-off #hud-coins-chip,body.rewards-off .bossbtn,body.rewards-off .boxpanel,body.rewards-off .coinreport,body.rewards-off .buddy,
 body.rewards-off .home-cards [data-go="arcade"],body.rewards-off .home-cards [data-go="collection"]{display:none!important}
 @media (max-width:900px){.rw-row{grid-template-columns:1fr}}
 
@@ -1256,3 +1256,31 @@ body.has-clock #hud-streak-chip{display:none!important}
 @media (max-width:1300px){body.has-clock #hud-name{max-width:60px}}
 @media (max-width:1640px){#hud-name{max-width:84px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}}
 @media (max-width:1600px){.logo-sm .lt{display:none}}
+
+/* ===== Short screens (Chromebooks once the browser bars take their space) ===== */
+.home-wrap{overflow-y:auto;justify-content:safe center}
+@media (max-height:820px){
+  #header{height:50px}
+  .stepper{padding:6px 14px}.stepper .step{padding:5px 10px}.stepper .lt{font-size:16px}
+  .phase-tip{padding:3px 6px 3px 12px;margin:0 14px 6px;font-size:13px}
+  .phase-tip .pt-d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pt-next{padding:4px 10px;font-size:12.5px}
+  .lesson-body{padding:6px 14px 10px}
+  .ins-head{padding:3px 12px}.ins-title small{display:none}.ins-title b{font-size:13px}.ins-logo{font-size:15px}.ins-ic{width:26px;height:26px}
+  .ins-strip{min-height:26px;padding:2px 12px}
+  .ins-bar{padding:4px 10px}
+  .home-wrap{padding:12px}
+  .home-wrap .title{font-size:clamp(44px,6.2vw,80px)}
+  .home-wrap .subtitle{margin-top:4px}
+  .join{margin-top:14px!important}
+  .home-cards{margin-top:10px!important}.hcard{padding:10px 8px!important}.hcard .ic{font-size:30px!important}
+  .tipbox{margin-top:10px!important;padding:6px 14px!important}
+  .home-btns{margin-top:8px!important}
+}
+@media (max-height:680px){
+  .home-wrap .title{font-size:clamp(38px,5.2vw,64px)}
+  .tipbox{display:none}
+  .home-cards .hcard small{display:none}
+  .ins-head{display:none}
+}
+.scardx[role=button]{display:block;user-select:none}.scardx:focus-visible,.scol:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}
