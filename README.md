@@ -32,9 +32,64 @@ Every regular session follows the same timed shape. Students can still pick any 
 
 Teacher View shows Grammar Gym results by skill and Test Talk results, and it counts the Gym toward the reporting-category levels. The Study Vault has the full skill list and glossary, and the Arcade has Grammar Gym and Test Talk games.
 
+## 📅 Daily Plan + learning built into the texts (v5)
+A 25-day, 5-week bellringer calendar (about 10 minutes a day) sits at the top of the Session Map. The whole class does the same day, set by the class link (`?day=17`) or by tapping the day.
+
+**Built so far:**
+- **Week 1:**
+  - Days 1–2: A Lasting Impact, ¶1–4 / ¶5–9
+  - Day 3: Language Lab A. It has no passage, so the warm-up uses two Grammar Gym skills (capitalization; intros and conclusions) that none of its questions test.
+  - Days 4–5: A New Kind of Banknote, ¶1–5 / ¶6–11. Its subheadings fold with their paragraphs.
+- **Week 2:**
+  - Days 6–7: AI: Two Views. Day 6 reads only Passage 1 (Passage 2 folds away under its title). Day 7 reads Passage 2 and has every question that compares the two.
+  - Days 8–9: Taking on Water (writing). Day 8 "Plan" practices a claim, details, and a counterclaim (no Bonus badge that day, since those are the main questions). Day 9 "Draft" writes the paragraph in the Writing Studio.
+  - Day 10: Dulce et Decorum Est I. Poems mark words and Craft Lens lines by stanza (`st: [n]` in `js/data/weave.js`).
+- **Week 3:**
+  - Day 11: Dulce et Decorum Est II. Students read Jessie Pope's poem; Owen's poem stays in the other tab. Pope's poem is one stanza, so its entries say "the poem" (`where:` in `js/data/weave.js`).
+  - Days 12–13: Two Poets, Two Views (writing). Plan = topic sentence + evidence questions; Draft = the compare paragraph.
+  - Days 14–15: Creativity (writing, no passage). Plan = topic sentence, details, transitions; Draft = the informative paragraph (the narrative write is an optional ⭐).
+  - Writing days and Language Lab days warm up with Grammar Gym skills set per day (`gym:` in the calendar), chosen so they never practice a Plan question's exact task.
+  - A lock can list several questions (`lock: ['L8-4', 'L9-1']`): the lesson opens only after all of them are answered. Some Dulce lessons from Day 10 stay locked until Day 11's questions are done, because they would give away Day 11 answers.
+- **Week 4:**
+  - Day 16: Language Lab B (all 9 questions; Grammar Gym warm-up on dashes and modal verbs, which none of its questions test).
+  - Days 17–18: The Open Boat, ¶1–9 / ¶10–17.
+  - Days 19–20: The Open Boat short write. Plan = theme + evidence questions; Draft = the relationship-and-theme paragraph.
+  - A lock only counts once its question's day has arrived. So the Open Boat "brotherhood" lessons are open on Days 17–18 but lock on Day 19 (whose evidence question is about the men's bond) until it is answered.
+
+- **Week 5:**
+  - Day 21: Language Lab C (Gym warm-up: roots, tense shifts). Day 22: Language Lab D (Gym: spelling, context clues).
+  - Day 23: Research Lab. Students skim "Guardians of the Great Lakes", which now has Word Help and Craft Lens (comma after an introduction, passive voice, quotation marks for a special term, capitalizing names).
+  - Day 24: Mystery Prompt, Plan only (which kind of writing + finding the requirements). The mystery short write itself stays in the full Writing Day.
+  - Day 25: 🎭 Dress Rehearsal = Session 16, Lights on the Lake (a new paired story + article), all 8 questions. Test-Day Mode turns on by itself (`rehearsal: true` in the calendar): no warm-up, word help, Craft Lens, strategy cards or Teach me, just Read → Practice → Results. Test-Day Mode turns back off on the Results screen (and when the student opens any other day), unless they had turned it on themselves.
+  - Day 25 Results add a 🎭 Dress Rehearsal Debrief: a lesson for each question missed on the first try, plus three test-day reminders.
+  - Session 16 now has Teach me lessons, plus Word Help and Craft Lens in the story. Students see them in the full session and in the debrief, never during the rehearsal itself. The Craft Lens cards that touch a question stay locked until it is answered.
+
+**Full audit (after Week 5):**
+- Every question was checked by script: exactly the right number of correct answers, a "why" and a trap for every wrong choice, no duplicate choices, every quoted line found in its passage with the right paragraph number, and every DPI trap code valid. Every session and every day was played start to finish (right answers, misses and retries) with no errors.
+- Standards codes were checked against the Wisconsin Standards for ELA (2020). Three were adjusted: verb tense is now L.8.5 (the standard lists voice and mood shifts, not tense), connotation is now L.8.3, and Grammar Gym "Introductions & Conclusions" is now W.8.3.a.
+- Daily Plan: a progress bar (days done out of 25), a 🏅 on each finished week (with confetti and a message on the day that finishes it), a gold Dress Rehearsal card, and a gentle glow on today's day. Motion turns off with the reduced-motion setting.
+- Teacher View starts with a 📅 Daily Plan card: 25 day chips (green = done) and the Dress Rehearsal first-try score.
+- Pop-up messages now stack (up to 3) instead of covering each other.
+- The welcome screen and map tips now describe the Daily Plan (Warm-Up → Read → Practice → Results).
+
+Every Session 1, 2, 3, 5, 7, 8, 9, 11, 13, 14, 15 and 16 question, and every multiple-choice question on Writing Days 4, 6, 10, 12 and 17, now has its own 📘 Teach me lesson, in Daily Plan days and in the full sessions too. For grammar and writing questions (Language Lab A), the lesson teaches the rule itself, since the rule is the skill being tested; it still never uses the question's sentence. A day without part labels (like Day 3) shows "Full session" on the map because it covers the whole session.
+
+A woven day runs: **🏋️ Warm-Up** (2 grammar reps on real sentences from today's paragraphs + 💬 the Test Talk words in today's questions) → **📖 Read** today's paragraphs (other days' paragraphs fold away) → **🎯 Practice** today's questions → **🏆 Results** with a *Next: Day N* button. There is no Learn step on these days: the teaching is inside the reading and the questions instead.
+
+- **📖 Word Help:** hard words in the passage have a faint dotted underline. Tap one for its meaning *in this passage* plus the context clue that proves it. Phones get a bottom sheet. Esc closes it.
+- **🔍 Craft Lens:** a switch at the top of the passage. It marks sentences that show a grammar or craft skill (mood, voice, commas, transitions, figurative language, connotation, mood shift). Each card explains the skill with the real sentence and has a 1-question "Try it" (+10 coins the first time).
+- **📘 Teach me:** a button inside each practice question that opens a short lesson on the skill, with a strategy and an example from a **different** text. It's free (no coins lost) and logged for the teacher.
+- **Quick lesson after a miss:** the same skill lesson appears under the miss feedback.
+- **Glowing test words:** every Test Talk word that appears in any question glows and opens a pop-up.
+- **No answer giveaways:** a word or sentence that a not-yet-answered question is about stays locked. Word Help shows only a strategy hint, and the Craft Lens doesn't mark the sentence. Both unlock the moment the question is answered.
+- **Test-Day Mode hides all of it.**
+- **Teacher View → 📘 Learning Built Into the Texts:** words looked up, Craft Lens lessons, "Try it" accuracy, Teach me use, quick lessons opened, and days finished. Progress codes keep the counts (not the word lists).
+- **Class link:** Teacher View → *Today's Class Link* has a **Day** menu.
+- **Files:** `js/data/weave.js` (words, craft sentences, skill lessons, the calendar) and `js/weave.js` (the engine), plus `css/weave.css`. To weave another passage, add `FQ.weave.words[id]`, `FQ.weave.craft[id]` and `FQ.weave.teach` entries, then give its days `pid`, `paras` and `items`.
+
 ## Saving progress (5 save slots + progress codes)
 - **Save slots:** after typing a name, students pick one of 5 slots, or *Play without saving*. Progress saves automatically to that slot on **this Chromebook's browser** (localStorage). Students on a shared login should delete their slot when finished. The 💾 button in the top bar lets students switch slots or get a code.
-- **Progress codes:** 🔑 *Get my progress code* creates a code starting with `FQ1.` that works on **any** computer. Students paste it under *Load a Code* on the home screen. The code holds stars, answers, Grammar Gym and Test Talk results, coins, critters, shop items, the review list, and boss and surgeon records. It does not hold paragraph text. Teachers can collect codes (for example, in a Google Form) to track progress over time.
+- **Progress codes:** 🔑 *Get my progress code* creates a code starting with `FQ2.` (older `FQ1.` codes still load) that works on **any** computer. Students paste it under *Load a Code* on the home screen. The code holds stars, answers, Grammar Gym and Test Talk results, coins, critters, shop items, the review list, and boss and surgeon records. It does not hold paragraph text. Teachers can collect codes (for example, in a Google Form) to track progress over time.
 
 ## Spaced review
 Missed questions (single-answer and two-part) join a review list. Each warm-up adds up to 2 due review questions from **other** sessions. A question comes back next time, then 2 warm-ups later, then 4. Three correct answers in a row master it. Teacher View shows how many questions were reviewed, mastered, and still waiting.
@@ -116,7 +171,7 @@ Game questions mix the session's question bank, its Grammar Gym skills, and trap
 | 11 | Writable Prose Set | The Open Boat: 5 Writable-based + 1 bonus | Café Rush |
 | 12 | Writable Prose Free Response | The Open Boat: 2 warm-ups + one-paragraph short write | Distractor Defense |
 | 13 | Session 2/3: Language (teacher-made) | Language Lab C: commas, dashes, ellipses, spelling, capitalization (8 items) | Café Rush |
-| 14 | Session 2/3: Language (teacher-made) | Language Lab D: verbals, voice and mood shifts, connotation, formal style, transitions (8 items) | Distractor Defense |
+| 14 | Session 2/3: Language (teacher-made) | Language Lab D: verb moods (incl. subjunctive), voice and mood shifts, connotation, formal style, transitions (8 items) | Distractor Defense |
 | 15 | Session 2/3: Research (teacher-made) | Research Lab: research questions, credible sources, paraphrase vs. plagiarism, relevant evidence, citing (8 items) | Treasure Chests |
 | 16 | Session 1: paired cross-genre reading (teacher-made) | Lights on the Lake: an original story + an original article on Great Lakes lighthouses (8 items) | Café Rush |
 | 17 | Session 2/3: short write (teacher-made) | Mystery Prompt: 2 decoding warm-ups + a randomly dealt argumentative, informative, or narrative prompt with a 20-minute target clock | Treasure Chests (Prompt Decoder bank) |
@@ -162,6 +217,8 @@ Based on Wisconsin DPI's published test design, blueprint, accessibility guide, 
 - `js/studio.js`: Writing Studio (decode, plan, draft with live coach, score)
 - `js/game-chests.js`, `js/game-tower.js`, `js/game-cafe.js`: the three breakout games
 - `js/app.js`: screens, results, Teacher View
+- `js/data/weave.js`: Word Help words, Craft Lens sentences, Teach me skill lessons, and the 25-day calendar
+- `js/weave.js` + `css/weave.css`: Word Help, Craft Lens, Teach me, quick lessons, the Daily Plan, and day mode
 
 Content note: DPI passages and prompts appear as published by Wisconsin DPI for practice. The Writable texts (Owen, Pope, Crane) are public domain. Question wording is adapted throughout. "Bonus" and "warm-up" items are teacher-made, and so is everything in Quests 13–17. The facts in the lighthouse article (the Fresnel lens in 1822, its 20+ mile range versus 8–12 miles before, the Life-Saving Service in 1878, the Coast Guard in 1915, and the Apostle Islands having the most lighthouses in the National Park System) were checked against National Park Service and U.S. Coast Guard history pages. The 1939 Lighthouse Service merger is also Coast Guard history. The story's characters and the Sand Rock light are fictional.
 
@@ -276,3 +333,24 @@ Built for 8th graders: plain words, a clear "what do I do now?" everywhere.
 ## Fit & browser fixes
 - **Short screens:** on windows 820px tall or less (typical Chromebook once the browser bars are counted), the header, step bar, tip and simulator bars shrink. Under 680px the simulator title bar hides. The passage and question area is ~30% taller at 1366×657, and the home screen fits and scrolls if needed.
 - **Firefox:** removed `:has()` selectors, which older Firefox doesn't support; an unsupported one there broke the whole Off-mode hiding rule. Sorting-question cards are no longer `<button>`s, which Firefox can't drag. They also work by keyboard now (Enter/Space on a card, then on a box). All JavaScript parses as ES2019 (Firefox 2019+).
+
+## Fit every screen + full proofread (v4)
+- **Every device:**
+  - The page frame now fills the real visible window (works with mobile browser bars).
+  - The home screen scales itself to fit any window, from phone to 4K, in any browser or zoom level. It never enlarges and never spills off the screen.
+  - **Phones:** two-row top menu, swipeable step bar, stacked passage and question, and a compact game leaderboard.
+  - **Very short windows** hide the extra bars.
+  - Tested at 390×844, 844×390, 768×1024, 1024×768, 1366×657, 1536×730, 1920×947 and 2560×1300.
+- **Proofread:**
+  - **Method:** every Grammar Gym question, Test Talk definition, lesson question, choice, explanation, mini-lesson, game bank, Surgeon case and strategy card was reviewed. Every passage quote and paragraph number was checked against the passage text automatically.
+  - **Grammar Gym:** the modal-verb choices now match the tip, and "should" was added to the skill name. The incorrect example "If it snows, we would…" now reads "If it snowed, we would…". The confusing ellipsis item was rewritten, and the capitalization question was reworded.
+  - **Lessons and games:**
+    - Session 5's mood table no longer lists "We must…" as imperative.
+    - Session 9's "war as a terrible lie" now reads "horrifying, not glorious".
+    - "Scarlett's mood" now asks how Scarlett feels.
+    - "Line Reader" is now "Line Guide", matching the toolbar.
+    - Quote formatting is consistent.
+    - Strategy cards no longer contradict the lessons.
+    - The leftover Verbal Detective card was hidden.
+  - **Test Talk** never offers a synonym (imply/suggest, effect/impact, point of view/perspective…) as a "wrong" answer.
+  - **Tips:** Grammar Gym tips are labeled "<Skill> tip" so it's clear they cover the whole skill.

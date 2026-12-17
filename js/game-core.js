@@ -40,8 +40,8 @@ FQ.GameKit = (() => {
     const first = recs.filter(x => x.status === 'ok').length;
     const dok3 = recs.filter(x => x.status === 'ok' && x.dok === 3).length;
     const talkOk = (r.talk || []).slice(-2).filter(t => t.ok).length;
-    const gymLast = (r.gym || []).slice(-4);
-    const hot = gymLast.length === 4 && gymLast.every(g => g.ok);
+    const reps = L.day ? 2 : 4, gymLast = (r.gym || []).slice(-reps);   // Daily Plan warm-ups have 2 reps
+    const hot = gymLast.length === reps && gymLast.every(g => g.ok);
     const pct = recs.length ? first / recs.length : 0;
     const core = L.items.filter(i => !i.bonus); const done = core.every(i => r.items[i.id] && r.items[i.id].status !== 'retry');
     const out = { power: Math.min(5, first), shield: Math.min(2, talkOk), buster: Math.min(2, dok3), hot, gold: done && pct >= .8, why: [] };
@@ -64,6 +64,7 @@ FQ.GameKit = (() => {
 
   /* ---------- stars, bests, rivals ---------- */
   function stars(L) {
+    if (L.base) L = L.base;   // Daily Plan days count toward their whole session's stars
     const r = FQ.state.results[L.id]; if (!r) return 0;
     const S = typeof window.summarize === 'function' ? window.summarize(L) : null; if (!S) return r.stars || 0;
     const s = (S.coreDone ? 1 : 0) + (S.coreDone && S.pct >= 80 ? 1 : 0) + (!L.writeDay && r.game && r.game.win ? 1 : 0);

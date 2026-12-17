@@ -1,6 +1,7 @@
 /* Forward Quest — quick start for bellringers.
    - Teacher link: index.html?session=3&minutes=10&rewards=light
        session = session number (or id like L3) everyone should open today
+       day = Daily Plan day 1–25 (js/weave.js); a day wins over session
        minutes = optional bellringer clock (counts down once the student starts the session)
    - "Continue as …" buttons on the home screen for students who already have a save slot here
    - Re-opening a session picks up at the first unanswered practice question */
@@ -10,6 +11,7 @@ FQ.Class = (() => {
   const q = new URLSearchParams(location.search), out = { session: null, minutes: 0 };
   const s = q.get('session'); if (s) out.session = /^L\d+$/i.test(s) ? s.toUpperCase() : 'L' + parseInt(s, 10);
   const m = parseInt(q.get('minutes'), 10); if (m > 0 && m <= 60) out.minutes = m;
+  const d = parseInt(q.get('day'), 10); out.day = d >= 1 && d <= 25 ? d : null;   // Daily Plan day (js/weave.js)
   return out;
 })();
 FQ.todayLesson = () => FQ.Class.session ? FQ.lessons.find(L => L.id === FQ.Class.session && L.ready) || null : null;
@@ -17,7 +19,9 @@ FQ.todayLesson = () => FQ.Class.session ? FQ.lessons.find(L => L.id === FQ.Class
 // one place every "I'm in!" path goes through (name+Play, slot pick, Continue, code load)
 FQ.afterJoin = (target) => {
   const T = FQ.todayLesson();
-  if (T && (!target || target === 'map')) { window.startLesson(T); FQ.toast(`📌 Today’s session: ${T.icon} ${T.title}`, 3000); }
+  const TD = FQ.Class.day && FQ.days && FQ.Weave ? FQ.days.find(x => x.n === FQ.Class.day && FQ.Weave.playable(x)) : null;
+  if (TD && (!target || target === 'map')) FQ.Weave.startDay(TD.n);
+  else if (T && (!target || target === 'map')) { window.startLesson(T); FQ.toast(`📌 Today’s session: ${T.icon} ${T.title}`, 3000); }
   else go(target || 'map');
   if (FQ.welcome) FQ.welcome();
 };
@@ -85,17 +89,20 @@ FQ.linkBuilderHTML = () => {
   const opts = FQ.lessons.filter(L => L.ready).map(L => `<option value="${L.num}" ${FQ.Class.session === L.id ? 'selected' : ''}>${L.writeDay ? 'Writing Day' : 'Session'} ${L.num}: ${FQ.esc(L.title)}</option>`).join('');
   return `<div class="tv-card lb-card"><h4>🔗 Today’s Class Link <small>(put it on the board or in Classroom)</small></h4>
     <div class="lb-row">
-      <label>Session <select data-lb="session"><option value="">Students choose</option>${opts}</select></label>
+      ${FQ.days ? `<label>Day <select data-lb="day"><option value="">—</option>${FQ.days.filter(d => FQ.Weave.playable(d)).map(d => `<option value="${d.n}" ${FQ.Class.day === d.n ? 'selected' : ''}>Day ${d.n}: ${FQ.esc(FQ.lessons.find(L => L.id === d.L).title)}${FQ.Weave.dayPart(d) ? ` (${FQ.esc(FQ.Weave.dayPart(d))})` : ''}</option>`).join('')}</select></label>` : ''}
+      <label>or Session <select data-lb="session"><option value="">Students choose</option>${opts}</select></label>
       <label>Timer <select data-lb="minutes"><option value="">No timer</option>${[5, 8, 10, 12, 15].map(m => `<option value="${m}" ${FQ.Class.minutes === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label>
       <label>Rewards <select data-lb="rewards">${[['light', 'Learn first'], ['full', 'Full'], ['off', 'Off']].map(([k, n]) => `<option value="${k}" ${FQ.Rewards && FQ.Rewards.mode() === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     </div>
     <div class="cc-row"><input class="lb-out" readonly aria-label="Class link" data-base="${FQ.esc(base)}"><button class="btn small green" data-lbcopy>📋 Copy Link</button></div>
-    <p class="selcount">Students open the link, tap their name (or type it), and land right in the session. The timer starts when they begin.</p></div>`;
+    <p class="selcount">Students open the link, tap their name (or type it), and land right in that day or session. The timer starts when they begin. Pick a <b>Day</b> for the 10-minute Daily Plan, or a <b>Session</b> for the full lesson.</p></div>`;
 };
 FQ.bindLinkBuilder = root => {
   const out = root.querySelector('.lb-out'); if (!out) return;
   const build = () => {
     const p = new URLSearchParams();
+    const dsel = root.querySelector('[data-lb="day"]'), ssel = root.querySelector('[data-lb="session"]');
+    if (dsel && dsel.value && ssel) ssel.value = '';   // a day already names its session
     root.querySelectorAll('[data-lb]').forEach(s => { if (s.value) p.set(s.dataset.lb, s.value); });
     out.value = out.dataset.base + (p.toString() ? '?' + p.toString() : '');
   };

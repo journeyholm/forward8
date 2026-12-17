@@ -60,7 +60,8 @@ FQ.Items = (() => {
     if (item.quote) h += `<blockquote class="q rd hlable" data-hl="quote">${st.hl.quote || item.quote.map(q => `<p>${q}</p>`).join('')}</blockquote>`;
     if (item.stem) h += `<div class="stem rd hlable" data-hl="stem">${st.hl.stem || item.stem}</div>`;
     const TM = FQ.state.testMode;
-    if (strat && !TM) h += `<details class="scard" style="box-shadow:none;border:2px solid #ece8ff;margin-bottom:10px"><summary style="padding:8px 12px;font-size:15px"><span class="ic" style="font-size:20px">${strat.icon}</span>Strategy: ${strat.name}</summary><ol>${strat.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`;
+    if (FQ.Weave) h += FQ.Weave.teachHTML(item, st);     // 📘 Teach me (skill lesson + strategy), hidden in Test-Day Mode
+    else if (strat && !TM) h += `<details class="scard" style="box-shadow:none;border:2px solid #ece8ff;margin-bottom:10px"><summary style="padding:8px 12px;font-size:15px"><span class="ic" style="font-size:20px">${strat.icon}</span>Strategy: ${strat.name}</summary><ol>${strat.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`;
 
     if (TM && !st.lockOpen) st.lockOpen = true;   // Test-Day Mode: no Evidence Lock
     if (!st.lockOpen && !finished) {
@@ -134,7 +135,8 @@ FQ.Items = (() => {
           ${res.wrongs.map(w => trapCard(w.trap, w.why, w.label)).join('')}
           ${res.partNote ? `<div class="why">${res.partNote}</div>` : ''}
           <div class="mini"><b class="h">📘 Mini-Lesson</b>${item.lesson}</div>
-          ${strat ? `<div class="mini" style="background:#f5f3ff"><b class="h" style="color:var(--purple)">${strat.icon} Use the strategy: ${strat.name}</b>${strat.steps[0]} ${strat.steps[1] || ''}</div>` : ''}
+          ${FQ.Weave ? FQ.Weave.quickHTML(item) : ''}
+          ${strat ?`<div class="mini" style="background:#f5f3ff"><b class="h" style="color:var(--purple)">${strat.icon} Use the strategy: ${strat.name}</b>${strat.steps[0]} ${strat.steps[1] || ''}</div>` : ''}
           <div style="font-weight:800;margin-top:6px">Your trap answers are crossed out. Try again for <b>+50 🪙</b>!</div></div>`;
       } else {
         st.status = 'miss';
@@ -144,6 +146,7 @@ FQ.Items = (() => {
           <div class="why"><b>Correct answer:</b> ${TYPES[item.type].answerText(item)}</div>
           <div class="why">${item.explain}</div>
           <div class="mini"><b class="h">📘 Remember</b>${item.lesson}</div>
+          ${FQ.Weave ? FQ.Weave.quickHTML(item) : ''}
           ${(item.type === 'single' || item.type === 'ebsr') && FQ.run && FQ.run.lesson && !FQ.run.lesson.writeDay ? '<div class="comeback-note">🔁 This one comes back as a <b>Comeback ×2</b> question in the Bonus Game. Nail it there for double rewards!</div>' : ''}</div>`;
       }
       if (['ok', 'half', 'miss'].includes(st.status) && ctx.reader && !st.evidence) {
@@ -156,7 +159,7 @@ FQ.Items = (() => {
       const f = host.querySelector('.fbwrap'); if (f && f.firstElementChild) f.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function wireCommon() { if (ctx.terms && FQ.linkTerms) FQ.linkTerms(host.querySelectorAll('.stem'), ctx.terms); }
+    function wireCommon() { if (ctx.terms && FQ.linkTerms) FQ.linkTerms(host.querySelectorAll('.stem'), ctx.terms); if (FQ.Weave) FQ.Weave.bindItem(host, item, st); }
   }
 
   /* ---------------- type handlers ---------------- */

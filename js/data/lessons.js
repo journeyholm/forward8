@@ -37,9 +37,9 @@ FQ.strategies = {
   sandwich:{ icon: '🥪', name: 'Context Clue Sandwich', when: 'Word & phrase meaning',
              steps: ['Read the sentence BEFORE the word (top bread).', 'Read the sentence WITH the word (the filling).', 'Read the sentence AFTER (bottom bread).', 'Plug each answer into the sentence. Which one keeps the meaning?'] },
   extreme: { icon: '📢', name: 'Eliminate Extreme Distractors', when: 'Every multiple-choice item',
-             steps: ['Use ✕ to cross out answers with always / never / only / best / completely.', 'Cross out answers that add ideas the text never mentions.', 'Choose from what’s left.'] },
+             steps: ['Use ✕ to cross out answers with extreme words like always, never, only, everyone, or completely.', 'Cross out answers that add ideas the text never mentions.', 'Choose from what’s left.'] },
   tchart:  { icon: '⚖️', name: 'Two-Column Compare', when: 'Paired passages',
-             steps: ['Make two columns: Passage 1 | Passage 2.', 'For each idea, ask: Does Passage 1 say it? Does Passage 2 say it?', 'Both say it the same way → SHARED. One praises / one warns → CONFLICTING.'] },
+             steps: ['Make two columns: Passage 1 | Passage 2.', 'For each idea, ask: Does Passage 1 say it? Does Passage 2 say it?', 'Both say it (even in different words) → SHARED. One praises and one warns → CONFLICTING.'] },
   headings:{ icon: '🕵️', name: 'Heading Detective', when: 'Author’s point of view',
              steps: ['List the headings of each passage.', 'Ask: Do they sound curious, positive, worried, or negative?', 'Headings like “Problems” or “Concerns” signal a cautious point of view.'] },
   traps:   { icon: '🪤', name: 'Spot the Trap', when: 'Every multiple-choice item',
@@ -170,7 +170,7 @@ FQ.lessons = [
     { q: 'THEME is…', a: ['the life lesson', 'the setting', 'the title', 'the climax'], c: 0 },
     { q: 'Best first step for a long story?', a: ['Chunk & Gist', 'Skip to the questions', 'Read only the ending', 'Guess'], c: 0 },
     { q: 'e-waste includes…', a: ['old phones & computers', 'banana peels', 'water bottles', 'paper'], c: 0 },
-    { q: 'Scarlett’s mood at the very END is…', a: ['proud & satisfied', 'nervous', 'disappointed', 'bored'], c: 0 }
+    { q: 'How does Scarlett feel at the very END?', a: ['proud & satisfied', 'nervous', 'disappointed', 'bored'], c: 0 }
   ]
 },
 
@@ -487,7 +487,7 @@ FQ.arcadeBanks = {
     { q: 'Best way to find a word’s meaning?', a: ['Context Clue Sandwich', 'Guess from the first letter', 'Pick the longest word', 'Skip it'], c: 0 },
     { q: '“Select TWO.” You chose 1. You should…', a: ['choose one more', 'submit anyway', 'pick all 5', 'quit'], c: 0 },
     { q: 'First thing to read in an informational text?', a: ['Title & subheadings', 'The last paragraph', 'The answer choices', 'Nothing'], c: 0 },
-    { q: 'Struggling to track lines? Use the…', a: ['Line Reader', 'Eraser', 'Back button', 'Timer'], c: 0 },
+    { q: 'Struggling to track lines? Use the…', a: ['Line Guide', 'Notepad', 'Back button', 'Flag'], c: 0 },
     { q: 'Theme questions — where to look first?', a: ['How the character changes', 'The title only', 'Character names', 'Paragraph 1 only'], c: 0 },
     { q: 'Highlight evidence BEFORE answering because…', a: ['it keeps you in the text', 'it looks cool', 'it’s required', 'it’s faster to guess'], c: 0 },
     { q: 'Answer choices have “always” or “never.” Usually…', a: ['be suspicious', 'choose them', 'ignore the question', 'they’re correct'], c: 0 },

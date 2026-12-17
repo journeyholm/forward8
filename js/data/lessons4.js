@@ -111,7 +111,7 @@ const L13 = {
       quote: ['We will <u>receive</u> our <u>schedules</u> on the first day. It is <u>necessary</u> to <u>beleive</u> in yourself.'],
       stem: 'Which underlined word is <b>misspelled</b>?',
       options: [
-        { t: 'receive', trap: 'C', why: 'Correct: i before e except after c.' },
+        { t: 'receive', trap: 'C', why: 'Spelled correctly: after c, it’s e before i (rec-EI-ve).' },
         { t: 'schedules', trap: 'C', why: 'Spelled correctly.' },
         { t: 'necessary', trap: 'C', why: 'Spelled correctly: one c, two s’s.' },
         { t: 'beleive', correct: true, why: 'The correct spelling is “believe” (i before e).' }
@@ -149,7 +149,7 @@ const L13 = {
     { q: 'Correct spelling:', a: ['believe', 'beleive', 'belive', 'beleave'], c: 0 },
     { q: 'Correct spelling:', a: ['occurred', 'occured', 'ocurred', 'ocured'], c: 0 },
     { q: 'Correct spelling:', a: ['embarrass', 'embarass', 'embarras', 'emberrass'], c: 0 },
-    { q: 'Capitalize:', a: ['Lake Superior', 'northern', 'the lake', 'visited'], c: 0 },
+    { q: 'Which one needs capital letters?', a: ['lake superior', 'northern', 'the lake', 'visited'], c: 0 },
     { q: 'Comma goes after an introductory…', a: ['clause', 'noun', 'title', 'question'], c: 0 },
     { q: 'An ellipsis must not change the…', a: ['meaning', 'font', 'length', 'author name'], c: 0 },
     { q: 'List punctuation: snacks___ water___ and a flashlight', a: ['commas', 'dashes', 'colons', 'nothing'], c: 0 },
@@ -213,7 +213,7 @@ const L14 = {
         { t: 'If I were the captain and I am brave, I would steer north.', trap: 'C', why: 'Shifts from subjunctive “were” to indicative “am.”' },
         { t: 'You should read carefully, and answer the questions!', trap: 'C', why: 'Mixes a suggestion with a command.' }
       ], explain: 'Keep the same mood: two commands, both imperative.', lesson: 'Mood check: command, fact, or imagined? Every verb in the sentence should agree.' },
-    { id: 'L14-5', type: 'multi', select: 2, standard: 'ELA.W.8.3.c', skill: 'Connotation', dok: 2, strategy: 'precise',
+    { id: 'L14-5', type: 'multi', select: 2, standard: 'ELA.L.8.3', skill: 'Connotation', dok: 2, strategy: 'precise',
       stem: 'Which <b>two</b> words have a <b>positive</b> connotation for someone who doesn’t give up? Select <b>two</b> options.',
       options: [
         { t: 'determined', correct: true, why: 'Positive: focused and strong-willed.' },

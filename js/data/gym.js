@@ -24,7 +24,7 @@ FQ.gymSkills = {
     { q: 'Which sentence is in the <b>imperative</b> mood?', a: ['Underline the best evidence.', 'She underlined the evidence.', 'Did she underline it?', 'If I underlined it, I would pass.'], c: 0, why: 'It gives a command.' }
   ] },
   G4: { name: 'Conditional Mood', std: 'ELA.L.8.5.b', icon: '🔀', tip: 'The conditional mood shows what WOULD, COULD, or MIGHT happen under a condition (usually with “if”).', q: [
-    { q: 'Which sentence is in the <b>conditional</b> mood?', a: ['If it snows, we would stay inside.', 'It snowed yesterday.', 'Stay inside!', 'Is it snowing?'], c: 0, why: '“Would” + a condition = conditional.' },
+    { q: 'Which sentence is in the <b>conditional</b> mood?', a: ['If it snowed, we would stay inside.', 'It snowed yesterday.', 'Stay inside!', 'Is it snowing?'], c: 0, why: '“Would” + a condition = conditional.' },
     { q: 'Choose the verb: “If the lens broke, the ship ___ hit the reef.”', a: ['might', 'did', 'has', 'is'], c: 0, why: '“Might” shows a possible result under a condition.' },
     { q: 'Which word signals the conditional mood?', a: ['could', 'was', 'please', 'did'], c: 0, why: 'Would, could, might, and should signal conditional.' },
     { q: '“If we left now, we could catch the bus.” What does the sentence express?', a: ['a possible result of a condition', 'a command', 'a fact that already happened', 'a question'], c: 0, why: 'It describes what could happen.' }
@@ -47,16 +47,16 @@ FQ.gymSkills = {
     { q: 'Which sentence has an <b>inappropriate shift</b> in mood?', a: ['Bring your notebook, and you should also bring a pencil.', 'Bring your notebook and a pencil.', 'Bring your notebook, and bring a pencil.', 'Please bring a notebook and a pencil.'], c: 0, why: 'It switches from a command to a suggestion.' },
     { q: '“Turn left at the corner, and then you will walk two blocks.” Best revision?', a: ['Turn left at the corner, and then walk two blocks.', 'You turn left, and walk two blocks!', 'Turn left, and you walked two blocks.', 'If you turn left, walk.'], c: 0, why: 'Two commands, one mood.' }
   ] },
-  G8: { name: 'Shifts in Verb Tense', std: 'ELA.L.8.5.c', icon: '⏳', tip: 'Stay in one time frame. If the story is in the past, keep the verbs in the past unless the time really changes.', q: [
+  G8: { name: 'Shifts in Verb Tense', std: 'ELA.L.8.5', icon: '⏳', tip: 'Stay in one time frame. If the story is in the past, keep the verbs in the past unless the time really changes.', q: [
     { q: 'Find the tense shift: “Yesterday we hiked to the lake and <u>see</u> a heron.”', a: ['see → saw', 'hiked → hike', 'Yesterday → Today', 'There is no shift.'], c: 0, why: '“Yesterday” = past, so “saw.”' },
     { q: 'Choose the verb: “I wished I ___ brought my gloves.”', a: ['had', 'have', 'has', 'will have'], c: 0, why: 'Past wish about an earlier past action → “had.”' },
     { q: 'Which sentence keeps the tense consistent?', a: ['The steamer passed the reef and blew its whistle.', 'The steamer passed the reef and blows its whistle.', 'The steamer passes the reef and blew its whistle.', 'The steamer will pass the reef and blew its whistle.'], c: 0, why: 'Both verbs are past tense.' },
     { q: '“Nell turns the lens all night, and at dawn she smiled.” Fix it:', a: ['smiled → smiles', 'turns → turning', 'at dawn → at night', 'No change needed.'], c: 0, why: 'The sentence starts in the present, so keep “smiles.”' }
   ] },
-  G9: { name: 'Modal Verbs (must, will, would)', std: 'ELA.L.8.5.b', icon: '📏', tip: '“Must” = a rule or requirement. “Will” = a prediction. “Would” = a condition. “Should” = advice. Pick the one that matches the meaning.', q: [
-    { q: 'A park rule: “All visitors ___ stay on the trail.”', a: ['must', 'would', 'might', 'could'], c: 0, why: 'A rule = a requirement → “must.”' },
-    { q: 'Which word shows <b>advice</b>, not a rule?', a: ['should', 'must', 'will', 'did'], c: 0, why: '“Should” suggests; “must” requires.' },
-    { q: 'Choose the verb: “The forecast says it ___ rain tomorrow.”', a: ['will', 'must', 'would have', 'did'], c: 0, why: 'A prediction → “will.”' },
+  G9: { name: 'Modal Verbs (must, will, would, should)', std: 'ELA.L.8.5.b', icon: '📏', tip: '“Must” = a rule or requirement. “Will” = a prediction. “Would” = a condition. “Should” = advice. Pick the one that matches the meaning.', q: [
+    { q: 'A park rule: “All visitors ___ stay on the trail.”', a: ['must', 'would', 'will', 'should'], c: 0, why: 'A rule is a requirement, so “must.” (“Should” is only advice, and the rule is not optional.)' },
+    { q: 'Which word shows <b>advice</b>, not a rule?', a: ['should', 'must', 'will', 'would'], c: 0, why: '“Should” gives advice. “Must” is a rule, “will” is a prediction, and “would” depends on a condition.' },
+    { q: 'Choose the verb: “The forecast says it ___ rain tomorrow.”', a: ['will', 'must', 'would have', 'should have'], c: 0, why: 'A forecast is a prediction, so “will.”' },
     { q: '“Students must wear goggles in the lab.” What does “must” show?', a: ['a requirement', 'a wish', 'a question', 'a guess'], c: 0, why: '“Must” = required.' }
   ] },
   /* ---------- Punctuation, capitalization & spelling (L.8.6) ---------- */
@@ -81,7 +81,7 @@ FQ.gymSkills = {
   C4: { name: 'Ellipses for Omissions', std: 'ELA.L.8.6.b', icon: '✂️', tip: 'When you shorten a quotation, put “…” where words were removed. The meaning must stay the same.', q: [
     { q: 'Original: “The new bill, which took ten years to design, is hard to copy.” Which shortened quote is correct?', a: ['“The new bill … is hard to copy.”', '“The new bill is hard to copy.”', '“The new bill … took ten years.”', '“The new bill, is hard to copy.”'], c: 0, why: 'The ellipsis marks the cut, and the meaning stays the same.' },
     { q: 'Why does a writer use an ellipsis inside a quotation?', a: ['to show that words were left out', 'to show excitement', 'to end the quote early with no reason', 'to add their own words'], c: 0, why: 'It signals an omission.' },
-    { q: 'Which shortened quote CHANGES the author’s meaning?', a: ['“AI … can produce” new ideas (original: “this technology can’t produce them”)', '“AI programs analyze data … to learn how to do a task.”', '“Chatbots … cannot distinguish between reliable facts and flawed reports.”', '“Machine learning teaches computers … to execute specific tasks.”'], c: 0, why: 'Cutting “can’t” reverses the meaning, which is never allowed.' },
+    { q: 'Original: “Chatbots can write quickly, but they cannot tell reliable facts from false ones.” Which shortened quote CHANGES the meaning?', a: ['“Chatbots can … tell reliable facts from false ones.”', '“Chatbots can write quickly …”', '“Chatbots … cannot tell reliable facts from false ones.”', '“… they cannot tell reliable facts from false ones.”'], c: 0, why: 'Cutting “write quickly, but they cannot” flips the meaning: the original says chatbots can NOT tell facts apart. An ellipsis may never change what the author meant.' },
     { q: 'A quote is shortened, but no ellipsis is used. What’s the problem?', a: ['It pretends to be the exact words.', 'It is too long.', 'It needs a question mark.', 'Nothing. It’s fine.'], c: 0, why: 'Readers must see where words were removed.' }
   ] },
   C5: { name: 'Spelling', std: 'ELA.L.8.6.c', icon: '🔤', tip: 'Watch for ie/ei, double letters, and words hiding inside words: con-SCIENCE, sep-A-RAT-e.', q: [
@@ -92,7 +92,7 @@ FQ.gymSkills = {
   ] },
   C6: { name: 'Capitalization', std: 'ELA.L.8.6', icon: '🔠', tip: 'Capitalize specific names (people, places, organizations, titles), not general words or directions.', q: [
     { q: 'Which sentence is capitalized correctly?', a: ['We drove north to Lake Superior.', 'We drove North to lake superior.', 'We drove north to lake Superior.', 'We Drove north to Lake Superior.'], c: 0, why: 'Specific lake name = capitals; the direction “north” = lowercase.' },
-    { q: 'Which word should be capitalized? “my favorite subject is science, but i love spanish.”', a: ['Spanish', 'science', 'subject', 'favorite'], c: 0, why: 'Languages are proper nouns. (So are “My” and “I.”)' },
+    { q: 'Besides “My” and “I,” which word needs a capital letter? “my favorite subject is science, but i love spanish.”', a: ['Spanish', 'science', 'subject', 'favorite'], c: 0, why: 'Languages are proper nouns, so “Spanish” is capitalized. School subjects like “science” are not (unless they are a language).' },
     { q: 'Which title is capitalized correctly?', a: ['The Night the Light Stood Still', 'The night the light stood still', 'the Night the Light stood Still', 'THE night The Light Stood still'], c: 0, why: 'Capitalize the important words in a title.' },
     { q: 'Which sentence is correct?', a: ['The U.S. Coast Guard formed in 1915.', 'The U.S. coast guard formed in 1915.', 'The u.s. Coast Guard formed in 1915.', 'the U.S. Coast Guard formed in 1915.'], c: 0, why: 'An organization’s full name is capitalized.' }
   ] },
@@ -152,7 +152,7 @@ FQ.gymSkills = {
     { q: 'Which sentence is the most precise?', a: ['The storm toppled three oak trees.', 'The storm did a lot of stuff.', 'The storm was really bad.', 'Things happened in the storm.'], c: 0, why: 'Exact verb + number + noun.' },
     { q: 'Which word is vague?', a: ['thing', 'propeller', 'buoyant', 'lighthouse'], c: 0, why: '“Thing” could mean anything.' }
   ] },
-  W5: { name: 'Introductions & Conclusions', std: 'ELA.W.8.2', icon: '🧱', tip: 'Open by introducing the topic (or claim). Close with a concluding statement that restates the main idea in new words.', q: [
+  W5: { name: 'Introductions & Conclusions', std: 'ELA.W.8.3.a', icon: '🧱', tip: 'Open by introducing the topic (or claim). Close with a concluding statement that restates the main idea in new words.', q: [
     { q: 'Which is the best <b>topic sentence</b> for a paragraph about lighthouses?', a: ['Lighthouses kept sailors safe by warning them of danger.', 'There are many things.', 'I like the beach.', 'This paragraph is about stuff.'], c: 0, why: 'It introduces the topic and the main idea.' },
     { q: 'Which sentence is the best <b>concluding statement</b>?', a: ['Clearly, practice is the key to improving any skill.', 'For example, I practice piano.', 'First, find a coach.', 'Some people disagree.'], c: 0, why: 'It wraps up the main idea.' },
     { q: 'A strong conclusion should…', a: ['restate the main idea in new words', 'add a brand-new topic', 'repeat the first sentence word for word', 'ask the reader to stop reading'], c: 0, why: 'Same idea, fresh wording.' },
@@ -272,6 +272,7 @@ FQ.writeDays = ['L4', 'L6', 'L10', 'L12', 'L17'];
   L.tagline = 'Verb Moods, Voice & Mood Shifts, Connotation, Formal Style';
   L.skills = ['Verb Moods', 'Subjunctive Mood', 'Shifts in Voice & Mood', 'Connotation', 'Formal Style', 'Transitions'];
   L.strategyKeys = ['zombies', 'plug', 'precise'];
+  if (FQ.strategies) delete FQ.strategies.verbals;   // verbals are not taught, so hide the card from the Study Vault
   L.mini = { title: 'Verb Moods That Score', slides: [
     { icon: '🎭', heading: 'Five Verb Moods',
       html: `<table class="mini-table"><tr><th>Mood</th><th>Job</th><th>Example</th></tr>
@@ -337,8 +338,15 @@ FQ.writeDays = ['L4', 'L6', 'L10', 'L12', 'L17'];
 /* ---------- Arcade banks built from the Gym and the glossary ---------- */
 FQ.arcadeBanks.gym = { name: 'Grammar Gym', icon: '🏋️', desc: 'Voice, mood, punctuation, roots & writing moves',
   q: Object.values(FQ.gymSkills).flatMap(S => S.q.map(x => ({ q: x.q.replace(/<[^>]+>/g, ''), a: x.a, c: x.c }))) };
+/* Words whose meanings overlap: never offer one as a WRONG answer for another (e.g., "imply" for "suggest") */
+FQ.termTwins = [['suggest', 'imply'], ['effect', 'impact'], ['point of view', 'perspective'], ['central idea', 'main argument', 'concept', 'claim', 'theme'],
+  ['detail', 'evidence', 'descriptive details', 'clue'], ['speaker', 'narrator', 'character'], ['contrast', 'compare'], ['reliable', 'accurate'], ['precise', 'accurate'],
+  ['explain', 'reveal', 'reflect', 'develop'], ['argument', 'claim', 'main argument'], ['source', 'cite', 'quotation'], ['mood', 'connotation'], ['summary', 'mainly'],
+  ['infer', 'most likely'], ['shift', 'contrast'], ['revise', 'edit'], ['literal', 'as it is used in'], ['figurative', 'literal'], ['two-part question', 'select two'],
+  ['introduce your topic', 'concluding statement'], ['transition', 'structure'], ['function', 'author’s purpose', 'structure'], ['active voice', 'passive voice']];
+FQ.areTwins = (a, b) => FQ.termTwins.some(g => g.includes(a) && g.includes(b));
 FQ.arcadeBanks.talk = { name: 'Test Talk', icon: '💬', desc: 'Know the words Forward questions use',
-  q: Object.entries(FQ.glossary).map(([t, d], i, arr) => { const others = arr.filter(([k]) => k !== t).map(([k]) => k); const pick = []; for (let k = 0; pick.length < 3; k++) { const o = others[(i * 7 + k * 13) % others.length]; if (!pick.includes(o)) pick.push(o); } return { q: d, a: [t, ...pick], c: 0 }; }) };
+  q: Object.entries(FQ.glossary).map(([t, d], i, arr) => { const others = arr.map(([k]) => k).filter(k => k !== t && !FQ.areTwins(k, t)); const pick = []; for (let k = 0; pick.length < 3; k++) { const o = others[(i * 7 + k * 13) % others.length]; if (!pick.includes(o)) pick.push(o); } return { q: d, a: [t, ...pick], c: 0 }; }) };
 
 /* Word forms that count as the same Test Talk word when it glows in a question */
 FQ.termForms = {

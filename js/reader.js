@@ -131,14 +131,21 @@ FQ.Reader = {
       highlightedWords() { return el.querySelectorAll('.w.h1,.w.h2,.w.h3,.w.h4').length; },
       stop() {}
     };
+    if (FQ.Weave) FQ.Weave.decorate(api, passageIds);   // Word Help + Craft Lens (js/weave.js)
     return api;
   }
 };
 
 /* small helpers used everywhere */
+// toasts stack in one column (newest at the bottom) so two messages never sit on top of each other
 FQ.toast = (msg, ms = 2200) => {
+  let box = document.getElementById('toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.className = 'toasts'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+  [...box.children].forEach(c => { if (c.textContent === msg) c.remove(); });   // no duplicates
+  while (box.children.length >= 3) box.firstElementChild.remove();
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  box.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 250); }, ms);
 };
 FQ.coinPop = (amount, anchor) => {
   const r = anchor ? anchor.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };

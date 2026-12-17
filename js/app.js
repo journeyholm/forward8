@@ -36,12 +36,16 @@ function setStreak(ok) {
 }
 function setNav(name) { document.querySelectorAll('#nav .btn').forEach(b => b.classList.toggle('active', b.dataset.go === name)); }
 
-function toggleTestMode() {
-  FQ.state.testMode = !FQ.state.testMode;
-  const on = FQ.state.testMode;
+// set Test-Day Mode without a message or a redraw (the Dress Rehearsal day switches it itself)
+FQ.setTestMode = on => {
+  FQ.state.testMode = !!on;
   $('#mode-btn').innerHTML = `🎯 <span class="tl">Test Mode</span> <b>${on ? 'ON' : 'OFF'}</b>`;
-  $('#mode-btn').classList.toggle('on', on); $('#mode-btn').setAttribute('aria-pressed', on);
-  FQ.toast(on ? '🎯 Test-Day Mode ON: practice like the real Forward Exam. Strategy hints and the Evidence Lock are hidden. Read Aloud still works, and coaching still appears after you answer.'
+  $('#mode-btn').classList.toggle('on', !!on); $('#mode-btn').setAttribute('aria-pressed', !!on);
+};
+function toggleTestMode(quiet) {   // quiet === true: no message
+  FQ.setTestMode(!FQ.state.testMode);
+  const on = FQ.state.testMode;
+  if (quiet !== true) FQ.toast(on ? '🎯 Test-Day Mode ON: practice like the real Forward Exam. Strategy hints and the Evidence Lock are hidden. Read Aloud still works, and coaching still appears after you answer.'
               : '📘 Learning Mode: all supports are back on.', 4500);
   if (FQ.run && document.querySelector('.lesson')) go('lesson');
 }
@@ -80,6 +84,7 @@ function renderHome() {
   const pos = [[6, 12], [88, 10], [12, 70], [84, 66], [4, 42], [93, 38], [9, 90], [88, 82], [30, 8], [64, 6], [96, 92]];
   main().innerHTML = `<div class="home-wrap">
     <div class="floaters">${floaters.map((f, i) => `<span style="left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:${(i * .6) % 4}s">${f}</span>`).join('')}</div>
+    <div class="home-inner">
     <h1 class="title">${'FORWARD'.split('').map((c, i) => `<span class="l" style="animation-delay:${i * .1}s">${c}</span>`).join('')}<br><span class="q">${'QUEST'.split('').map((c, i) => `<span class="l" style="animation-delay:${.7 + i * .1}s">${c}</span>`).join('')}</span></h1>
     <div class="subtitle">Grade 8 ELA · Forward Exam Training</div>
     <form class="join" id="joinform">
@@ -96,7 +101,8 @@ function renderHome() {
     </div>
     <div class="tipbox"><b>Pro Tip:</b> ${TIPS[Math.random() * TIPS.length | 0]}</div>
     <div class="home-btns"><button class="btn small home-access" data-help>❓ How to Play</button><button class="btn small home-access" data-slots>💾 Save Slots</button><button class="btn small home-access" data-code>🔑 Load a Code</button><button class="btn small home-access" data-access aria-label="Accessibility and comfort settings">♿ Accessibility</button></div>
-  </div>`;
+  </div></div>`;
+  FQ.fitHome();
   main().querySelector('[data-access]').onclick = () => FQ.showAccess();
   main().querySelector('[data-help]').onclick = () => FQ.showHelp();
   if (FQ.bindContinue) FQ.bindContinue(main());
@@ -127,8 +133,9 @@ function renderMap() {
   const nextUp = (FQ.todayLesson && FQ.todayLesson()) || FQ.lessons.find(L => L.ready && !L.writeDay && !(lessonStatus(L) || {}).done);
   main().innerHTML = `<div class="page">
     <h1 class="page-title">🗺️ Session Map</h1>
+    ${FQ.Weave ? FQ.Weave.planHTML() : ''}
     ${(() => { const t = FQ.GameKit.totals(), r = FQ.GameKit.tier(); return `<div class="starroad"><b>★ ${t.got} / ${t.max} stars</b><div class="sr-bar"><i style="width:${t.got / t.max * 100}%"></i><span style="left:${12 / t.max * 100}%">🥈 Pro</span><span style="left:${30 / t.max * 100}%">👑 Legend</span></div><span title="Your Bonus Game rivals get tougher as you earn more stars">Bonus Game rivals: ${r.icon} ${r.name}</span></div>`; })()}
-    <div class="map-how"><span><b>1</b> Pick any session (any order)</span><span><b>2</b> Follow the steps: Warm-Up → Learn → Read → Practice → Results</span><span><b>3</b> Earn ⭐ stars and 🪙 coins</span><span class="mh-note">✍️ Writing Days are optional short writes.</span></div>
+    <div class="map-how"><span><b>1</b> Tap today’s day in the 📅 Daily Plan, or pick any session below</span><span><b>2</b> Follow the steps: Warm-Up → Read → Practice → Results</span><span><b>3</b> Earn ⭐ stars and 🪙 coins</span><span class="mh-note">✍️ Writing days: Plan on the first day, write the paragraph on the next.</span></div>
     ${FQ.worlds.map(W => `<section class="world"><div class="world-head"><div class="wi">${W.icon}</div><div style="flex:1"><h2>World ${W.num}: ${esc(W.name)}</h2><p>${esc(W.sub)}</p></div>${FQ.bosses[W.num] ? (() => { const b = FQ.bosses[W.num], st = FQ.bossStatus(W.num); return `<button class="bossbtn ${st.open ? 'open' : ''}" data-boss="${W.num}" aria-label="World ${W.num} boss ${b.name}${st.open ? '' : ', locked'}"><span class="be">${b.e}</span><span><b>${st.wins ? '🏆 ' : st.open ? '⚔️ ' : '🔒 '}${b.name}</b><small>${st.open ? (st.wins ? `Defeated ${st.wins}× · fight again` : 'Boss unlocked! Fight!') : `${st.done.length}/${st.list.length} sessions to unlock`}</small></span></button>`; })() : ''}</div>
       <div class="lesson-grid">${FQ.lessons.filter(L => L.world === W.num).map(L => {
         const s = L.ready ? lessonStatus(L) : null;
@@ -141,6 +148,7 @@ function renderMap() {
         </button>`;
       }).join('')}</div></section>`).join('')}
   </div>`;
+  if (FQ.Weave) FQ.Weave.bindPlan(main());
   main().querySelectorAll('[data-boss]').forEach(b => b.onclick = () => go('boss', b.dataset.boss));
   main().querySelectorAll('.lcard').forEach(b => b.onclick = () => {
     const L = FQ.lessons.find(x => x.id === b.dataset.l);
@@ -155,7 +163,7 @@ function renderMap() {
 const PHASES = [['warm', 'Warm-Up', '🏋️'], ['learn', 'Learn', '📘'], ['read', 'Read', '📖'], ['practice', 'Practice', '🎯'], ['results', 'Results', '🏆'], ['game', 'Bonus Game', '🕹️']];
 
 function startLesson(L) {
-  if (FQ.run && FQ.run.lesson.id === L.id) { go('lesson'); return; }   // resume the same quest
+  if (FQ.run && FQ.run.lesson.id === L.id && !FQ.run.lesson.day) { go('lesson'); return; }   // resume the same quest
   if (FQ.run && FQ.run.reader) FQ.run.reader.stop();
   const reader = L.passages.length ? FQ.Reader.build(L.passages) : null;
   L.items.forEach((it, i) => it.label = `Question ${i + 1} of ${L.items.length}`);
@@ -180,7 +188,7 @@ function sessionTitle(L) {
 }
 function setPhase(p) { if (p !== FQ.run.phase) FQ.Speech.stop(); FQ.run.phase = p; FQ.run.visited.add(p); go('lesson'); }
 
-function lessonPhases(L) { return PHASES.filter(([k]) => (k !== 'read' || L.passages.length) && (k !== 'warm' || L.bell) && (k !== 'game' || (!L.writeDay && !(FQ.Rewards && FQ.Rewards.mode() === 'off')))); }
+function lessonPhases(L) { return PHASES.filter(([k]) => (k !== 'read' || L.passages.length) && (k !== 'learn' || !L.day) && (k !== 'warm' || L.bell || L.day) && (k !== 'warm' || !(L.day && L.day.rehearsal)) && (k !== 'game' || (!L.writeDay && !(FQ.Rewards && FQ.Rewards.mode() === 'off')))); }
 function renderLesson() {
   const R = FQ.run, L = R.lesson;
   const keep = {
@@ -189,9 +197,9 @@ function renderLesson() {
     side: document.querySelector('.ins-pane .side') ? document.querySelector('.ins-pane .side').scrollTop : 0,
     qid: R._lastQ, phase: R._lastPhase
   };
-  main().innerHTML = `<div class="lesson">
+  main().innerHTML = `<div class="lesson ${L.day && L.items.every(i => i.bonus) ? 'wv-allbonus' : ''}" data-phase="${R.phase}">
     <div class="stepper">
-      <div class="lt"><span style="font-size:24px">${L.icon}</span> ${L.writeDay ? 'Writing Day' : 'Session'} ${L.num}: ${esc(L.title)}</div>
+      <div class="lt"><span style="font-size:24px">${L.icon}</span> ${L.day ? `Day ${L.day.n}: ${esc(L.title)} <small class="wv-partlbl">${esc(FQ.Weave.dayPart(L.day))}</small>` : `${L.writeDay ? 'Writing Day' : 'Session'} ${L.num}: ${esc(L.title)}`}</div>
       ${lessonPhases(L).map(([k, lbl, ic], i) => `<button class="step ${R.phase === k ? 'active' : ''} ${R.visited.has(k) && R.phase !== k ? 'done' : ''}" data-ph="${k}"><span class="n">${R.visited.has(k) && R.phase !== k ? '✓' : i + 1}</span>${ic} ${lbl}</button>`).join('')}
       <button class="btn small ghost exit" data-exit>✕ Map</button>
     </div>
@@ -202,6 +210,7 @@ function renderLesson() {
   $('[data-exit]').onclick = () => go('map');
   const body = $('.lesson-body');
   ({ warm: phaseWarm, learn: phaseLearn, read: phaseRead, practice: phasePractice, game: phaseGame, results: phaseResults })[R.phase](body);
+  if (FQ.Weave && R.reader) FQ.Weave.sync(R.reader);
   if (R.reader && keep.passage != null && R.reader.scroll.isConnected) R.reader.scroll.scrollTop = keep.passage;
   const cur = L.items[R.qi] && L.items[R.qi].id;
   if (R.phase === 'practice' && keep.phase === 'practice' && keep.qid === cur) { const q = document.querySelector('.qscroll'); if (q) q.scrollTop = keep.q; }
@@ -228,17 +237,20 @@ FQ.linkTerms = (els, terms) => {
         after.replaceWith(sp); node = rest;
       }
     });
-    el.querySelectorAll('.tt').forEach(sp => sp.onclick = e => { if (FQ.run && FQ.run.tools && FQ.run.tools.tool === 'highlighter') return; e.stopPropagation(); FQ.toast(`💬 ${sp.dataset.term}: ${FQ.glossary[sp.dataset.term] || ''}`); });
+    el.querySelectorAll('.tt').forEach(sp => sp.onclick = e => { if (FQ.run && FQ.run.tools && FQ.run.tools.tool === 'highlighter') return; e.stopPropagation(); if (FQ.Weave) FQ.Weave.termPop(sp); else FQ.toast(`💬 ${sp.dataset.term}: ${FQ.glossary[sp.dataset.term] || ''}`); });
+    el.querySelectorAll('.tt').forEach(sp => { sp.tabIndex = 0; sp.setAttribute('role', 'button'); sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sp.click(); } }; });
   });
 };
 function phaseWarm(body) {
+  if (FQ.run.lesson.day && FQ.Weave) return FQ.Weave.dayWarm(body);   // Daily Plan: reps on today's passage + Test Talk
   const R = FQ.run, L = R.lesson, B = L.bell, r = FQ.state.results[L.id];
   r.gym = r.gym || []; r.talk = r.talk || [];
   FQ.gymUsed = FQ.gymUsed || {};
   if (!R.warm) {
     const gym = B.gym.map(k => { const S = FQ.gymSkills[k]; const used = FQ.gymUsed[k] = FQ.gymUsed[k] || []; let pool = S.q.map((_, i) => i).filter(i => !used.includes(i)); if (!pool.length) { used.length = 0; pool = S.q.map((_, i) => i); } const i = pool[Math.floor(Math.random() * pool.length)]; used.push(i); const x = S.q[i]; return { k, ...x, order: FQ.shuffle(x.a.map((t, j) => ({ t, ok: j === x.c }))) }; });
     const all = Object.keys(FQ.glossary);
-    const check = FQ.shuffle(B.words.slice()).slice(0, 2).map(w => ({ w, order: FQ.shuffle([w, ...FQ.shuffle(all.filter(x => x !== w && !B.words.includes(x))).slice(0, 2), ...FQ.shuffle(B.words.filter(x => x !== w)).slice(0, 1)]) }));
+    const ok = (x, w) => x !== w && !(FQ.areTwins && FQ.areTwins(x, w));
+    const check = FQ.shuffle(B.words.slice()).slice(0, 2).map(w => ({ w, order: FQ.shuffle([w, ...FQ.shuffle(all.filter(x => ok(x, w) && !B.words.includes(x))).slice(0, 2), ...FQ.shuffle(B.words.filter(x => ok(x, w))).slice(0, 1)]) }));
     FQ.ensureState().warmups++;
     const rv = FQ.Review.due(L.id, 2).map(d => ({ k: 'R', rid: d.id, S: { name: `Review from ${d.L.writeDay ? 'Writing Day' : 'Session'} ${d.L.num}`, icon: '🔁', std: d.it.standard, tip: FQ.stripHTML(d.it.lesson || '') }, q: FQ.esc(d.q.q), a: d.q.a, c: 0, why: d.q.why, order: FQ.shuffle(d.q.a.map((t, j) => ({ t, ok: j === 0 }))) }));
     gym.push(...rv);
@@ -253,7 +265,7 @@ function phaseWarm(body) {
       <div class="gymcard"><div class="gym-top"><span class="gym-skill">${S.icon} ${esc(S.name)}</span><span class="gym-count">${W.i + 1} / ${W.gym.length}</span></div>
         <div class="gym-q rd">${x.q} <button class="say-btn" data-say aria-label="Read the question and answers aloud">🔊</button></div>
         <div class="gym-opts">${x.order.map((o, j) => `<button class="gym-o ${ans != null ? (o.ok ? 'right' : j === ans ? 'wrong' : '') : ''}" data-o="${j}" ${ans != null ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
-        ${ans != null ? `<div class="gym-why"><b>${x.order[ans].ok ? '💪 Nice rep!' : '🧠 Coach says:'}</b> ${esc(x.why)}<div class="gym-tip">📌 ${esc(S.tip)}</div></div>
+        ${ans != null ? `<div class="gym-why"><b>${x.order[ans].ok ? '💪 Nice rep!' : '🧠 Coach says:'}</b> ${esc(x.why)}<div class="gym-tip">📌 <b>${esc(x.k === "R" ? "Mini-lesson" : S.name.replace(/ \(.*\)$/, "") + " tip")}:</b> ${esc(S.tip)}</div></div>
           <div class="submitbar"><button class="btn green" data-gnext>${W.i + 1 < W.gym.length ? 'Next Rep ▶' : 'On to Test Talk 💬 ▶'}</button></div>` : ''}
       </div></div>`;
     body.querySelector('[data-say]').onclick = () => FQ.Speech.say(FQ.stripHTML(x.q) + '. ' + x.order.map((o, j) => `${j + 1}: ${o.t}`).join('. '));
@@ -339,13 +351,14 @@ function phaseRead(body) {
   side.className = 'side';
   side.innerHTML = `<div class="scard goal mission">
         <h3>📖 Your Reading Mission</h3>
-        <ol class="mission-steps"><li>Read ${L.passages.length > 1 ? 'both passages (switch with the tabs)' : 'the passage'} on the left.</li><li>Use <b>one</b> strategy card below while you read.</li><li>Highlight 1–2 clues with the 🖍️ highlighter. They stay for Practice!</li></ol>
+        <ol class="mission-steps"><li>${L.day && L.day.read ? L.day.read : `Read ${L.day && L.day.paras ? `<b>paragraphs ${L.day.paras[0]}–${L.day.paras[1]}</b>` : L.passages.length > 1 ? 'both passages (switch with the tabs)' : 'the passage'} on the left.`}</li><li>${L.day && L.day.rehearsal ? 'No help today: read the way you will on test day.' : L.day ? 'Tap dotted words and try the <b>🔍 Craft Lens</b>.' : 'Use <b>one</b> strategy card below while you read.'}</li><li>Highlight 1–2 clues with the 🖍️ highlighter. They stay for Practice!</li></ol>
         <p class="mission-tools">Need help reading? Press ▶ to hear it read aloud. Press <b>?</b> to see what every tool does.</p>
         <button class="btn green" data-go-practice>I’m done reading: Practice ▶</button>
       </div>
-      <h3 style="margin:4px 0 0">🧰 Strategy Cards</h3>
+      ${FQ.Weave ? FQ.Weave.readSideHTML(L) : ''}
+      ${L.day && L.day.rehearsal ? '' : `<h3 style="margin:4px 0 0">🧰 Strategy Cards</h3>
       ${L.strategyKeys.map((k, i) => { const S = FQ.strategies[k]; return `<details class="scard" ${i === 0 ? 'open' : ''}><summary><span class="ic">${S.icon}</span><span>${S.name}<small>Use for: ${S.when}</small></span></summary><ol>${S.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`; }).join('')}
-      <button class="btn green big" data-go-practice2>I’m done reading: Practice ▶</button>`;
+      <button class="btn green big" data-go-practice2>I’m done reading: Practice ▶</button>`}`;
   FQ.Insight.mount(body, {
     title: sessionTitle(L), student: FQ.state.player, mode: 'read', reader: R.reader, rightEl: side,
     strip: { label: `Reading: ${L.passages.map(p => FQ.passages[p].title).join(' / ')}` },
@@ -387,14 +400,15 @@ function phasePractice(body) {
   });
   body.querySelector('[data-traps]').onclick = showTrapGuide;
   const ctx = {
-    state: R.itemStates[item.id], reader: R.reader, isLast: R.qi === L.items.length - 1, terms: L.bell ? L.bell.words : null,
+    state: R.itemStates[item.id], reader: R.reader, isLast: R.qi === L.items.length - 1, terms: FQ.Weave ? FQ.Weave.terms() : L.bell ? L.bell.words : null,
     award: (n, a, note, cat) => award(n, a, note, cat || 'answers'), streak: setStreak, setTool: t => { R.tools.tool = t; go('lesson'); },
     record(it, st) {
       if (st.status === 'miss' || st.status === 'half') FQ.Review.add(L, it);
       if (['ok', 'half', 'miss'].includes(st.status) && !st.bonusChecked) { st.bonusChecked = true; const gb = FQ.Bonus.item(L, it, st); if (gb) { award(gb.coins, false, '', 'growth'); FQ.toast(gb.msg); } }
       if (FQ.Buddy) FQ.Buddy.say(st.status === 'retry' ? 'retry' : st.status === 'miss' ? 'miss' : FQ.state.streak >= 3 ? 'streak' : 'ok');
-      recs[it.id] = { id: it.id, status: st.status === 'retry' ? 'retry' : st.status, evidence: st.evidence || null, standard: it.standard, skill: it.skill, bonus: !!it.bonus, dok: it.dok, traps: (st.traps || []).slice(), type: it.type, writing: st.writing || null, hinted: st.hinted ? 1 : undefined };
+      recs[it.id] = { id: it.id, status: st.status === 'retry' ? 'retry' : st.status, evidence: st.evidence || null, standard: it.standard, skill: it.skill, bonus: !!it.bonus, dok: it.dok, traps: (st.traps || []).slice(), type: it.type, writing: st.writing || null, hinted: st.hinted ? 1 : undefined, taught: st.taught ? 1 : undefined };
       if (FQ.Rewards) setTimeout(() => FQ.Rewards.check(L), 0);
+      if (FQ.Weave && R.reader) FQ.Weave.sync(R.reader);   // answered: its Craft Lens sentences unlock
       const pip = body.querySelectorAll('.pips i')[R.qi]; const s = recs[it.id].status;
       if (pip && ['ok', 'half', 'miss'].includes(s)) pip.className = s + ' cur';
     },
@@ -493,7 +507,8 @@ function phaseGame(body) {
 
 /* ---- Phase 5: Results ---- */
 function summarize(L) {
-  const r = FQ.state.results[L.id], recs = Object.values(r.items).filter(x => x.status !== 'retry');
+  const r = FQ.state.results[L.id], mine = L.day ? new Set(L.items.map(i => i.id)) : null;   // a Daily Plan day counts only its own questions
+  const own = Object.values(r.items).filter(x => !mine || mine.has(x.id)), recs = own.filter(x => x.status !== 'retry');
   const core = L.items.filter(i => !i.bonus);
   const okFirst = recs.filter(x => x.status === 'ok').length;
   const pct = recs.length ? Math.round(okFirst / recs.length * 100) : 0;
@@ -501,11 +516,11 @@ function summarize(L) {
   const missedSkills = new Set(recs.filter(x => x.status !== 'ok').map(x => x.skill));
   const strong = recs.filter(x => !missedSkills.has(x.skill)), weak = recs.filter(x => missedSkills.has(x.skill));
   const trapCount = {};
-  Object.values(r.items).forEach(x => x.traps.forEach(t => trapCount[t] = (trapCount[t] || 0) + 1));
+  own.forEach(x => x.traps.forEach(t => trapCount[t] = (trapCount[t] || 0) + 1));
   const topTrap = Object.entries(trapCount).sort((a, b) => b[1] - a[1])[0];
   const doneIds = new Set(recs.map(x => x.id));
   const coreDone = core.length ? core.every(i => doneIds.has(i.id)) : L.items.every(i => doneIds.has(i.id));
-  r.finished = coreDone;
+  r.finished = L.base ? summarize(L.base).coreDone : coreDone;   // a Daily Plan day covers only part of the session
   return { r, recs, core, okFirst, pct, strong, weak, trapCount, topTrap, coreDone };
 }
 function phaseResults(body) {
@@ -516,12 +531,15 @@ function phaseResults(body) {
   r.boxes = Math.max(r.boxes || 0, earned);          // boxes earned are never taken away
   const unopened = r.boxes - r.opened.length;
   const uniq = arr => [...new Map(arr.map(x => [x.skill, x])).values()];
+  // Dress Rehearsal over: Test-Day Mode switches back off so the lessons and Review Questions help again
+  const rehearsed = L.day && L.day.rehearsal && S.coreDone;
+  if (rehearsed && FQ.state.rehearsalTM) { FQ.state.rehearsalTM = false; FQ.setTestMode(false); }
   body.style.overflow = 'auto';
   body.innerHTML = `<div class="results">
     <div class="panel full bigscore">
       <div class="ring" style="--p:${S.coreDone ? S.pct : 0}"><b>${S.coreDone ? S.pct + '%' : '📝'}</b></div>
-      <div style="flex:1"><h2 style="font-family:var(--head);font-weight:normal;margin:0;font-size:30px;color:var(--bg1)">${!S.coreDone ? `📝 Not finished yet: ${S.core.filter(i => !(S.r.items[i.id] && S.r.items[i.id].status !== 'retry')).length} question${S.core.filter(i => !(S.r.items[i.id] && S.r.items[i.id].status !== 'retry')).length === 1 ? '' : 's'} left` : S.pct >= 80 ? '🌟 Session Mastered!' : S.pct >= 50 ? '💪 Session Complete!' : '📈 Session Complete. Keep training!'}</h2>
-        <p style="margin:4px 0 10px;font-size:16px">${esc(FQ.state.player)} · ${L.writeDay ? 'Writing Day' : 'Session'} ${L.num}: ${esc(L.title)}</p>
+      <div style="flex:1"><h2 style="font-family:var(--head);font-weight:normal;margin:0;font-size:30px;color:var(--bg1)">${!S.coreDone ? `📝 Not finished yet: ${S.core.filter(i => !(S.r.items[i.id] && S.r.items[i.id].status !== 'retry')).length} question${S.core.filter(i => !(S.r.items[i.id] && S.r.items[i.id].status !== 'retry')).length === 1 ? '' : 's'} left` : L.day ? (S.pct >= 80 ? `🌟 Day ${L.day.n} done: great work!` : `💪 Day ${L.day.n} done!`) : S.pct >= 80 ? '🌟 Session Mastered!' : S.pct >= 50 ? '💪 Session Complete!' : '📈 Session Complete. Keep training!'}</h2>
+        <p style="margin:4px 0 10px;font-size:16px">${esc(FQ.state.player)} · ${L.day ? `Day ${L.day.n}${FQ.Weave.dayPart(L.day) ? ` (${esc(FQ.Weave.dayPart(L.day))})` : ''} · ` : ''}${L.writeDay ? 'Writing Day' : 'Session'} ${L.num}: ${esc(L.title)}</p>
         ${!S.coreDone ? `<p class="res-unfinished">Finish the practice questions to see your score, earn stars, and open Critter Boxes. <button class="btn small green" data-back-practice>Go to Practice ▶</button></p>` : ''}
         <div class="stat-row">
           <div class="stat"><big>${S.okFirst}/${S.recs.length}</big>right on the first try</div>
@@ -532,6 +550,7 @@ function phaseResults(body) {
           <div class="stat"><big>${S.recs.length}/${L.items.length}</big>questions answered</div>
         </div></div>
     </div>
+    ${rehearsed && FQ.Weave ? FQ.Weave.rehearsalHTML(L) : ''}
     <div class="panel"><h3 class="rh">💪 What I Did Well</h3>
       ${S.strong.length ? `<ul class="skilllist good">${uniq(S.strong).map(x => `<li>✅ ${esc(x.skill)} <span class="pill g">${esc(x.standard)}</span></li>`).join('')}</ul>` : '<p>Answer questions right on the first try to fill this in!</p>'}
       ${r.miniOk ? '<ul class="skilllist good"><li>✅ Mini-lesson check</li></ul>' : ''}</div>
@@ -558,9 +577,14 @@ function phaseResults(body) {
       <button class="btn white" data-review>🎯 Review Questions</button>
       <button class="btn purple" data-tv>Teacher View</button>
       <button class="btn white" data-map>🗺️ Session Map</button>
-      ${(() => { const nx = FQ.lessons.find(x => x.ready && x.num > L.num); return nx ? `<button class="btn green" data-nextquest="${nx.id}">Next: ${nx.writeDay ? 'Writing Day' : 'Session'} ${nx.num} ${nx.icon} ▶</button>` : ''; })()}
+      ${L.day && FQ.Weave ? (() => { const nd = FQ.Weave.nextDay(L.day); return nd && nd.L ? `<button class="btn green" data-nextday="${nd.n}">Next: Day ${nd.n} ${FQ.esc(FQ.Weave.dayTitle(nd))} ▶</button>` : ''; })() : (() => { const nx = FQ.lessons.find(x => x.ready && x.num > L.num); return nx ?`<button class="btn green" data-nextquest="${nx.id}">Next: ${nx.writeDay ? 'Writing Day' : 'Session'} ${nx.num} ${nx.icon} ▶</button>` : ''; })()}
     </div></div>`;
   if (S.pct >= 80) FQ.confetti();
+  // a finished Daily Plan week gets a medal (once per day's results)
+  if (L.day && S.coreDone && FQ.dayWeeks && !r['wk' + L.day.n]) {
+    const wi = FQ.dayWeeks.findIndex(w => L.day.n >= w[0] && L.day.n <= w[1]), w = FQ.dayWeeks[wi];
+    if (w && FQ.days.filter(d => d.n >= w[0] && d.n <= w[1]).every(FQ.Weave.dayDone)) { r['wk' + L.day.n] = 1; FQ.confetti(); setTimeout(() => FQ.toast(FQ.days.every(FQ.Weave.dayDone) ? '🏆 You finished all 5 weeks of the Daily Plan! You’re ready for the Forward Exam.' : `🏅 Week ${wi + 1} complete! Great work.`, 4000), 900); }
+  }
   body.querySelectorAll('[data-box]').forEach(b => b.onclick = () => {
     b.classList.add('opening'); b.disabled = true;
     setTimeout(() => {
@@ -581,6 +605,7 @@ function phaseResults(body) {
   body.querySelector('[data-tv]').onclick = showTeacherView;
   body.querySelector('[data-map]').onclick = () => go('map');
   const nq = body.querySelector('[data-nextquest]'); if (nq) nq.onclick = () => startLesson(FQ.lessons.find(x => x.id === nq.dataset.nextquest));
+  const nd = body.querySelector('[data-nextday]'); if (nd) nd.onclick = () => FQ.Weave.startDay(+nd.dataset.nextday);
 }
 
 /* =====================================================================
@@ -634,6 +659,7 @@ function showTeacherView() {
     ${gymRecs.length || talkRecs.length ? `<div class="tv-card" style="margin-bottom:14px"><h4>🏋️ Grammar Gym & 💬 Test Talk (bellringer warm-ups)</h4>
       <table class="tv" style="margin:0">${Object.entries(gymRecs.reduce((a, g) => { (a[g.k] = a[g.k] || []).push(g); return a; }, {})).sort((a, b) => a[0].localeCompare(b[0])).map(([k, rs]) => { const ok = rs.filter(x => x.status === 'ok').length, p = Math.round(ok / rs.length * 100); return `<tr><td><b>${FQ.gymSkills[k].icon} ${esc(FQ.gymSkills[k].name)}</b><br><small>${FQ.gymSkills[k].std.replace('ELA.', '')}</small></td><td style="width:40%"><div class="bar"><i style="width:${Math.max(p, 3)}%;background:${p >= 80 ? '#22c55e' : p >= 50 ? '#f59e0b' : '#ef4444'}"></i></div></td><td><b>${ok}/${rs.length}</b></td></tr>`; }).join('')}</table>
       ${talkRecs.length ? `<p style="margin:10px 0 0"><b>Test Talk:</b> ${talkRecs.filter(t => t.ok).length}/${talkRecs.length} correct${talkRecs.some(t => !t.ok) ? ` · <b>Words to review:</b> ${[...new Set(talkRecs.filter(t => !t.ok).map(t => t.w))].map(esc).join(', ')}` : ''}</p>` : ''}</div>` : ''}
+    ${FQ.Weave ? FQ.Weave.teacherHTML() : ''}
     ${(() => { const ev = allRecs.filter(x => x.evidence && x.evidence !== 'none'); const rv = played.flatMap(L => st.results[L.id].reviewLog || []); const S2 = FQ.ensureState();
       return `<div class="tv-grid" style="margin-bottom:14px">
         <div class="tv-card"><h4>🎯 Evidence Hunt (passage highlights)</h4>${ev.length ? `<p>🎯 Bullseye: <b>${ev.filter(x => x.evidence === 'hit').length}</b> · 🟡 Close: <b>${ev.filter(x => x.evidence === 'close').length}</b> · 📍 Missed: <b>${ev.filter(x => x.evidence === 'miss').length}</b></p>` : '<p><small>No graded highlights yet.</small></p>'}<p><small>Didn’t highlight before answering: ${allRecs.filter(x => x.evidence === 'none').length}</small></p></div>

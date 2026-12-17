@@ -209,10 +209,11 @@ const L5 = {
       { icon: '🎭', heading: 'Verb Mood',
         html: `<table class="mini-table"><tr><th>Mood</th><th>Job</th><th>Example</th></tr>
                <tr><td>Indicative</td><td>states a fact</td><td>Bears <b>are</b> in the forest.</td></tr>
-               <tr><td>Imperative</td><td>gives a command or rule</td><td><b>Put</b> food in the box. / We <b>must</b> put…</td></tr>
+               <tr><td>Imperative</td><td>gives a command</td><td><b>Put</b> food in the box.</td></tr>
                <tr><td>Interrogative</td><td>asks</td><td><b>Did</b> you lock it?</td></tr>
                <tr><td>Conditional</td><td>what would happen if…</td><td>I <b>would</b> go if…</td></tr>
-               <tr><td>Subjunctive</td><td>wish or imagined</td><td>If I <b>were</b> president…</td></tr></table>` }
+               <tr><td>Subjunctive</td><td>wish or imagined</td><td>If I <b>were</b> president…</td></tr></table>
+               <p>💡 Rules often use the helping verb <b>must</b> (“We <b>must</b> put food in the box”). That sentence states a requirement; the command form is “<b>Put</b> food in the box.”</p>` }
     ],
     check: {
       stem: 'Which transition introduces a <b>counterclaim</b>?',
@@ -523,7 +524,7 @@ const L7 = {
       explain: 'The best source matches the exact topic (how to grow a garden) and gives factual tips.',
       lesson: 'Source Check: Is it about my EXACT topic? Is it reliable? Does it give useful facts? A reliable source on the wrong topic is still the wrong source.' },
 
-    { id: 'L7-3', type: 'hottext', standard: 'ELA.L.8.5.c', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
+    { id: 'L7-3', type: 'hottext', standard: 'ELA.L.8.5', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
       stem: 'Click the underlined phrase that should be revised to correct a <b>shift in verb tense</b>.',
       sentences: [
         { t: 'My friends and I walked', trap: 'C', why: '“Walked” is past tense, which matches the rest of the story.' },
@@ -586,7 +587,7 @@ const L7 = {
       explain: 'Chronological and synchronize both contain chron (time).',
       lesson: 'Look for the full root, not just similar letters. Chron = time: chronic, chronicle, chronological, synchronize.' },
 
-    { id: 'L7-8', type: 'dropdown', bonus: true, standard: 'ELA.L.8.5.c', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
+    { id: 'L7-8', type: 'dropdown', bonus: true, standard: 'ELA.L.8.5', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
       stem: 'Choose the verbs that keep the tense consistent.',
       segments: [
         'Yesterday, Jordan ',

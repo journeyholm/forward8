@@ -19,7 +19,7 @@ FQ.applySettings = () => {
   b.classList.toggle('a11y-contrast', S.contrast);
   b.classList.toggle('a11y-motion', S.motion);
   document.documentElement.style.setProperty('--zoom', S.text);
-  b.classList.toggle('a11y-zoom', S.text !== 1);
+  b.classList.toggle('a11y-zoom', S.text !== 1); if (FQ.fitHome) setTimeout(FQ.fitHome, 30);
 };
 
 /* screen-reader announcements */

@@ -359,7 +359,7 @@ FQ.passages = {
    "p": "Whereupon the little boat turned her nose once more down the wind, and all but the oarsman watched the shore grow. Under the influence of this expansion doubt and direful apprehension was leaving the minds of the men. The management of the boat was still most absorbing, but it could not prevent a quiet cheerfulness. In an hour, perhaps, they would be ashore."
   },
   {
-   "p": "Their backbones had become thoroughly used to balancing in the boat, and they now rode this wild colt of a dinghy like circus men. The correspondent thought that he had been drenched to the skin, but happening to feel in the top pocket of his coat, he found therein eight cigars. Four of them were soaked with sea-water; four were perfectly scatheless. After a search, somebody produced three dry matches, and thereupon the four waifs rode impudently in their little boat, and with an assurance of an impending rescue shining in their eyes, puffed at the big cigars and judged well and ill of all men. Everybody took a drink of water. PUBLIC DOMAIN"
+   "p": "Their backbones had become thoroughly used to balancing in the boat, and they now rode this wild colt of a dinghy like circus men. The correspondent thought that he had been drenched to the skin, but happening to feel in the top pocket of his coat, he found therein eight cigars. Four of them were soaked with sea-water; four were perfectly scatheless. After a search, somebody produced three dry matches, and thereupon the four waifs rode impudently in their little boat, and with an assurance of an impending rescue shining in their eyes, puffed at the big cigars and judged well and ill of all men. Everybody took a drink of water."
   }
  ]
 }

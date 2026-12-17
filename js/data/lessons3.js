@@ -252,7 +252,7 @@ const L9 = {
         '. ',
         { options: ['In contrast,', 'Similarly,', 'For example,'], correct: 0, why: ['The next idea is the opposite, so a contrast transition fits.', '“Similarly” would mean the poets agree, but they don’t.', 'The next sentence isn’t an example of Pope’s view.'], traps: [null, 'D', 'A'] },
         ' Owen uses images of mud, gas, and a drowning soldier so readers will see war as ',
-        { options: ['a terrible lie', 'a fun adventure', 'a fair contest'], correct: 0, why: ['He calls the glory of war “the old Lie.”', 'That’s Pope’s view.', 'Nothing in Owen’s poem shows war as fair.'], traps: [null, 'D', 'D'] },
+        { options: ['horrifying, not glorious', 'a fun adventure', 'a fair contest'], correct: 0, why: ['He shows soldiers drowning in gas and calls the glory of war “the old Lie.”', 'That’s Pope’s view.', 'Nothing in Owen’s poem shows war as fair.'], traps: [null, 'D', 'D'] },
         '.'
       ],
       explain: 'Pope glorifies war as a game. Owen shows its horror and calls that glory a lie. “In contrast” signals the difference.',
@@ -263,7 +263,7 @@ const L9 = {
     { q: 'Stanza 4 speaks directly to…', a: ['the reader', 'the enemy', 'Pope', 'the gas'], c: 0 },
     { q: 'All three long stanzas build tone with…', a: ['horrific details', 'jokes', 'rhyming games', 'statistics'], c: 0 },
     { q: 'Owen’s view of war:', a: ['horrible, not glorious', 'a fun game', 'a fair fight', 'boring'], c: 0 },
-    { q: 'Pope’s view of war:', a: ['an exciting game', 'a terrible lie', 'pointless', 'scary'], c: 0 },
+    { q: 'Pope’s view of war:', a: ['an exciting game', 'a horrible nightmare', 'pointless', 'a lie'], c: 0 },
     { q: 'Transition for a DIFFERENCE:', a: ['In contrast,', 'Similarly,', 'Likewise,', 'Also,'], c: 0 },
     { q: 'Transition for a SIMILARITY:', a: ['Similarly,', 'However,', 'Instead,', 'Although'], c: 0 },
     { q: '“The old Lie” is that dying for your country is…', a: ['sweet and right', 'impossible', 'rare', 'quick'], c: 0 },
@@ -478,7 +478,7 @@ const L11 = {
       stem: 'Use context clues to complete the sentences.',
       segments: [
         'The ship was “foundering,” which means it was ',
-        { options: ['sinking', 'sailing fast', 'being repaired'], correct: 0, why: ['A ship in a wreck that the men escaped from was sinking.', 'They left it for a dinghy, so it wasn’t sailing well.', 'Nothing suggests repairs.'], traps: [null, 'D', 'C'] },
+        { options: ['sinking', 'sailing fast', 'being repaired'], correct: 0, why: ['The men escaped the wreck in a small dinghy, so their ship was going down.', 'They left it for a dinghy, so it wasn’t sailing well.', 'Nothing suggests repairs.'], traps: [null, 'D', 'C'] },
         '. Four of the cigars were “scatheless,” which means they were ',
         { options: ['unharmed', 'soaked', 'lit'], correct: 0, why: ['Four were soaked; the other four were “perfectly scatheless” = undamaged.', 'That describes the OTHER four cigars.', 'They hadn’t been lit yet.'], traps: [null, 'A', 'C'] },
         '.'
@@ -548,10 +548,10 @@ const L12 = {
       stem: 'Which <b>two</b> details <b>best</b> show the men’s bond? Select <b>two</b> options.',
       options: [
         { t: '“It would be difficult to describe the subtle brotherhood of men that was here established on the seas.”', correct: true, why: 'Directly names the brotherhood.' },
-        { t: 'So the cook and the correspondent held the mast and spread wide the overcoat.', correct: true, why: 'They work together on the captain’s idea.' },
+        { t: '“So the cook and the correspondent held the mast and spread wide the overcoat.”', correct: true, why: 'They work together on the captain’s idea.' },
         { t: '“Shipwrecks are apropos of nothing.”', trap: 'A', why: 'A comment about shipwrecks, not the bond.' },
-        { t: 'Slowly the land arose from the sea.', trap: 'A', why: 'Describes the setting.' },
-        { t: 'The wind slowly died away.', trap: 'A', why: 'Describes the weather.' }
+        { t: '“Slowly the land arose from the sea.”', trap: 'A', why: 'Describes the setting.' },
+        { t: '“The wind slowly died away.”', trap: 'A', why: 'Describes the weather.' }
       ],
       explain: 'The narrator names the brotherhood, and the men act on it by cooperating.',
       lesson: 'Strong evidence for a relationship = what characters SAY or DO for each other, or what the narrator says about their bond.' },
