@@ -243,7 +243,7 @@ blockquote.q p{margin:4px 0}
 
 /* dropdown */
 .dd{font-size:18px;line-height:2.2}
-.dd select{font-family:var(--body);font-size:16px;font-weight:800;border:3px solid #c4b5fd;border-radius:10px;padding:4px 8px;background:#faf8ff;color:var(--ink)}
+.dd select{max-width:100%;font-family:var(--body);font-size:16px;font-weight:800;border:3px solid #c4b5fd;border-radius:10px;padding:4px 8px;background:#faf8ff;color:var(--ink)}
 .dd select.right{border-color:var(--green);background:#ecfdf3}
 .dd select.wrong{border-color:var(--red);background:#fff1f1}
 
@@ -1207,7 +1207,7 @@ body.a11y-motion .lcard.nextup{animation:none}
 /* Off mode hides the game/economy layer */
 body.rewards-off #nav [data-go="shop"],body.rewards-off #nav [data-go="arcade"],body.rewards-off #nav [data-go="collection"],body.rewards-off #nav [data-go="me"],
 body.rewards-off #hud-coins-chip,body.rewards-off .bossbtn,body.rewards-off .boxpanel,body.rewards-off .coinreport,body.rewards-off .buddy,
-body.rewards-off .home-cards [data-go="arcade"],body.rewards-off .home-cards [data-go="collection"]{display:none!important}
+body.rewards-off .home-cards .pv-game{display:none!important}
 @media (max-width:900px){.rw-row{grid-template-columns:1fr}}
 
 /* ===== Quick start ===== */

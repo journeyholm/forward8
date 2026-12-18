@@ -8,7 +8,9 @@ FQ.settings = {
   contrast: false,         // high contrast
   motion: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches,  // reduce motion
   relaxed: false,          // bonus games: more time, slower pace
-  keys: true               // number keys pick answers
+  keys: true,              // number keys pick answers
+  autoSpeak: false,        // read questions, choices, and feedback aloud automatically
+  spanish: (() => { try { return localStorage.getItem('fq-es') === '1'; } catch (e) { return false; } })()   // 🌎 Spanish word help (saved)
 };
 FQ.pace = () => FQ.settings.relaxed ? .7 : 1;           // multiply speeds by this
 FQ.gameSeconds = s => Math.round(s * (FQ.settings.relaxed ? 1.5 : 1));
@@ -41,13 +43,15 @@ FQ.showAccess = () => {
     ${row('contrast', '🌓', 'High contrast', 'Stronger colors and borders.', sw('contrast'))}
     ${row('motion', '🧘', 'Reduce motion', 'Turns off bouncing, confetti, and moving effects.', sw('motion'))}
     ${row('relaxed', '🐢', 'Relaxed games', 'Bonus games get 50% more time and move slower.', sw('relaxed'))}
+    ${row('autoSpeak', '🔊', 'Auto read-aloud', 'Reads each question, its answer choices, and the feedback out loud for you, without pressing ▶.', sw('autoSpeak'))}
+    ${row('spanish', '🌎', 'Spanish word help · Ayuda en español', 'Adds Spanish to Test Talk words and Word Help. Agrega español a las palabras de Test Talk y a la ayuda de palabras.', sw('spanish'))}
     ${row('keys', '⌨️', 'Keyboard shortcuts', 'Press 1, 2, 3, or 4 to pick an answer in games, Grammar Gym, and Test Talk. Tab moves between buttons; Esc closes windows.', sw('keys'))}
     <div class="acc-note">🔊 <b>Read Aloud</b> is on the ▶ button in every passage and question, plus the 🔊 buttons in Grammar Gym and Test Talk. Other tools: Magnifier, Line Guide, Masking, Highlighter, and Notepad live in the toolbar above every question.</div>
   </div>`;
   document.body.appendChild(back);
   const close = () => { back.remove(); const ab = document.getElementById('access-btn'); if (ab && ab.offsetParent) ab.focus(); };
   back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
-  back.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; S[k] = !S[k]; b.classList.toggle('on', S[k]); b.setAttribute('aria-checked', S[k]); FQ.applySettings(); FQ.say(`${k} ${S[k] ? 'on' : 'off'}`); });
+  back.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; S[k] = !S[k]; if (k === 'autoSpeak' && !S[k] && FQ.Speech && FQ.Speech.stop) FQ.Speech.stop(); if (k === 'spanish' && FQ.ES) FQ.ES.save(S[k]); b.classList.toggle('on', S[k]); b.setAttribute('aria-checked', S[k]); FQ.applySettings(); FQ.say(`${k} ${S[k] ? 'on' : 'off'}`); });
   back.querySelectorAll('[data-text]').forEach(b => b.onclick = () => { S.text = +b.dataset.text; back.querySelectorAll('[data-text]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); FQ.applySettings(); });
   back.querySelector('[data-close]').focus();
 };

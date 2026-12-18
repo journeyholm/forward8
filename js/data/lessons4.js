@@ -112,15 +112,15 @@ const L13 = {
       stem: 'Which underlined word is <b>misspelled</b>?',
       options: [
         { t: 'receive', trap: 'C', why: 'Spelled correctly: after c, it’s e before i (rec-EI-ve).' },
-        { t: 'schedules', trap: 'C', why: 'Spelled correctly.' },
+        { t: 'schedules', trap: 'C', why: 'Spelled correctly: schedule, plus -s for more than one.' },
         { t: 'necessary', trap: 'C', why: 'Spelled correctly: one c, two s’s.' },
         { t: 'beleive', correct: true, why: 'The correct spelling is “believe” (i before e).' }
       ], explain: '“Believe” follows i before e. It’s spelled b-e-l-i-e-v-e.', lesson: 'Check the tricky middle of each word. “Receive” is ei after c; “believe” is ie.' },
     { id: 'L13-6', type: 'hottext', standard: 'ELA.L.8.6.c', skill: 'Spelling', dok: 1, strategy: 'plug',
       stem: 'Click the underlined word that is <b>misspelled</b>.',
       sentences: [
-        'The ', { t: 'committee', trap: 'C', why: '“Committee” is correct: double m, double t, double e.' }, ' made a ', { t: 'definite', trap: 'C', why: '“Definite” is correct.' },
-        ' plan to ', { t: 'acommodate', correct: true, why: 'The correct spelling is “accommodate,” with double c and double m.' }, ' every ', { t: 'guest', trap: 'C', why: '“Guest” is correct.' }, '.'
+        'The ', { t: 'committee', trap: 'C', why: '“Committee” is correct: double m, double t, double e.' }, ' made a ', { t: 'definite', trap: 'C', why: '“Definite” is correct. It ends in -ite, like “finite.”' },
+        ' plan to ', { t: 'acommodate', correct: true, why: 'The correct spelling is “accommodate,” with double c and double m.' }, ' every ', { t: 'guest', trap: 'C', why: '“Guest” is correct. The silent u comes right after the g.' }, '.'
       ], explain: '“Accommodate” has double c and double m: it accommodates both pairs!', lesson: 'Memory trick: accommodate is big enough to hold two c’s and two m’s.' },
     { id: 'L13-7', type: 'multi', select: 2, standard: 'ELA.L.8.6.c', skill: 'Spelling', dok: 1, strategy: 'plug',
       stem: 'Which <b>two</b> words are spelled correctly? Select <b>two</b> options.',
@@ -141,18 +141,18 @@ const L13 = {
       ], explain: 'Capitalize specific names, not general directions or regular words.', lesson: 'Ask: is this a SPECIFIC name (Lake Superior) or a general word (the lake, northern)?' }
   ],
   game: [
-    { q: 'Sudden break in thought:', a: ['dash —', 'comma ,', 'period .', 'colon :'], c: 0 },
-    { q: 'Words left out of a quote:', a: ['ellipsis …', 'dash —', 'semicolon ;', 'nothing'], c: 0 },
-    { q: 'Voice trailing off:', a: ['ellipsis …', 'colon :', 'question mark', 'comma ,'], c: 0 },
+    { q: 'Which mark shows a sudden break in thought?', a: ['dash —', 'comma ,', 'period .', 'colon :'], c: 0 },
+    { q: 'Which mark shows that words were left out of a quote?', a: ['ellipsis …', 'dash —', 'semicolon ;', 'nothing'], c: 0 },
+    { q: 'Which mark shows a voice trailing off?', a: ['ellipsis …', 'colon :', 'question mark', 'comma ,'], c: 0 },
     { q: 'Extra info like “who lives in Green Bay” is set off with…', a: ['commas', 'periods', 'colons', 'nothing'], c: 0 },
-    { q: 'Correct spelling:', a: ['accommodate', 'acommodate', 'accomodate', 'acomodate'], c: 0 },
-    { q: 'Correct spelling:', a: ['believe', 'beleive', 'belive', 'beleave'], c: 0 },
-    { q: 'Correct spelling:', a: ['occurred', 'occured', 'ocurred', 'ocured'], c: 0 },
-    { q: 'Correct spelling:', a: ['embarrass', 'embarass', 'embarras', 'emberrass'], c: 0 },
+    { q: 'Which word is spelled correctly?', a: ['accommodate', 'acommodate', 'accomodate', 'acomodate'], c: 0 },
+    { q: 'Which word is spelled correctly?', a: ['believe', 'beleive', 'belive', 'beleave'], c: 0 },
+    { q: 'Which word is spelled correctly?', a: ['occurred', 'occured', 'ocurred', 'ocured'], c: 0 },
+    { q: 'Which word is spelled correctly?', a: ['embarrass', 'embarass', 'embarras', 'emberrass'], c: 0 },
     { q: 'Which one needs capital letters?', a: ['lake superior', 'northern', 'the lake', 'visited'], c: 0 },
     { q: 'Comma goes after an introductory…', a: ['clause', 'noun', 'title', 'question'], c: 0 },
     { q: 'An ellipsis must not change the…', a: ['meaning', 'font', 'length', 'author name'], c: 0 },
-    { q: 'List punctuation: snacks___ water___ and a flashlight', a: ['commas', 'dashes', 'colons', 'nothing'], c: 0 },
+    { q: 'Which marks go in the blanks? “We packed snacks___ water___ and a flashlight.”', a: ['commas', 'dashes', 'colons', 'nothing'], c: 0 },
     { q: '“Receive” follows which rule?', a: ['i before e except after c', 'double the consonant', 'drop the e', 'add -ly'], c: 0 },
     { q: '“Conscience” hides which word?', a: ['science', 'cone', 'sense', 'scene'], c: 0 }
   ]
@@ -214,12 +214,12 @@ const L14 = {
         { t: 'You should read carefully, and answer the questions!', trap: 'C', why: 'Mixes a suggestion with a command.' }
       ], explain: 'Keep the same mood: two commands, both imperative.', lesson: 'Mood check: command, fact, or imagined? Every verb in the sentence should agree.' },
     { id: 'L14-5', type: 'multi', select: 2, standard: 'ELA.L.8.3', skill: 'Connotation', dok: 2, strategy: 'precise',
-      stem: 'Which <b>two</b> words have a <b>positive</b> connotation for someone who doesn’t give up? Select <b>two</b> options.',
+      stem: 'Which <b>two</b> words have a <b>positive</b> connotation when they describe someone who doesn’t give up? Select <b>two</b> options.',
       options: [
         { t: 'determined', correct: true, why: 'Positive: focused and strong-willed.' },
-        { t: 'persistent', correct: true, why: 'Positive: keeps trying.' },
+        { t: 'persistent', correct: true, why: 'Positive: it praises someone who keeps trying, even when it’s hard.' },
         { t: 'stubborn', trap: 'D', why: 'Similar meaning, but it carries a negative feeling.' },
-        { t: 'pushy', trap: 'D', why: 'Negative: annoying, forceful.' },
+        { t: 'pushy', trap: 'D', why: 'Negative: “pushy” suggests someone who is annoying and forces their way.' },
         { t: 'obsessed', trap: 'D', why: 'Negative: too focused in an unhealthy way.' }
       ], explain: 'Connotation is the feeling a word carries. Determined and persistent are positive.', lesson: 'Similar meanings can carry opposite feelings. Ask: would I want someone to call ME this?' },
     { id: 'L14-6', type: 'dropdown', standard: 'ELA.W.8.3.c', skill: 'Formal Style', dok: 2, strategy: 'precise',
@@ -256,15 +256,15 @@ const L14 = {
     { q: 'Infinitive looks like…', a: ['to + verb', '-ly word', 'a noun', 'a question'], c: 0 },
     { q: '“Running is fun.” Running is a…', a: ['gerund', 'participle', 'infinitive', 'main verb'], c: 0 },
     { q: '“The running water…” running is a…', a: ['participle', 'gerund', 'infinitive', 'noun'], c: 0 },
-    { q: 'Positive word for “doesn’t give up”:', a: ['persistent', 'stubborn', 'pushy', 'obsessed'], c: 0 },
-    { q: 'Formal word:', a: ['believe', 'reckon', 'kinda', 'gonna'], c: 0 },
-    { q: 'Shift in voice: active →', a: ['passive', 'past', 'plural', 'question'], c: 0 },
-    { q: 'Keep mood consistent: “Read, then ___.”', a: ['answer', 'you should answer', 'you answered', 'answering'], c: 0 },
-    { q: 'Cause → effect transition:', a: ['As a result', 'However', 'Similarly', 'For instance'], c: 0 },
-    { q: 'Connotation =', a: ['the feeling a word carries', 'dictionary meaning', 'spelling', 'syllables'], c: 0 },
+    { q: 'Which word describes someone who doesn’t give up in a positive way?', a: ['persistent', 'stubborn', 'pushy', 'obsessed'], c: 0 },
+    { q: 'Which word is formal?', a: ['believe', 'reckon', 'kinda', 'gonna'], c: 0 },
+    { q: 'A shift in voice can go from active to…', a: ['passive', 'past', 'plural', 'question'], c: 0 },
+    { q: 'Keep the mood consistent: “Read the passage, and then ___.”', a: ['answer', 'you should answer', 'you answered', 'answering'], c: 0 },
+    { q: 'Which transition shows cause and effect?', a: ['As a result', 'However', 'Similarly', 'For instance'], c: 0 },
+    { q: 'A word’s CONNOTATION is…', a: ['the feeling a word carries', 'dictionary meaning', 'spelling', 'syllables'], c: 0 },
     { q: '“To learn each step” tells…', a: ['why', 'when', 'where', 'who'], c: 0 },
     { q: '“Exhausted from rowing” describes…', a: ['a noun', 'a verb', 'a time', 'nothing'], c: 0 },
-    { q: 'Slang to avoid in essays:', a: ['dying to', 'determined', 'therefore', 'significant'], c: 0 }
+    { q: 'Which of these is slang you should avoid in essays?', a: ['dying to', 'determined', 'therefore', 'significant'], c: 0 }
   ]
 };
 
@@ -322,7 +322,7 @@ const L15 = {
         { t: 'copying a paragraph from a website into your report without quotation marks', correct: true, why: 'Using someone’s exact words as if they’re yours.' },
         { t: 'using a researcher’s idea without saying where it came from', correct: true, why: 'Ideas need credit too, not just words.' },
         { t: 'quoting a sentence in quotation marks and naming the author', trap: 'D', why: 'That’s the RIGHT way to quote.' },
-        { t: 'paraphrasing in your own words and citing the source', trap: 'D', why: 'That’s correct paraphrasing.' },
+        { t: 'paraphrasing in your own words and citing the source', trap: 'D', why: 'That’s the right way to paraphrase: new words, new sentence structure, and credit to the source.' },
         { t: 'sharing your own opinion in your conclusion', trap: 'C', why: 'Your own ideas don’t need a citation.' }
       ], explain: 'Plagiarism = using someone else’s words OR ideas without credit.', lesson: 'Words or ideas you borrowed need credit, whether you quote or paraphrase.' },
     { id: 'L15-5', type: 'sort', standard: 'ELA.W.8.9', skill: 'Relevant Evidence', dok: 3, strategy: 'research',
@@ -349,11 +349,11 @@ const L15 = {
       options: [
         { t: 'the park’s official website, updated this year', correct: true, why: 'Official AND current. Schedules change every year.' },
         { t: 'a printed guidebook from 1998', trap: 'A', why: 'Possibly reliable once, but badly out of date for schedules.' },
-        { t: 'a travel blog post from 2010', trap: 'A', why: 'Old and unofficial.' },
+        { t: 'a travel blog post from 2010', trap: 'A', why: 'A blog is one person’s view, not an official source, and a 2010 post is far too old for this summer’s schedule.' },
         { t: 'a friend who visited two years ago', trap: 'C', why: 'Secondhand and possibly outdated.' }
       ], explain: 'For information that changes, choose official AND current sources.', lesson: 'Currency matters for things that change (schedules, prices, laws). History facts don’t change as much.' },
     { id: 'L15-8', type: 'dropdown', standard: 'ELA.W.8.8', skill: 'Citing Sources', dok: 2, strategy: 'research',
-      stem: 'Complete the sentences from a student’s research report.',
+      stem: 'Choose the words that <b>best</b> complete each sentence.',
       segments: [
         { options: ['According to the National Park Service,', 'Some people say', 'I heard that'], correct: 0, why: ['Names a specific, credible source.', 'Vague, with no real source.', 'Hearsay, not a citation.'], traps: [null, 'C', 'C'] },
         ' a Fresnel lens could send light more than 20 miles. When you use an author’s exact words, put them in ',
@@ -362,20 +362,20 @@ const L15 = {
       ], explain: 'Name the specific source, and put exact words in quotation marks.', lesson: 'Signal phrases (“According to…”) give credit and build trust in your writing.' }
   ],
   game: [
-    { q: 'Best research question:', a: ['How did lighthouses reduce shipwrecks?', 'Are boats cool?', 'What is everything?', 'Is water wet?'], c: 0 },
-    { q: 'Most credible source:', a: ['National Park Service site', 'anonymous forum', 'gift shop ad', 'a novel'], c: 0 },
+    { q: 'Which is the best research question?', a: ['How did lighthouses reduce shipwrecks?', 'Are boats cool?', 'What is everything?', 'Is water wet?'], c: 0 },
+    { q: 'Which source is the most credible?', a: ['National Park Service site', 'anonymous forum', 'gift shop ad', 'a novel'], c: 0 },
     { q: 'Plagiarism is…', a: ['using words/ideas without credit', 'quoting with credit', 'your opinion', 'a summary of your ideas'], c: 0 },
     { q: 'Swapping a few words from a source is…', a: ['still too close (patchwriting)', 'a perfect paraphrase', 'a quote', 'allowed without credit'], c: 0 },
-    { q: 'Quote when…', a: ['exact words matter', 'you want more words', 'you’re confused', 'always'], c: 0 },
-    { q: 'Signal phrase:', a: ['According to…', 'Once upon a time…', 'The end.', 'LOL'], c: 0 },
+    { q: 'Use a direct quote when…', a: ['exact words matter', 'you want more words', 'you’re confused', 'always'], c: 0 },
+    { q: 'Which phrase gives credit to a source?', a: ['According to…', 'Once upon a time…', 'The end.', 'LOL'], c: 0 },
     { q: 'For a tour schedule, choose a source that is…', a: ['official and current', 'old and fun', 'a rumor', 'fiction'], c: 0 },
     { q: 'Relevant evidence…', a: ['answers your question', 'is just interesting', 'is long', 'is funny'], c: 0 },
-    { q: 'Exact words go in…', a: ['quotation marks', 'bold', 'italics only', 'parentheses'], c: 0 },
+    { q: 'An author’s exact words go in…', a: ['quotation marks', 'bold', 'italics only', 'parentheses'], c: 0 },
     { q: 'Paraphrase changes words AND…', a: ['sentence structure', 'meaning', 'facts', 'source'], c: 0 },
     { q: 'A yes/no research question is usually…', a: ['too simple', 'perfect', 'required', 'credible'], c: 0 },
     { q: '.gov and .edu sites are often…', a: ['reliable', 'ads', 'fiction', 'outdated always'], c: 0 },
     { q: 'Ideas from a source need credit?', a: ['yes, always', 'only quotes', 'never', 'only numbers'], c: 0 },
-    { q: 'Research Road Map step 1:', a: ['a focused question', 'write the conclusion', 'pick a font', 'copy a website'], c: 0 }
+    { q: 'What is step 1 of the Research Road Map?', a: ['a focused question', 'write the conclusion', 'pick a font', 'copy a website'], c: 0 }
   ]
 };
 
@@ -407,7 +407,7 @@ const L16 = {
         { t: 'Keep turning the lens at an even, regular rhythm.', correct: true, why: 'A heartbeat is regular. He wants a flash every ten seconds, without slowing.' },
         { t: 'Stay calm so your heart doesn’t race.', trap: 'C', why: 'It sounds reasonable, but the context is about the ten-second rhythm, not feelings.' },
         { t: 'Turn the lens as fast as possible.', trap: 'D', why: 'The opposite. Steady means even, not fast.' },
-        { t: 'Listen carefully to the storm.', trap: 'C', why: 'Nothing about listening.' }
+        { t: 'Listen carefully to the storm.', trap: 'C', why: 'Papa is talking about the turning rhythm. Nothing in this moment is about listening.' }
       ], explain: 'The simile compares the ten-second turning to a heartbeat: regular and steady.', lesson: 'Similes: what do the two things have in common? A heartbeat and the lens both need a steady rhythm.' },
     { id: 'L16-2', type: 'ebsr', standard: 'ELA.R.8.3', skill: 'Character (Two-Part)', dok: 3, strategy: 'lock', evidenceLock: true, passageHint: 'keeper',
       parts: [
@@ -457,7 +457,7 @@ const L16 = {
         { t: 'The Life-Saving Service joined the Revenue Cutter Service in 1915.', col: 2, trap: 'A', why: 'Historical fact, only in the article.' },
         { t: 'A Fresnel lens could send light more than 20 miles.', col: 2, trap: 'A', why: 'Only the article gives this fact (the story mentions the beehive-like lens, but not its range).' }
       ], explain: 'Both texts share how lighthouses work; the story adds a personal experience, and the article adds facts and history.', lesson: 'Three-bin sort: is it in Passage 1? Passage 2? Both? Check each text, and don’t guess from memory.' },
-    { id: 'L16-6', type: 'ebsr', standard: 'ELA.R.8.9', skill: 'Comparing Texts', dok: 3, strategy: 'lock', evidenceLock: true, passageHint: 'keeper',
+    { id: 'L16-6', type: 'ebsr', bothTexts: true, standard: 'ELA.R.8.9', skill: 'Comparing Texts', dok: 3, strategy: 'lock', evidenceLock: true, passageHint: 'keeper',
       parts: [
         { stem: '<b>Part A:</b> How does the story help readers understand an idea from the article?',
           options: [
@@ -493,19 +493,45 @@ const L16 = {
         ', because it describes events from ',
         { options: ['1878 to 1939', '1822 to 1878', 'the present day'], correct: 0, why: ['Those are the dates in this section.', '1822 is in “A Brighter Beam.”', 'The present appears in the last section.'], traps: [null, 'A', 'A'] },
         '.'
-      ], explain: 'Dates in order = chronological structure.', lesson: 'Structure clues: dates/first/then = chronological; because/as a result = cause-effect; however/both = compare.' }
+      ], explain: 'Dates in order = chronological structure.', lesson: 'Structure clues: dates/first/then = chronological; because/as a result = cause-effect; however/both = compare.' },
+    // R.8.7 (comparing mediums): DPI's blueprint lists it, so these 3 teacher-made Bonus questions fill that gap
+    { id: 'L16-9', type: 'single', bonus: true, standard: 'ELA.R.8.7', skill: 'Comparing Media', dok: 2, strategy: 'media', passageHint: 'lights',
+      stem: 'Suppose the section “A Brighter Beam” were made into a short video showing a Fresnel lens turning and its beam crossing the dark water. What could the video show <b>better</b> than the printed article?',
+      options: [
+        { t: 'what the beehive-shaped lens and its powerful beam look like in motion', correct: true, why: 'Video shows movement and light. The article can only describe them in words.' },
+        { t: 'the year Augustin Fresnel designed his lens', trap: 'A', why: 'True detail, but the article already states the year, 1822, clearly. A video doesn’t show a date any better.' },
+        { t: 'the exact distances the old lights and the Fresnel lens could reach', trap: 'A', why: 'The article gives these numbers, and readers can look back at them. Exact numbers are a strength of print.' },
+        { t: 'why sailors no longer need lighthouses at all', trap: 'D', why: 'The article says some lighthouses still guide boats. Neither version shows this.' }
+      ], explain: 'Each medium has strengths. Video is best for motion and light; print is best for exact facts readers can reread.', lesson: 'Medium questions: ask what THIS version can do that the other one can’t. Video = motion and sound. Print = exact facts you can reread.' },
+    { id: 'L16-10', type: 'multi', select: 2, bonus: true, standard: 'ELA.R.8.7', skill: 'Comparing Media', dok: 2, strategy: 'media', passageHint: 'lights',
+      stem: 'A museum turns “Guardians of the Great Lakes” into an audio tour. Visitors only listen; there are no words or pictures to look at. Which <b>two</b> are disadvantages of the audio tour compared with the printed article? Select <b>two</b> options.',
+      options: [
+        { t: 'Listeners cannot see the section headings that show how the article is organized.', correct: true, why: 'Headings like “A Brighter Beam” are printed. A listener can’t see them.' },
+        { t: 'Listeners cannot find out what a Fresnel lens is.', trap: 'B', why: 'Too extreme. The tour can explain the lens out loud.' },
+        { t: 'Listeners cannot easily look back to check a date, such as 1878 or 1915.', correct: true, why: 'Print stays on the page. In audio, the words go by, so checking a date is harder.' },
+        { t: 'Listeners can hear the facts while walking past real lighthouses.', trap: 'D', why: 'That is an advantage of the audio tour, not a disadvantage.' },
+        { t: 'Listeners cannot learn that each lighthouse had its own flash pattern.', trap: 'C', why: 'An audio tour can say this fact. Nothing stops a listener from learning it.' }
+      ], explain: 'Audio loses what the eye uses: headings that show structure, and facts you can look back at.', lesson: 'For advantage or disadvantage questions, sort the choices first: which ones help the version, and which ones hurt it?' },
+    { id: 'L16-11', type: 'single', bonus: true, standard: 'ELA.R.8.7', skill: 'Comparing Media', dok: 3, strategy: 'media', passageHint: 'lights',
+      stem: 'The article has no pictures. Which addition would <b>best</b> help readers understand the information in the section “A Brighter Beam”?',
+      options: [
+        { t: 'a labeled diagram showing rings of glass prisms bending light into one beam', correct: true, why: 'The section explains how the lens gathers and bends light. A diagram shows that process.' },
+        { t: 'a photo of a Wisconsin lighthouse during the day', trap: 'A', why: 'It fits the last section, “Lights That Still Shine,” not how the lens works.' },
+        { t: 'a timeline of the years 1878, 1915, and 1939', trap: 'A', why: 'Those dates are in “Help from the Shore,” a different section.' },
+        { t: 'a recording of storm sounds on Lake Superior', trap: 'C', why: 'Sounds don’t explain how a lens works. That misreads what the section is about.' }
+      ], explain: 'Match the medium to the idea: “A Brighter Beam” explains a process (bending light), and a diagram shows a process best.', lesson: 'Best-addition questions: find the exact section first, then pick the medium that shows ITS idea.' }
   ],
   game: [
     { q: '“Steady as a heartbeat” is a…', a: ['simile', 'gerund', 'citation', 'heading'], c: 0 },
     { q: 'Nell is best described as…', a: ['determined', 'lazy', 'rude', 'bored'], c: 0 },
     { q: 'The article’s “characteristic” is a…', a: ['flash pattern', 'keeper', 'ship', 'lens maker'], c: 0 },
     { q: 'Fresnel lens beam could reach…', a: ['more than 20 miles', '2 miles', '100 feet', '500 miles'], c: 0 },
-    { q: 'Only in the story:', a: ['Nell turns the lens', '1878 Life-Saving Service', 'Fresnel’s 1822 lens', '21 islands'], c: 0 },
-    { q: 'Only in the article:', a: ['Coast Guard formed in 1915', 'The Marquette', 'Papa', 'the split gear'], c: 0 },
-    { q: 'In both texts:', a: ['lights warn ships of danger', 'a split gear', 'the year 1939', 'sea caves'], c: 0 },
-    { q: 'Theme of the story:', a: ['Quiet duty matters', 'Never trust kids', 'Machines are best', 'Storms are fun'], c: 0 },
-    { q: 'Dates in order = ___ structure', a: ['chronological', 'compare/contrast', 'random', 'question'], c: 0 },
-    { q: 'Mismatched Evidence trap:', a: ['quote proves a different Part A', 'quote is too long', 'no quote', 'wrong font'], c: 0 },
+    { q: 'Which detail is only in the story?', a: ['Nell turns the lens', '1878 Life-Saving Service', 'Fresnel’s 1822 lens', '21 islands'], c: 0 },
+    { q: 'Which detail is only in the article?', a: ['Coast Guard formed in 1915', 'The Marquette', 'Papa', 'the split gear'], c: 0 },
+    { q: 'Which idea is in both the story and the article?', a: ['lights warn ships of danger', 'a split gear', 'the year 1939', 'sea caves'], c: 0 },
+    { q: 'What is a theme of “The Night the Light Stood Still”?', a: ['Quiet duty matters', 'Never trust kids', 'Machines are best', 'Storms are fun'], c: 0 },
+    { q: 'A text that tells events by date, in order, uses which structure?', a: ['chronological', 'compare/contrast', 'random', 'question'], c: 0 },
+    { q: 'What happens in the Mismatched Evidence trap?', a: ['quote proves a different Part A', 'quote is too long', 'no quote', 'wrong font'], c: 0 },
     { q: 'Fiction can include real details but…', a: ['made-up characters', 'only facts', 'no setting', 'no plot'], c: 0 },
     { q: '“A Brighter Beam” mostly explains…', a: ['the Fresnel lens', 'the Coast Guard', 'sea caves', 'Duluth'], c: 0 },
     { q: 'Apostle Islands has the most…', a: ['lighthouses in the National Park System', 'shipwrecks ever', 'bridges', 'volcanoes'], c: 0 },
@@ -641,12 +667,12 @@ FQ.arcadeBanks.prompts = { name: 'Prompt Decoder', icon: '🧩', desc: 'Name the
   { q: '“Include a summary sentence” means…', a: ['wrap up the main idea', 'start a new topic', 'add dialogue', 'ask a question'], c: 0 },
   { q: 'On test day, the checklist is…', a: ['the prompt itself', 'on the wall', 'given by DPI later', 'not needed'], c: 0 },
   { q: 'How long is the short write?', a: ['one paragraph', 'three paragraphs', 'one sentence', 'two pages'], c: 0 },
-  { q: '“Use descriptive words and details” — best example:', a: ['a sizzling stir-fry', 'some good food', 'a thing', 'stuff'], c: 0 },
-  { q: '“State your claim” belongs to…', a: ['argumentative', 'narrative', 'informative', 'poetry'], c: 0 },
-  { q: 'Smart time plan for 15 minutes:', a: ['2 plan · 10 write · 3 reread', '15 write · 0 plan', '10 plan · 5 write', '0 reread'], c: 0 },
+  { q: 'Which is the best example of “descriptive words and details”?', a: ['a sizzling stir-fry', 'some good food', 'a thing', 'stuff'], c: 0 },
+  { q: '“State your claim” belongs to which kind of writing?', a: ['argumentative', 'narrative', 'informative', 'poetry'], c: 0 },
+  { q: 'What is a smart plan for a 15-minute short write?', a: ['2 plan · 10 write · 3 reread', '15 write · 0 plan', '10 plan · 5 write', '0 reread'], c: 0 },
   { q: 'Session 2’s short write comes with a…', a: ['short passage', 'video', 'chart', 'nothing'], c: 0 },
-  { q: 'You must quote the Session 2 passage?', a: ['No, it’s optional support', 'Yes, three quotes', 'Yes, every sentence', 'Never mention it'], c: 0 },
-  { q: '“Use transitions to show the order of events” — pick one:', a: ['Suddenly,', 'However,', 'Similarly,', 'In contrast,'], c: 0 }
+  { q: 'Do you have to quote the passage in the Session 2 short write?', a: ['No, it’s optional support', 'Yes, three quotes', 'Yes, every sentence', 'Never mention it'], c: 0 },
+  { q: 'Which transition shows the order of events?', a: ['Suddenly,', 'However,', 'Similarly,', 'In contrast,'], c: 0 }
 ]};
 L17.game = FQ.arcadeBanks.prompts.q;
 
@@ -671,21 +697,21 @@ FQ.drills = {
   vocab: [
     { q: '“Impending” means…', a: ['about to happen', 'finished', 'impossible', 'expensive'], c: 0, why: 'Impending = coming soon.' },
     { q: '“Fort” in fortify means…', a: ['strength', 'time', 'carry', 'write'], c: 0, why: 'Latin root fort = strong.' },
-    { q: 'Best way to figure out a new word:', a: ['context clues around it', 'skip it', 'guess from length', 'pick the longest answer'], c: 0, why: 'Read before, with, and after.' },
+    { q: 'What is the best way to figure out a new word?', a: ['context clues around it', 'skip it', 'guess from length', 'pick the longest answer'], c: 0, why: 'Read before, with, and after.' },
     { q: '“Uncharted territory” means…', a: ['something brand new', 'a map', 'a foreign land', 'a fence'], c: 0, why: 'It’s figurative, not literal.' },
-    { q: '“Chron” means…', a: ['time', 'color', 'water', 'sound'], c: 0, why: 'Chronological = time order.' },
+    { q: 'The root “chron” (as in chronological) means…', a: ['time', 'color', 'water', 'sound'], c: 0, why: 'Chronological = time order.' },
     { q: '“Durable” means…', a: ['long-lasting', 'fragile', 'colorful', 'heavy'], c: 0, why: 'Durable things endure.' }
   ],
   text: [
     { q: 'An argument paragraph needs a claim and…', a: ['an opposing claim with a response', 'a poem', 'a title', 'dialogue'], c: 0, why: 'The DPI argument rubric names the opposing claim.' },
     { q: 'Reasoning explains…', a: ['HOW evidence proves the claim', 'the title', 'the author’s life', 'nothing'], c: 0, why: 'Claim → Evidence → Reasoning.' },
-    { q: 'Best concluding sentence starter:', a: ['Clearly,', 'For example,', 'First,', 'Although'], c: 0, why: 'Conclusions wrap up.' },
+    { q: 'Which phrase best starts a concluding sentence?', a: ['Clearly,', 'For example,', 'First,', 'Although'], c: 0, why: 'Conclusions wrap up.' },
     { q: 'A narrative paragraph ends with…', a: ['a resolution', 'a claim', 'a citation', 'a counterclaim'], c: 0, why: 'Stories resolve.' },
-    { q: 'More precise than “good”:', a: ['dedicated', 'nice', 'okay', 'fine'], c: 0, why: 'Precise words say exactly how.' },
-    { q: 'Transition for a contrast:', a: ['However,', 'Also,', 'For example,', 'First,'], c: 0, why: 'However = difference.' }
+    { q: 'Which word is more precise than “good”?', a: ['dedicated', 'nice', 'okay', 'fine'], c: 0, why: 'Precise words say exactly how.' },
+    { q: 'Which transition shows contrast?', a: ['However,', 'Also,', 'For example,', 'First,'], c: 0, why: 'However = difference.' }
   ],
   research: [
-    { q: 'Most credible:', a: ['a .gov agency site', 'an anonymous post', 'an ad', 'a rumor'], c: 0, why: 'Official, expert sources are reliable.' },
+    { q: 'Which source is the most credible?', a: ['a .gov agency site', 'an anonymous post', 'an ad', 'a rumor'], c: 0, why: 'Official, expert sources are reliable.' },
     { q: 'Plagiarism is…', a: ['using words/ideas without credit', 'quoting with credit', 'your opinion', 'paraphrasing with credit'], c: 0, why: 'Always credit borrowed ideas.' },
     { q: 'A good research question is…', a: ['focused and open-ended', 'yes/no', 'about everything', 'an opinion'], c: 0, why: 'Focused + researchable.' },
     { q: 'Relevant evidence…', a: ['answers your exact question', 'is just interesting', 'is the longest', 'is funny'], c: 0, why: 'Relevance = answers the question.' },
@@ -693,25 +719,25 @@ FQ.drills = {
     { q: 'For changing info (schedules), choose sources that are…', a: ['current', 'old', 'fictional', 'anonymous'], c: 0, why: 'Currency matters for changing facts.' }
   ],
   conv: [
-    { q: 'Active voice:', a: ['The team won the game.', 'The game was won by the team.', 'The game was won.', 'Won by the team, the game.'], c: 0, why: 'Doer = subject.' },
-    { q: '“If I ___ president…”', a: ['were', 'was', 'am', 'be'], c: 0, why: 'Subjunctive mood uses “were.”' },
-    { q: 'Yesterday we ___ to the park.', a: ['walked', 'walk', 'will walk', 'walks'], c: 0, why: 'Yesterday = past tense.' },
-    { q: 'Correct spelling:', a: ['separate', 'seperate', 'separete', 'seperete'], c: 0, why: 'There’s “a rat” in separate.' },
-    { q: 'Sudden break in thought:', a: ['dash —', 'comma', 'period', 'colon'], c: 0, why: 'Dashes interrupt.' },
-    { q: 'Words left out of a quote:', a: ['ellipsis …', 'dash', 'semicolon', 'nothing'], c: 0, why: 'Ellipsis marks omissions.' }
+    { q: 'Which sentence is in the active voice?', a: ['The team won the game.', 'The game was won by the team.', 'The game was won.', 'Won by the team, the game.'], c: 0, why: 'Doer = subject.' },
+    { q: 'Choose the verb: “If I ___ president, I would add more recess.”', a: ['were', 'was', 'am', 'be'], c: 0, why: 'Subjunctive mood uses “were.”' },
+    { q: 'Choose the verb: “Yesterday we ___ to the park.”', a: ['walked', 'walk', 'will walk', 'walks'], c: 0, why: 'Yesterday = past tense.' },
+    { q: 'Which word is spelled correctly?', a: ['separate', 'seperate', 'separete', 'seperete'], c: 0, why: 'There’s “a rat” in separate.' },
+    { q: 'Which mark shows a sudden break in thought?', a: ['dash —', 'comma', 'period', 'colon'], c: 0, why: 'Dashes interrupt.' },
+    { q: 'Which mark shows that words were left out of a quote?', a: ['ellipsis …', 'dash', 'semicolon', 'nothing'], c: 0, why: 'Ellipsis marks omissions.' }
   ],
-  A: [ { q: 'A TRUE detail that doesn’t answer the question is which trap?', a: ['🔍 Wrong Scope', '📢 Too Extreme', '🌫️ Misread', '🔄 Opposite'], c: 0, why: 'True ≠ the answer.' },
-       { q: 'Question asks for a SUMMARY. Answer gives one detail from paragraph 3.', a: ['🔍 Wrong Scope', '🔄 Opposite', '📢 Too Extreme', 'Correct'], c: 0, why: 'Too narrow for a summary.' },
-       { q: 'Part B quote is true but proves a different Part A answer.', a: ['🔍 Wrong Scope (mismatched evidence)', '📢 Too Extreme', '🔄 Opposite', 'Correct'], c: 0, why: 'Evidence must match YOUR Part A.' } ],
-  B: [ { q: 'Answer says “ALWAYS” but the text says “often.”', a: ['📢 Too Extreme', '🔍 Wrong Scope', '🌫️ Misread', 'Correct'], c: 0, why: 'Extreme words overreach.' },
-       { q: '“The ONLY reason was…” when the text lists three reasons.', a: ['📢 Too Extreme', '🔄 Opposite', '🔍 Wrong Scope', 'Correct'], c: 0, why: '“Only” ignores the other reasons.' },
-       { q: '“Everyone in town agreed” (text: “many people agreed”).', a: ['📢 Too Extreme', '🌫️ Misread', '🔄 Opposite', 'Correct'], c: 0, why: 'Many ≠ everyone.' } ],
-  C: [ { q: 'Answer sounds true in real life but isn’t in the passage.', a: ['🌫️ Misread', '🔍 Wrong Scope', '📢 Too Extreme', 'Correct'], c: 0, why: 'No line, no answer.' },
-       { q: 'Answer gives the LITERAL meaning of an idiom.', a: ['🌫️ Misread', '🔄 Opposite', '📢 Too Extreme', 'Correct'], c: 0, why: 'Idioms aren’t literal.' },
-       { q: 'Answer adds a feeling the character never shows.', a: ['🌫️ Misread', '🔍 Wrong Scope', '🔄 Opposite', 'Correct'], c: 0, why: 'Point to the proof, or cross it out.' } ],
-  D: [ { q: 'Text: “She smiled proudly.” Answer: “She felt regret.”', a: ['🔄 Opposite', '🌫️ Misread', '📢 Too Extreme', 'Correct'], c: 0, why: 'Backward feeling.' },
-       { q: 'Answer reverses cause and effect.', a: ['🔄 Opposite', '🔍 Wrong Scope', '📢 Too Extreme', 'Correct'], c: 0, why: 'Check the direction.' },
-       { q: 'Owen calls war glory “the old Lie.” Answer: Owen praises war.', a: ['🔄 Opposite', '🔍 Wrong Scope', '🌫️ Misread', 'Correct'], c: 0, why: 'That’s Pope’s view, not Owen’s.' } ]
+  A: [ { q: 'A TRUE detail that doesn’t answer the question is which trap?', a: ['🔍 Wrong Scope', '📢 Too Extreme', '🙈 Misread', '🔄 Opposite'], c: 0, why: 'True ≠ the answer.' },
+       { q: 'Question asks for a SUMMARY. Answer gives one detail from paragraph 3. Which trap is it?', a: ['🔍 Wrong Scope', '🔄 Opposite', '📢 Too Extreme', 'Correct'], c: 0, why: 'Too narrow for a summary.' },
+       { q: 'Part B quote is true but proves a different Part A answer. Which trap is it?', a: ['🔍 Wrong Scope (mismatched evidence)', '📢 Too Extreme', '🔄 Opposite', 'Correct'], c: 0, why: 'Evidence must match YOUR Part A.' } ],
+  B: [ { q: 'Answer says “ALWAYS” but the text says “often.” Which trap is it?', a: ['📢 Too Extreme', '🔍 Wrong Scope', '🙈 Misread', 'Correct'], c: 0, why: 'Extreme words overreach.' },
+       { q: '“The ONLY reason was…” when the text lists three reasons. Which trap is it?', a: ['📢 Too Extreme', '🔄 Opposite', '🔍 Wrong Scope', 'Correct'], c: 0, why: '“Only” ignores the other reasons.' },
+       { q: '“Everyone in town agreed” (text: “many people agreed”). Which trap is it?', a: ['📢 Too Extreme', '🙈 Misread', '🔄 Opposite', 'Correct'], c: 0, why: 'Many ≠ everyone.' } ],
+  C: [ { q: 'Answer sounds true in real life but isn’t in the passage. Which trap is it?', a: ['🙈 Misread', '🔍 Wrong Scope', '📢 Too Extreme', 'Correct'], c: 0, why: 'No line, no answer.' },
+       { q: 'Answer gives the LITERAL meaning of an idiom. Which trap is it?', a: ['🙈 Misread', '🔄 Opposite', '📢 Too Extreme', 'Correct'], c: 0, why: 'Idioms aren’t literal.' },
+       { q: 'Answer adds a feeling the character never shows. Which trap is it?', a: ['🙈 Misread', '🔍 Wrong Scope', '🔄 Opposite', 'Correct'], c: 0, why: 'Point to the proof, or cross it out.' } ],
+  D: [ { q: 'Text: “She smiled proudly.” Answer: “She felt regret.” Which trap is it?', a: ['🔄 Opposite', '🙈 Misread', '📢 Too Extreme', 'Correct'], c: 0, why: 'Backward feeling.' },
+       { q: 'Answer reverses cause and effect. Which trap is it?', a: ['🔄 Opposite', '🔍 Wrong Scope', '📢 Too Extreme', 'Correct'], c: 0, why: 'Check the direction.' },
+       { q: 'Owen calls war glory “the old Lie.” Answer: Owen praises war. Which trap is it?', a: ['🔄 Opposite', '🔍 Wrong Scope', '🙈 Misread', 'Correct'], c: 0, why: 'That’s Pope’s view, not Owen’s.' } ]
 };
 
 /* ===================== #7 Harder Part B items added to existing quests ===================== */
@@ -794,6 +820,9 @@ if (!FQ.worlds.some(w => w.num === 5)) FQ.worlds.push({ num: 5, name: 'Training 
     html: `<p>The Session 2 short write comes with a <b>short passage</b>. DPI says you can use it for <b>support</b> or as a <b>mentor text</b> (a model of good writing).</p>
       <ul><li>You <b>don’t have to</b> quote it, and you won’t be penalized if you do.</li><li>Use specific <b>details</b> from it (the boat, the propeller, the sealant) to make your writing precise.</li><li>Don’t let quotes take over: <b>your</b> explanation earns the points.</li></ul>
       <div class="tip">💡 Rule of thumb: at most one short quote, plus details in your own words.</div>` });
+  // strategy card for the R.8.7 Comparing Media questions (same steps as the Skill Coach skill)
+  FQ.strategies.media = { icon: '🎬', name: 'Media Match', when: 'Print, audio, video, or pictures',
+    steps: ['Name what each version gives you: words, sound, pictures, or numbers.', 'Ask what is added, changed, or lost.', 'Pick the choice that is true for the version in the question.', 'Ask yourself: What can THIS version do that the other one can’t?'] };
   const w = L4.items.find(i => i.type === 'write');
   if (w) w.lesson = 'Use the prompt as your checklist. Pull specific details from the passage (quoting is optional), build Claim → Evidence → Reasoning, address an opposing claim, and finish with a concluding statement.';
 })();

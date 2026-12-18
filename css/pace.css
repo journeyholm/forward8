@@ -1,0 +1,33 @@
+/* Forward Quest — Pace & Effort (slow-down card, Tell me more, fast lane, Expert Round, locked model) */
+.pc-slow{display:flex;gap:10px;align-items:flex-start;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:10px 12px;margin:6px 0 10px;color:#7c2d12;font-size:15px;line-height:1.45}
+.pc-slow .pc-ic{font-size:28px;line-height:1}
+.fb-more{margin-top:8px;border:2px solid #ece8ff;border-radius:12px;background:#fff;padding:0 10px}
+.fb-more>summary{cursor:pointer;font-weight:800;color:var(--purple);padding:8px 2px;list-style-position:inside}
+.fb-more[open]{padding-bottom:8px}
+.fb-more .mini,.fb-more .trapcard{margin-top:6px}
+.pc-skip{margin-left:auto}
+.slide-nav .pc-skip{margin-left:0}
+.pc-quick{margin:10px 0 0;background:#fff7ed;border:2px solid #fdba74;border-radius:10px;padding:8px 10px;color:#7c2d12;font-size:14px}
+.pc-lockmodel{display:flex;align-items:center;justify-content:center;text-align:center;min-height:120px;border:2px dashed #c4b5fd;border-radius:12px;background:#faf8ff;color:#5b21b6;font-weight:700;padding:14px;line-height:1.5}
+.pc-flag{margin:6px 0 0;color:#9a3412;font-weight:700}
+.co-prove{margin-right:auto}
+/* Expert Round */
+.pc-expert h3 small{font-size:13px;font-weight:700;color:var(--ink2);margin-left:6px}
+.pc-xgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc-xq{border:2px solid #ece8ff;border-radius:14px;padding:12px;background:#fff}
+.pc-xq.pc-done{background:#fcfcff}
+.pc-xs{margin:0 0 6px;font-size:15px}
+.pc-xc{margin:0 0 8px;padding:8px 12px;border-left:5px solid #c4b5fd;background:#f5f3ff;border-radius:8px;font-size:15px}
+.pc-xo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc-xb{font:inherit;font-weight:800;font-size:14px;text-align:left;padding:8px 10px;border-radius:10px;border:2px solid var(--c);background:#fff;color:#1f2937;cursor:pointer;min-height:44px}
+.pc-xb:hover:not([disabled]){background:#faf8ff;transform:translateY(-1px)}
+.pc-xb[disabled]{cursor:default;opacity:.55}
+.pc-xb.pc-right{opacity:1;background:#dcfce7;border-color:#16a34a}
+.pc-xb.pc-wrong{opacity:1;background:#fee2e2;border-color:#dc2626}
+.pc-xq .fb{margin-top:8px}
+@media (max-width:900px){.pc-xgrid{grid-template-columns:1fr}}
+@media (max-width:640px){.pc-xo{grid-template-columns:1fr}.pc-skip{margin-left:0}}
+body.a11y-contrast .pc-xb{border-width:3px;color:#000}
+body.a11y-contrast .pc-slow,body.a11y-contrast .pc-quick{border-color:#000;color:#000}
+body.a11y-motion .pc-xb:hover{transform:none}
+@media (max-width:520px){.slide-nav{flex-wrap:wrap}.slide-nav .pc-skip{order:9;flex:1 1 100%;margin-top:6px}}

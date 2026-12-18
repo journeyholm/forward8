@@ -59,9 +59,12 @@ function go(screen, arg) {
   if (screen !== 'lesson') { FQ.Speech.stop(true); if (FQ.run && FQ.run.reader) FQ.run.reader.stop(); }
   document.body.classList.toggle('home', screen === 'home');
   setNav(screen);
-  ({ me: FQ.renderMe, home: renderHome, map: renderMap, lesson: renderLesson, arcade: renderArcade, vault: renderVault, collection: FQ.renderCritters, shop: renderShop, boss: FQ.renderBoss, surgeon: FQ.renderSurgeon })[screen](arg);
+  if (FQ.Critters && FQ.Critters.migrate) FQ.Critters.migrate();
+  if (FQ.Stickers && FQ.state.player) { const np = FQ.Stickers.unlockPages(); if (np.length) setTimeout(() => { FQ.toast(`⭐ New Sticker Book page${np.length > 1 ? 's' : ''} unlocked: ${np.map(s => s.e + ' ' + s.n).join(', ')}! Find ${np.length > 1 ? 'them' : 'it'} under 🎨 Pages in your 📒 Sticker Book.`, 4500); FQ.confetti(40); }, 900); }
+  ({ me: FQ.renderMe, home: renderHome, map: renderMap, lesson: renderLesson, arcade: renderArcade, vault: renderVault, collection: FQ.renderCritters, shop: renderShop, boss: FQ.renderBoss, surgeon: FQ.renderSurgeon, coach: FQ.renderCoach })[screen](arg);
   if (FQ.checkBadges && FQ.state.player) FQ.checkBadges();
   if (FQ.Rewards) FQ.Rewards.apply();
+  if (FQ.Reveal) { FQ.Reveal.apply(); if (screen !== 'lesson' || (FQ.run && FQ.run.phase === 'results')) FQ.Reveal.check(); }
   if (leaving && FQ.leaveReminder) FQ.leaveReminder();
   if (FQ.state.slot) FQ.Slots.save();
   main().scrollTop = 0;
@@ -81,9 +84,10 @@ const TIPS = [
 ];
 function renderHome() {
   const floaters = ['🦉', '📚', '🦊', '✏️', '🐢', '🏆', '💰', '🦄', '📝', '🐼', '🐉'];
-  const pos = [[6, 12], [88, 10], [12, 70], [84, 66], [4, 42], [93, 38], [9, 90], [88, 82], [30, 8], [64, 6], [96, 92]];
+  const pos = [[6, 12], [88, 10], [17, 24], [81, 28], [4, 40], [93, 36], [11, 54], [74, 12], [30, 8], [64, 6], [22, 46]];
   main().innerHTML = `<div class="home-wrap">
     <div class="floaters">${floaters.map((f, i) => `<span style="left:${pos[i][0]}%;top:${pos[i][1]}%;animation-delay:${(i * .6) % 4}s">${f}</span>`).join('')}</div>
+    <div class="home-duel" aria-hidden="true"><div class="hd-hero">${FQ.Art.hero((FQ.state.shop && FQ.state.shop.avatar) || '🦊')}</div><div class="hd-boss">${FQ.Art.boss(1)}</div></div>
     <div class="home-inner">
     <h1 class="title">${'FORWARD'.split('').map((c, i) => `<span class="l" style="animation-delay:${i * .1}s">${c}</span>`).join('')}<br><span class="q">${'QUEST'.split('').map((c, i) => `<span class="l" style="animation-delay:${.7 + i * .1}s">${c}</span>`).join('')}</span></h1>
     <div class="subtitle">Grade 8 ELA · Forward Exam Training</div>
@@ -93,12 +97,7 @@ function renderHome() {
     </form>
     ${FQ.continueHTML ? FQ.continueHTML() : ''}
     <p class="home-how">${FQ.Slots && FQ.Slots.list().some(x => !x.empty) ? 'New here? Type your name and press <b>Play</b>.' : 'Type your name and press <b>Play</b>. Then pick a save slot.'}</p>
-    <div class="home-cards">
-      <button class="hcard" data-go="map"><div class="ic">🗺️</div><b>Sessions</b><small>10-minute bellringers</small></button>
-      <button class="hcard" data-go="arcade"><div class="ic">🕹️</div><b>Arcade</b><small>Breakout games</small></button>
-      <button class="hcard" data-go="vault"><div class="ic">📚</div><b>Study Vault</b><small>Texts & strategies</small></button>
-      <button class="hcard" data-go="collection"><div class="ic">🐾</div><b>Critters</b><small>Your collection</small></button>
-    </div>
+    ${FQ.Preview.cards()}
     <div class="tipbox"><b>Pro Tip:</b> ${TIPS[Math.random() * TIPS.length | 0]}</div>
     <div class="home-btns"><button class="btn small home-access" data-help>❓ How to Play</button><button class="btn small home-access" data-slots>💾 Save Slots</button><button class="btn small home-access" data-code>🔑 Load a Code</button><button class="btn small home-access" data-access aria-label="Accessibility and comfort settings">♿ Accessibility</button></div>
   </div></div>`;
@@ -111,12 +110,17 @@ function renderHome() {
   const enter = (target) => {
     const n = $('#pname').value.trim();
     if (!n) { $('#pname').focus(); FQ.toast('Type your name first so your teacher can see your progress!'); return; }
-    FQ.state.player = n; updateHUD();
+    // a different name = a different student on this Chromebook: start fresh (no slot, no progress from the last player)
+    const prev = (FQ.state.player || '').trim().toLowerCase();
+    if (prev && prev !== n.toLowerCase()) { FQ.restore({ player: n }); FQ.state.slot = null; FQ.state.slotAsked = false; FQ.visitFixes = 0; }
+    if (!prev || prev !== n.toLowerCase()) FQ.state.player = n;   // same name in other capitals: keep how it was first typed
+    updateHUD();
     if (!FQ.state.slot && !FQ.state.slotAsked) return slotPicker(target || 'map');
     FQ.afterJoin(target);
   };
   $('#joinform').onsubmit = e => { e.preventDefault(); enter('map'); };
-  main().querySelectorAll('.hcard').forEach(b => b.onclick = () => enter(b.dataset.go));
+  // the buttons preview each part of the game; students who are already playing can jump straight in
+  main().querySelectorAll('[data-peek]').forEach(b => b.onclick = () => FQ.Preview.show(b.dataset.peek, (screen, direct) => { if (direct) return go(screen); const f = $('#pname'); if (f.value.trim()) return enter('map'); f.focus(); FQ.toast('Type your name, then press ▶ PLAY!'); }));
   $('#pname').focus();
 }
 
@@ -137,21 +141,23 @@ function renderMap() {
   main().innerHTML = `<div class="page">
     <h1 class="page-title">🗺️ Session Map</h1>
     ${FQ.Weave ? FQ.Weave.planHTML() : ''}
-    ${(() => { const t = FQ.GameKit.totals(), r = FQ.GameKit.tier(); return `<div class="starroad"><b>★ ${t.got} / ${t.max} stars</b><div class="sr-bar"><i style="width:${t.got / t.max * 100}%"></i><span style="left:${12 / t.max * 100}%">🥈 Pro</span><span style="left:${30 / t.max * 100}%">👑 Legend</span></div><span title="Your Bonus Game rivals get tougher as you earn more stars">Bonus Game rivals: ${r.icon} ${r.name}</span></div>`; })()}
-    <div class="map-how"><span><b>1</b> Tap today’s day in the 📅 Daily Plan, or pick any session below</span><span><b>2</b> Follow the steps: Warm-Up → Read → Practice → Results</span><span><b>3</b> Earn ⭐ stars and 🪙 coins</span><span class="mh-note">✔ Your score = the percent you got right on the first try.</span><span class="mh-note">✍️ Writing days: Plan on the first day, write the paragraph on the next.</span></div>
-    ${FQ.worlds.map(W => `<section class="world"><div class="world-head"><div class="wi">${W.icon}</div><div style="flex:1"><h2>World ${W.num}: ${esc(W.name)}</h2><p>${esc(W.sub)}</p></div>${FQ.bosses[W.num] ? (() => { const b = FQ.bosses[W.num], st = FQ.bossStatus(W.num); return `<button class="bossbtn ${st.open ? 'open' : ''}" data-boss="${W.num}" aria-label="World ${W.num} boss ${b.name}${st.open ? '' : ', locked'}"><span class="be">${b.e}</span><span><b>${st.wins ? '🏆 ' : st.open ? '⚔️ ' : '🔒 '}${b.name}</b><small>${st.open ? (st.wins ? `Defeated ${st.wins}× · fight again` : 'Boss unlocked! Fight!') : `${st.done.length}/${st.list.length} sessions to unlock`}</small></span></button>`; })() : ''}</div>
+    ${FQ.Coach ? FQ.Coach.mapCard() : ''}
+    ${(() => { const t = FQ.GameKit.totals(), r = FQ.GameKit.tier(); return `<div class="starroad"><b>★ ${t.got} / ${t.max} stars</b><div class="sr-bar"><i style="width:${t.got / t.max * 100}%"></i><span style="left:${12 / t.max * 100}%">🥈 Pro</span><span style="left:${30 / t.max * 100}%">👑 Legend</span></div><span class="sr-how">✔ Your score = the percent right on the first try</span></div>`; })()}
+    <h2 class="map-all">📚 All Sessions <small>The Daily Plan uses these same sessions. Pick any one to practice or redo it.</small></h2>
+    ${FQ.worlds.map(W => `<section class="world"><div class="world-head ${FQ.bosses[W.num] ? 'pano' : ''}">${FQ.bosses[W.num] ? FQ.Art.arena(W.num) : ''}<div class="wi">${W.icon}</div><div style="flex:1"><h2>World ${W.num}: ${esc(W.name)}</h2><p>${esc(W.sub)}</p></div>${FQ.bosses[W.num] ? (() => { const b = FQ.bosses[W.num], st = FQ.bossStatus(W.num); if (!st.open && !st.wins && !st.done.length) return ''; return `<button class="bossbtn ${st.open ? 'open' : ''}" data-boss="${W.num}" aria-label="World ${W.num} boss ${b.name}${st.open ? '' : ', locked'}"><span class="be">${FQ.Art.boss(W.num)}</span><span><b>${st.wins ? '🏆 ' : st.open ? '⚔️ ' : '🔒 '}${b.name}</b><small>${st.open ? (st.wins ? `Defeated ${st.wins}× · fight again` : 'Boss unlocked! Fight!') : `${st.done.length}/${st.list.length} sessions to unlock`}</small></span></button>`; })() : ''}</div>
       <div class="lesson-grid">${FQ.lessons.filter(L => L.world === W.num).map(L => {
         const s = L.ready ? lessonStatus(L) : null;
         return `<button class="lcard ${L.ready ? '' : 'locked'} ${L === nextUp ? 'nextup' : ''}" data-l="${L.id}" style="--c:${L.color}" ${L.ready ? '' : 'aria-disabled="true"'}>${L === nextUp ? `<span class="nextflag">${FQ.todayLesson && FQ.todayLesson() === L ? '📌 Today’s session' : '▶ Start here'}</span>` : ''}
           ${!L.ready ? '<span class="badge">🔒 Coming soon</span>' : `<span class="badge stars">${[...Array(FQ.GameKit.maxStars(L))].map((_, i) => i < FQ.GameKit.stars(L) ? '★' : '☆').join('')}</span>`}
           <div class="top"><div class="ic">${L.icon}</div><div><div class="n">${L.writeDay ? '✍️ WRITING DAY' : 'SESSION'} ${L.num}</div><div class="t">${esc(L.title)}</div></div></div>
           <div class="bot"><div>${esc(L.tagline)}</div>
-            ${L.bell ? `<div class="bellrow"><b>🏋️ Gym:</b> ${L.bell.gym.map(k => esc(FQ.gymSkills[k].name)).join(' · ')}</div><div class="bellrow"><b>💬 Words:</b> ${L.bell.words.map(esc).join(', ')}</div>` : L.skills ? `<div class="tags">${L.skills.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div>` : ''}
+            ${!L.bell && L.skills ? `<div class="tags">${L.skills.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div>` : ''}
             ${s && s.done ? scoreBox(s) : ''}<div class="meta"><span>⏱ ${L.minutes} min</span>${L.ready ? `<span>${L.writeDay ? '1 short write' : L.items.filter(i => !i.bonus).length + ' questions' + (L.items.some(i => i.bonus) ? ` + ${L.items.filter(i => i.bonus).length} bonus` : '')}</span>` : ''}${s && s.done ? '' : s ? `<span class="st ${s.done ? 'done' : 'prog'}">${s.done ? '✔ Done' : `In progress ${s.answered}/${s.total}`}</span>` : L.writeDay ? '<span>optional</span>' : ''}</div>
         </button>`;
       }).join('')}</div></section>`).join('')}
   </div>`;
   if (FQ.Weave) FQ.Weave.bindPlan(main());
+  if (FQ.Coach) FQ.Coach.bindMap(main());
   main().querySelectorAll('[data-boss]').forEach(b => b.onclick = () => go('boss', b.dataset.boss));
   main().querySelectorAll('.lcard').forEach(b => b.onclick = () => {
     const L = FQ.lessons.find(x => x.id === b.dataset.l);
@@ -255,6 +261,9 @@ function phaseWarm(body) {
     const ok = (x, w) => x !== w && !(FQ.areTwins && FQ.areTwins(x, w));
     const check = FQ.shuffle(B.words.slice()).slice(0, 2).map(w => ({ w, order: FQ.shuffle([w, ...FQ.shuffle(all.filter(x => ok(x, w) && !B.words.includes(x))).slice(0, 2), ...FQ.shuffle(B.words.filter(x => ok(x, w))).slice(0, 1)]) }));
     FQ.ensureState().warmups++;
+    if (FQ.Words) check.push(...FQ.Words.checks(2, check.map(c => c.w)));   // 🔁 missed words from earlier warm-ups come back
+    const co = FQ.Coach && FQ.Coach.warmRep(); if (co) gym[gym.length - 1] = co;   // the Skill Coach's question takes the place of one grammar rep, so the Warm-Up is no longer
+    r.wm = [0, 0];
     const rv = FQ.Review.due(L.id, 2).map(d => ({ k: 'R', rid: d.id, S: { name: `Review from ${d.L.writeDay ? 'Writing Day' : 'Session'} ${d.L.num}`, icon: '🔁', std: d.it.standard, tip: FQ.stripHTML(d.it.lesson || '') }, q: FQ.esc(d.q.q), a: d.q.a, c: 0, why: d.q.why, order: FQ.shuffle(d.q.a.map((t, j) => ({ t, ok: j === 0 }))) }));
     gym.push(...rv);
     R.warm = { stage: 'gym', i: 0, gym, flipped: new Set(), check, ci: 0, answered: {} };
@@ -267,13 +276,17 @@ function phaseWarm(body) {
     body.innerHTML = `<div class="warm">${head}
       <div class="gymcard"><div class="gym-top"><span class="gym-skill">${S.icon} ${esc(S.name)}</span><span class="gym-count">${W.i + 1} / ${W.gym.length}</span></div>
         <div class="gym-q rd">${x.q} <button class="say-btn" data-say aria-label="Read the question and answers aloud">🔊</button></div>
+        ${FQ.Coach ? FQ.Coach.warmNote(x, ans) : ''}
         <div class="gym-opts">${x.order.map((o, j) => `<button class="gym-o ${ans != null ? (o.ok ? 'right' : j === ans ? 'wrong' : '') : ''}" data-o="${j}" ${ans != null ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
-        ${ans != null ? `<div class="gym-why"><b>${x.order[ans].ok ? '💪 Nice rep!' : '🧠 Coach says:'}</b> ${esc(x.why)}<div class="gym-tip">📌 <b>${esc(x.k === "R" ? "Mini-lesson" : S.name.replace(/ \(.*\)$/, "") + " tip")}:</b> ${esc(S.tip)}</div></div>
-          <div class="submitbar"><button class="btn green" data-gnext>${W.i + 1 < W.gym.length ? 'Next Rep ▶' : 'On to Test Talk 💬 ▶'}</button></div>` : ''}
+        ${ans != null ? `<div class="gym-why"><b>${x.order[ans].ok ? '💪 Nice rep!' : '🧠 Coach says:'}</b> ${esc(x.why)}${x.co ? '' : `<div class="gym-tip">📌 <b>${esc(x.k === "R" ? "Mini-lesson" : S.name.replace(/ \(.*\)$/, "") + " tip")}:</b> ${esc(S.tip)}</div>`}</div>
+          <div class="submitbar"><button class="btn green" data-gnext>${W.i + 1 < W.gym.length ? 'Next ▶' : 'On to Test Talk 💬 ▶'}</button></div>` : ''}
       </div></div>`;
     body.querySelector('[data-say]').onclick = () => FQ.Speech.say(FQ.stripHTML(x.q) + '. ' + x.order.map((o, j) => `${j + 1}: ${o.t}`).join('. '));
     body.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
-      const j = +b.dataset.o; W.answered['g' + W.i] = j; const ok = x.order[j].ok; FQ.say(ok ? 'Correct. ' + x.why : 'Not quite. ' + x.why);
+      const j = +b.dataset.o; W.answered['g' + W.i] = j; const ok = x.order[j].ok;
+      if (x.k !== 'R') { r.wm = r.wm || [0, 0]; r.wm[1]++; if (ok) r.wm[0]++; }
+      if (x.co) { FQ.Coach.warmAnswer(x, j, b); phaseWarm(body); return; }   // the Skill Coach pays and speaks for its own question
+      FQ.say(ok ? 'Correct. ' + x.why : 'Not quite. ' + x.why);
       const cat = FQ.companion() === 'cat' ? 1.25 : 1;
       if (x.k === 'R') { const res = FQ.Review.answer(x.rid, ok); r.reviewLog = (r.reviewLog || []).concat({ id: x.rid, ok }); if (res === 'mastered') { award(60, b, '', 'review'); FQ.toast('🏅 Mastered! +60. That one is off your review list.'); } }
       else r.gym.push({ k: x.k, std: S.std, ok, q: x.q.replace(/<[^>]+>/g, '') });
@@ -286,22 +299,25 @@ function phaseWarm(body) {
   if (W.stage === 'talk') {
     body.innerHTML = `<div class="warm">${head}
       <div class="talk"><h3>💬 Test Talk: words you’ll see on the Forward Exam</h3><p class="selcount">Tap each card to flip it. These words glow in today’s questions, so tap them there any time.</p>
-        <div class="talk-grid">${B.words.map((w, i) => `<button class="tcard ${W.flipped.has(i) ? 'flip' : ''}" data-f="${i}" aria-label="${esc(w)}: tap to flip"><span class="tw">${esc(w)}</span><span class="td">${esc(FQ.glossary[w] || '')}</span></button>`).join('')}</div>
-        <div class="submitbar"><button class="btn green" data-tcheck ${W.flipped.size < B.words.length ? 'disabled' : ''}>Quick Check ▶</button><span class="selcount">${W.flipped.size}/${B.words.length} flipped</span></div></div></div>`;
+        <div class="talk-grid">${B.words.map((w, i) => `<button class="tcard ${W.flipped.has(i) ? 'flip' : ''}" data-f="${i}" aria-label="${esc(w)}: tap to flip"><span class="tw">${esc(w)}</span><span class="td">${esc(FQ.glossary[w] || '')}</span>${FQ.ES ? FQ.ES.card(w) : ''}</button>`).join('')}</div>
+        <div class="submitbar"><button class="btn green" data-tcheck ${W.flipped.size < B.words.length ? 'disabled' : ''}>Quick Check ▶</button><span class="selcount">${W.flipped.size}/${B.words.length} flipped</span>${W.flipped.size < B.words.length ? '<button class="btn white small pc-skip" data-tskip>⏩ I know these words: Quick Check</button>' : ''}</div></div></div>`;
     body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { W.flipped.add(+b.dataset.f); b.classList.add('flip'); { const w = B.words[+b.dataset.f]; FQ.say(`${w}: ${FQ.glossary[w]}`); if (FQ.settings.autoSpeak) FQ.Speech.say(`${w}. ${FQ.glossary[w]}`); } const n = body.querySelector('.submitbar .selcount'); n.textContent = `${W.flipped.size}/${B.words.length} flipped`; if (W.flipped.size >= B.words.length) body.querySelector('[data-tcheck]').disabled = false; });
     body.querySelector('[data-tcheck]').onclick = () => { W.stage = 'check'; phaseWarm(body); };
+    { const sk = body.querySelector('[data-tskip]'); if (sk) sk.onclick = () => { W.stage = 'check'; phaseWarm(body); }; }
     return;
   }
   if (W.stage === 'check') {
-    const c = W.check[W.ci], ans = W.answered['c' + W.ci];
+    const c = W.check[W.ci], ans = W.answered['c' + W.ci]; W.res = W.res || {};
     body.innerHTML = `<div class="warm">${head}
       <div class="gymcard"><div class="gym-top"><span class="gym-skill">💬 Test Talk Check</span><span class="gym-count">${W.ci + 1} / ${W.check.length}</span></div>
-        <div class="gym-q">Which word means: <b>${esc(FQ.glossary[c.w])}</b> <button class="say-btn" data-say aria-label="Read aloud">🔊</button></div>
+        ${FQ.Words ? FQ.Words.tag(c) : ''}<div class="gym-q">Which word means: <b>${esc(FQ.glossary[c.w])}</b> <button class="say-btn" data-say aria-label="Read aloud">🔊</button></div>
         <div class="gym-opts">${c.order.map((t, j) => `<button class="gym-o ${ans != null ? (t === c.w ? 'right' : j === ans ? 'wrong' : '') : ''}" data-o="${j}" ${ans != null ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
+        ${ans != null && FQ.Words ? FQ.Words.after(c, c.order[ans] === c.w, W.res['c' + W.ci]) : ''}
         ${ans != null ? `<div class="submitbar"><button class="btn green" data-cnext>${W.ci + 1 < W.check.length ? 'Next ▶' : 'Warm-Up Done! Start the Lesson 📘 ▶'}</button></div>` : ''}</div></div>`;
     body.querySelector('[data-say]').onclick = () => FQ.Speech.say('Which word means: ' + FQ.glossary[c.w] + '. ' + c.order.map((t, j) => `${j + 1}: ${t}`).join('. '));
     body.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
       const j = +b.dataset.o; W.answered['c' + W.ci] = j; const ok = c.order[j] === c.w;
+      if (FQ.Words) W.res['c' + W.ci] = FQ.Words.answer(c.w, ok);
       r.talk.push({ w: c.w, ok }); if (ok) award(Math.round(15 * (FQ.companion() === 'cat' ? 1.25 : 1)), b, '', 'talk');
       phaseWarm(body);
     });
@@ -333,10 +349,11 @@ function phaseLearn(body) {
       <button class="btn white small" data-prev ${R.slide === 0 ? 'disabled' : ''}>◀ Back</button>
       <div class="dots">${[...Array(n + 1)].map((_, i) => `<i class="${i === R.slide ? 'on' : ''}"></i>`).join('')}</div>
       ${onCheck && R.miniAnswered === null ? '<span class="selcount">Pick an answer to continue.</span>' : ''}
-      ${onCheck ? `<button class="btn green" data-next ${R.miniAnswered === null ? 'disabled' : ''}>${R.lesson.passages.length ? 'Start Reading ▶' : 'Start Practice ▶'}</button>` : `<button class="btn purple" data-next>Next ▶</button>`}
+      ${onCheck ? `<button class="btn green" data-next ${R.miniAnswered === null ? 'disabled' : ''}>${R.lesson.passages.length ? 'Start Reading ▶' : 'Start Practice ▶'}</button>` : `<button class="btn white small pc-skip" data-skipq>⏩ I know this: Quick Check</button><button class="btn purple" data-next>Next ▶</button>`}
     </div></div>`;
   body.innerHTML = html;
   body.querySelector('[data-prev]').onclick = () => { R.slide--; go('lesson'); };
+  { const sq = body.querySelector('[data-skipq]'); if (sq) sq.onclick = () => { R.slide = n; go('lesson'); }; }
   body.querySelector('[data-next]').onclick = () => { if (onCheck) setPhase(R.lesson.passages.length ? 'read' : 'practice'); else { R.slide++; go('lesson'); } };
   body.querySelectorAll('[data-mc]').forEach(b => b.onclick = e => {
     const i = +b.dataset.mc; R.miniAnswered = i;
@@ -354,7 +371,7 @@ function phaseRead(body) {
   side.className = 'side';
   side.innerHTML = `<div class="scard goal mission">
         <h3>📖 Your Reading Mission</h3>
-        <ol class="mission-steps"><li>${L.day && L.day.read ? L.day.read : `Read ${L.day && L.day.paras ? `<b>paragraphs ${L.day.paras[0]}–${L.day.paras[1]}</b>` : L.passages.length > 1 ? 'both passages (switch with the tabs)' : 'the passage'} on the left.`}</li><li>${L.day && L.day.rehearsal ? 'No help today: read the way you will on test day.' : L.day ? 'Tap dotted words and try the <b>🔍 Craft Lens</b>.' : 'Use <b>one</b> strategy card below while you read.'}</li><li>Highlight 1–2 clues with the 🖍️ highlighter. They stay for Practice!</li></ol>
+        <ol class="mission-steps"><li>${L.day && L.day.read ? L.day.read : `Read ${L.day && L.day.paras ? `<b>paragraphs ${L.day.paras[0]}–${L.day.paras[1]}</b>` : L.passages.length > 1 ? 'both passages (switch with the tabs)' : 'the passage'} on the left.`}</li><li>${L.day && L.day.rehearsal ? 'No help today: read the way you will on test day.' : L.day ? 'Tap dotted words and try the <b>🔍 Craft Lens</b>.' : 'Use <b>one</b> strategy card below while you read.'}</li><li>${L.day && /Look for|Notice|Pick/.test(L.day.read || '') ? 'Highlight what you find with the 🖍️ highlighter.' : FQ.lookFor(L) ? `<b>Look for ${FQ.lookFor(L)}.</b> Highlight 1–2 places with the 🖍️ highlighter.` : 'Highlight 1–2 important sentences with the 🖍️ highlighter.'} Your highlights stay for Practice!</li></ol>
         <p class="mission-tools">Need help reading? Press ▶ to hear it read aloud. Press <b>?</b> to see what every tool does.</p>
         <button class="btn green" data-go-practice>I’m done reading: Practice ▶</button>
       </div>
@@ -369,7 +386,18 @@ function phaseRead(body) {
     noteKey: 'passage', noteTitle: 'Passage', ttsKey: 'read-' + L.id, rerender: () => go('lesson')
   });
   R.hook = null;
-  side.querySelectorAll('[data-go-practice],[data-go-practice2]').forEach(b => b.onclick = () => setPhase('practice'));
+  if (!R.readT0) R.readT0 = Date.now();
+  side.querySelectorAll('[data-go-practice],[data-go-practice2]').forEach(b => b.onclick = () => {
+    // Pace: "done reading" in under 20 seconds gets one friendly reminder; the second press goes on
+    if (Date.now() - R.readT0 < 20000 && !R.readWarned) {
+      R.readWarned = true; if (FQ.Pace) FQ.Pace.bump('r');
+      side.querySelectorAll('[data-go-practice],[data-go-practice2]').forEach(x => { x.textContent = 'Yes, I’m done: Practice ▶'; });
+      const m = side.querySelector('.mission'); if (m && !m.querySelector('.pc-quick')) m.insertAdjacentHTML('beforeend', '<p class="pc-quick">⏱️ <b>That was quick!</b> Before you go, read the title, the first paragraph, and the last paragraph. The questions need them.</p>');
+      FQ.toast('⏱️ That was quick! Skim the title, the first paragraph, and the last paragraph first.');
+      return;
+    }
+    setPhase('practice');
+  });
 }
 
 /* ---- Phase 3: Practice (Forward Simulator: passage + question) ---- */
@@ -389,7 +417,7 @@ function phasePractice(body) {
   const pane = document.createElement('div'); pane.className = 'qpane';
   pane.innerHTML = `<div class="qscroll"></div>`;
   const list = L.items.map((it, i) => { const r = recs[it.id]; const st = R.itemStates[it.id];
-    return { label: `Question ${i + 1}${it.bonus ? ' ★' : ''}`, status: r && r.status !== 'retry' ? r.status : '', flagged: R.flags.has(it.id), needs: !isDone(st) && (i < R.qi || isPartial(it, st)) }; });
+    return { label: `Question ${i + 1}${it.bonus && !FQ.isPlan(L, it) ? ' ★' : ''}`, status: r && r.status !== 'retry' ? r.status : '', flagged: R.flags.has(it.id), needs: !isDone(st) && (i < R.qi || isPartial(it, st)) }; });
   FQ.Insight.mount(body, {
     title: sessionTitle(L), student: FQ.state.player, mode: 'practice', reader: R.reader, rightEl: pane,
     strip: { label: `Question: ${R.qi + 1}${item.type === 'ebsr' && !isDone(R.itemStates[item.id]) ? `, Page ${(R.itemStates[item.id].page || 0) + 1} of 2` : ''}`, list, current: R.qi, onGo: i => { R.qi = i; go('lesson'); } },
@@ -439,7 +467,7 @@ function showReview(allDone) {
     <p class="rv-sum">You have <span class="rv-badge r">${un.length}</span> unanswered questions and <span class="rv-badge y">${inc.length}</span> incomplete answers.<br>
       <small>${allDone ? '🎉 You answered every question! ' : ''}Please be sure you have answered all of the questions. Click on the question line to move to that question.</small></p>
     <table class="rv-table"><tr><th>Question</th><th>Needs Review</th><th>Flagged</th><th>Passage</th></tr>
-      ${L.items.map((it, i) => { const st = R.itemStates[it.id]; const needs = !isDone(st); return `<tr data-go-q="${i}"><td><a>Question #${i + 1}${it.bonus ? ' ★' : ''}</a></td><td>${needs ? '<span class="rv-need">!</span>' : (st.status === 'ok' ? '✅' : st.status === 'half' ? '🟡' : '📖')}</td><td>${R.flags.has(it.id) ? '<span class="rv-flag">🚩</span>' : ''}</td><td>${FQ.esc(passageOf(it))}</td></tr>`; }).join('')}
+      ${L.items.map((it, i) => { const st = R.itemStates[it.id]; const needs = !isDone(st); return `<tr data-go-q="${i}"><td><a>Question #${i + 1}${it.bonus && !FQ.isPlan(L, it) ? ' ★' : ''}</a></td><td>${needs ? '<span class="rv-need">!</span>' : (st.status === 'ok' ? '✅' : st.status === 'half' ? '🟡' : '📖')}</td><td>${R.flags.has(it.id) ? '<span class="rv-flag">🚩</span>' : ''}</td><td>${FQ.esc(passageOf(it))}</td></tr>`; }).join('')}
     </table>
     <p class="rv-foot">Once you have finished, click the <b>End Test</b> button. To keep working, click <b>Return to Questions</b>.</p>
     <div class="rv-btns"><button class="btn small purple" data-close>Return to Questions</button><button class="btn small white" data-finish>End Test → Results 🏆</button></div></div>`);
@@ -485,7 +513,7 @@ function showAboutTest() { return `<div class="panel">
 function showTrapGuide() {
   modal(`<div class="mhead"><h2>🪤 The 4 Distractor Traps</h2><button class="btn small white x" data-close>✕</button></div>
     <p>Test writers build wrong answers on purpose. Learn the patterns, and the wrong answers start to jump out at you.</p>
-    ${Object.values(FQ.traps).map(T => `<div class="trapcard" style="--c:${T.color}"><div class="ti">${T.icon}</div><div><div class="tn">${T.name}</div><p>${T.tell}</p><p><b>Beat it:</b> ${T.beat}</p></div></div>`).join('')}`);
+    ${Object.values(FQ.traps).map(T => `<div class="trapcard" style="--c:${T.color}"><div class="ti">${T.icon}</div><div><div class="tn">${T.name}</div><p>${T.tell}</p><p><b>Beat it:</b> ${T.beat}</p>${FQ.ES ? FQ.ES.trap(Object.keys(FQ.traps).find(k => FQ.traps[k] === T), true) : ''}</div></div>`).join('')}`);
 }
 
 /* ---- Phase 4: Breakout game ---- */
@@ -493,7 +521,7 @@ function phaseGame(body) {
   const R = FQ.run, L = R.lesson;
   if (FQ.Rewards && FQ.Rewards.gameLocked(L)) {
     body.style.overflow = 'auto'; body.innerHTML = FQ.Rewards.gameLockHTML(L);
-    body.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { if (b.dataset.lg === 'practice') { const S = summarize(L); const i = L.items.findIndex(it => !it.bonus && !(S.r.items[it.id] && S.r.items[it.id].status !== 'retry')); R.qi = Math.max(0, i); } setPhase(b.dataset.lg); if (b.dataset.lg === 'results') setTimeout(() => { const p = document.querySelector('.rematch-panel'); if (p) p.scrollIntoView({ block: 'center' }); }, 80); });
+    body.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { if (b.dataset.lg === 'practice') { const S = summarize(L); const i = FQ.firstTodo(L, S.r.items); R.qi = Math.max(0, i); } setPhase(b.dataset.lg); if (b.dataset.lg === 'results') setTimeout(() => { const p = document.querySelector('.rematch-panel'); if (p) p.scrollIntoView({ block: 'center' }); }, 80); });
     return;
   }
   body.style.height = '100%';
@@ -534,13 +562,17 @@ function phaseResults(body) {
   r.boxes = Math.max(r.boxes || 0, earned);          // boxes earned are never taken away
   const unopened = r.boxes - r.opened.length;
   const uniq = arr => [...new Map(arr.map(x => [x.skill, x])).values()];
+  const rmUp = S.pct < 80 || !!S.weak.length || !!r.rematch;   // the Rematch sits up top when it helps; otherwise it waits under More
+  const rmHTML = `<div class="panel full rematch-panel"><div class="rm-intro"><div class="boss-ico">${FQ.Art.boss('trap')}</div><div><h3 class="rh" style="margin:0">⚔️ Rematch: Trap Boss</h3>
+      <p style="margin:4px 0 0">5 quick questions aimed at ${S.weak.length || S.topTrap ? 'your weakest skills and your #1 trap' : 'a mix of Forward skills'}. Knock the boss’s HP to zero for bonus coins!${r.rematch ? ` <b>Last rematch: ${r.rematch.correct}/${r.rematch.total}${r.rematch.win ? ' 🏆' : ''}</b>` : ''}</p></div>
+      <button class="btn red" data-rematch>${r.rematch ? '🔁 Rematch Again' : '⚔️ Start Rematch'}</button></div><div class="rm-arena"></div></div>`;
   // Dress Rehearsal over: Test-Day Mode switches back off so the lessons and Review Questions help again
   const rehearsed = L.day && L.day.rehearsal && S.coreDone;
   if (rehearsed && FQ.state.rehearsalTM) { FQ.state.rehearsalTM = false; FQ.setTestMode(false); }
   body.style.overflow = 'auto';
   body.innerHTML = `<div class="results">
     <div class="panel full bigscore">
-      <div class="ring" style="--p:${S.coreDone ? S.pct : 0}"><b>${S.coreDone ? S.pct + '%' : '📝'}</b></div>
+      <div class="ring ${S.coreDone ? 'r-' + (S.pct >= 80 ? 'hi' : S.pct >= 50 ? 'mid' : 'low') : ''}" data-pct="${S.coreDone ? S.pct : ''}" style="--p:${S.coreDone ? S.pct : 0}"><b>${S.coreDone ? S.pct + '%' : '📝'}</b></div>
       <div style="flex:1"><h2 style="font-family:var(--head);font-weight:normal;margin:0;font-size:30px;color:var(--bg1)">${!S.coreDone ? `📝 Not finished yet: ${S.core.filter(i => !(S.r.items[i.id] && S.r.items[i.id].status !== 'retry')).length} question${S.core.filter(i => !(S.r.items[i.id] && S.r.items[i.id].status !== 'retry')).length === 1 ? '' : 's'} left` : L.day ? (S.pct >= 80 ? `🌟 Day ${L.day.n} done: great work!` : `💪 Day ${L.day.n} done!`) : S.pct >= 80 ? '🌟 Session Mastered!' : S.pct >= 50 ? '💪 Session Complete!' : '📈 Session Complete. Keep training!'}</h2>
         <p style="margin:4px 0 10px;font-size:16px">${esc(FQ.state.player)} · ${L.day ? `Day ${L.day.n}${FQ.Weave.dayPart(L.day) ? ` (${esc(FQ.Weave.dayPart(L.day))})` : ''} · ` : ''}${L.writeDay ? 'Writing Day' : 'Session'} ${L.num}: ${esc(L.title)}</p>
         ${!S.coreDone ? `<p class="res-unfinished">Finish the practice questions to see your score, earn stars, and open Critter Boxes. <button class="btn small green" data-back-practice>Go to Practice ▶</button></p>` : ''}
@@ -548,41 +580,52 @@ function phaseResults(body) {
           <div class="stat"><big>${S.okFirst}/${S.recs.length}</big>right on the first try</div>
           <div class="stat"><big>${S.recs.filter(x => x.status === 'half').length}</big>right on the 2nd try</div>
           <div class="stat"><big>${R.coins}</big>coins earned</div>
-          <div class="stat"><big>${(r.gym || []).length ? `${r.gym.filter(g => g.ok).length}/${r.gym.length}` : '—'}</big>Grammar Gym</div>
-          <div class="stat"><big>${r.game ? r.game.label : '—'}</big>bonus game</div>
-          <div class="stat"><big>${S.recs.length}/${L.items.length}</big>questions answered</div>
         </div></div>
     </div>
     ${rehearsed && FQ.Weave ? FQ.Weave.rehearsalHTML(L) : ''}
     <div class="panel"><h3 class="rh">💪 What I Did Well</h3>
-      ${S.strong.length ? `<ul class="skilllist good">${uniq(S.strong).map(x => `<li>✅ ${esc(x.skill)} <span class="pill g">${esc(x.standard)}</span></li>`).join('')}</ul>` : '<p>Answer questions right on the first try to fill this in!</p>'}
+      ${S.strong.length ? `<ul class="skilllist good">${uniq(S.strong).map(x => `<li>✅ ${esc(x.skill)}</li>`).join('')}</ul>` : (() => { const h = S.recs.filter(x => x.status === 'half'); return h.length ? `<p>You fixed <b>${h.length}</b> on the 2nd try. That’s real learning! Next time, check the text <b>before</b> you answer to get it on the first try.</p><ul class="skilllist good">${uniq(h).map(x => `<li>🔁 ${esc(x.skill)}</li>`).join('')}</ul>` : '<p>Tough one! Every question you miss shows the Coach what to teach you next. Try the ⚔️ Rematch below.</p>'; })()}
       ${r.miniOk ? '<ul class="skilllist good"><li>✅ Mini-lesson check</li></ul>' : ''}</div>
     <div class="panel"><h3 class="rh">🎯 What to Practice</h3>
-      ${S.weak.length ? `<ul class="skilllist bad">${uniq(S.weak).map(x => `<li>🔁 ${esc(x.skill)} <span class="pill r">${esc(x.standard)}</span></li>`).join('')}</ul>` : S.recs.length ? '<p>Nothing missed — amazing work! 🎉</p>' : '<p>Answer the practice questions to see what to work on.</p>'}
+      ${S.weak.length ? `<ul class="skilllist bad">${uniq(S.weak).map(x => `<li>🔁 ${esc(x.skill)}</li>`).join('')}</ul>${FQ.Coach ? FQ.Coach.resultsBtn(S.weak) : ''}` : S.recs.length ? '<p>Nothing missed — amazing work! 🎉</p>' : '<p>Answer the practice questions to see what to work on.</p>'}
       ${S.topTrap ? (() => { const T = FQ.traps[S.topTrap[0]]; return `<div class="trapcard" style="--c:${T.color}"><div class="ti">${T.icon}</div><div><div class="tn">Your #1 trap: ${T.name}</div><p>${T.beat}</p></div></div>`; })() : ''}</div>
-    ${(() => { const rows = FQ.categories.map(C => { const rs = S.recs.filter(x => C.test(x.standard)); if (!rs.length) return ''; const p = Math.round(rs.filter(x => x.status === 'ok').length / rs.length * 100); const B = FQ.band(p, rs.length); return `<div class="lvrow"><span>${C.name}</span><b>${p}%</b><span class="lvl ${B.cls}">${B.name}</span></div>`; }).join(''); return rows ? `<div class="panel full"><h3 class="rh">🧭 Practice Level by Forward Category</h3>${rows}<p class="bandnote">⚠️ ${FQ.bandNote}</p></div>` : ''; })()}
-    ${FQ.Rewards && FQ.Rewards.mode() === 'light' && S.coreDone ? (() => { const st = FQ.Rewards.status(L); return st.ok || FQ.Rewards.open() ? `<div class="panel full unlockbar ok">🔓 <b>Games & Shop unlocked!</b> Play the Bonus Game, visit the Arcade, or spend your coins in the Shop.</div>` : `<div class="panel full unlockbar">🔒 <b>Games & Shop are locked.</b> You got ${st.pct}% on the first try (you need ${FQ.Rewards.PASS}%). Beat the <b>⚔️ Rematch</b> below with 4 out of 5 to unlock them!</div>`; })() : ''}
-    ${FQ.coinReport ? FQ.coinReport(R) : ''}
-    ${FQ.codeCardHTML ? FQ.codeCardHTML() : ''}
-    <div class="panel full rematch-panel"><div class="rm-intro"><div class="boss-ico">👾</div><div><h3 class="rh" style="margin:0">⚔️ Rematch: Trap Boss</h3>
-      <p style="margin:4px 0 0">5 quick questions aimed at ${S.weak.length || S.topTrap ? 'your weakest skills and your #1 trap' : 'a mix of Forward skills'}. Knock the boss’s HP to zero for bonus coins!${r.rematch ? ` <b>Last rematch: ${r.rematch.correct}/${r.rematch.total}${r.rematch.win ? ' 🏆' : ''}</b>` : ''}</p></div>
-      <button class="btn red" data-rematch>${r.rematch ? '🔁 Rematch Again' : '⚔️ Start Rematch'}</button></div><div class="rm-arena"></div></div>
-    ${(() => { const st = FQ.GameKit.stars(L), mx = FQ.GameKit.maxStars(L); return `<div class="panel full starpanel"><div class="bigstars">${[...Array(mx)].map((_, i) => `<span class="${i < st ? 'on' : ''}" style="animation-delay:${i * .3}s">★</span>`).join('')}</div>
-      <div><b>Session stars:</b> ★ finish the core questions · ★★ 80%+ on the first try${L.writeDay ? '' : ' · ★★★ win the Bonus Game'}<br><small>Your lesson score powers your game: every first-try answer = ⚡ Power Card, Test Talk = 🛡️ Shields, ⭐ Challenge questions = 🪤 Trap Busters, perfect Gym = 🔥 Hot Start, 80%+ = ⭐ Gold Round.</small></div></div>`; })()}
-    <div class="panel full boxpanel"><h3 class="rh">🎁 Critter Boxes ${unopened > 0 ? `: you earned ${r.boxes}! Tap a box to open it` : ''}</h3>
-      <p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">1 box for finishing · +1 for 80%+ on the first try${L.writeDay ? '' : ' · +1 for winning the optional Bonus Game'}</p>
+    ${FQ.Pace ? FQ.Pace.expertHTML(L, S) : ''}
+    ${FQ.Rewards && FQ.Rewards.mode() === 'light' && S.coreDone ? (() => { const st = FQ.Rewards.status(L); return st.ok || FQ.Rewards.open() ? `<div class="panel full unlockbar ok">🔓 <b>Games & Shop unlocked!</b> Play the Bonus Game, visit the Arcade, or spend your coins in the Shop.</div>` : st.needWrite ? `<div class="panel full unlockbar">🔒 <b>Games & Shop are locked.</b> Your paragraph was under 60 words. ${FQ.Rewards.otherWays}</div>` : `<div class="panel full unlockbar">🔒 <b>Games & Shop are locked.</b> You got ${st.pct}% on the first try (you need ${FQ.Rewards.PASS}%). Beat the <b>⚔️ Rematch</b> below with 4 out of 5 to unlock them! ${FQ.Rewards.otherWays}</div>`; })() : ''}
+    ${rmUp ? rmHTML : ''}
+    ${(() => { const st = FQ.GameKit.stars(L), mx = FQ.GameKit.maxStars(L), goal = FQ.Goals.pinned(); return `<div class="panel full res-reward boxpanel">
+      <div class="rr-top"><div class="bigstars" role="img" aria-label="${st} of ${mx} stars">${[...Array(mx)].map((_, i) => `<span class="${i < st ? 'on' : ''}" style="animation-delay:${i * .3}s">★</span>`).join('')}</div>
+        <p class="rr-line"><b>${R.coins ? `+${R.coins.toLocaleString()} 🪙` : 'Your rewards'}</b>${r.boxes ? ` · 🎁 ${r.boxes} Critter Box${r.boxes > 1 ? 'es' : ''}${unopened > 0 ? ': tap to open!' : ''}` : ''}${goal ? `<span class="rr-goal">📌 ${goal.e} ${esc(goal.n)}: ${FQ.Goals.gap(goal).coins ? FQ.Goals.gap(goal).coins.toLocaleString() + ' coins to go' : 'ready to buy!'}</span>` : ''}</p></div>
       ${!S.coreDone ? `<p class="tip" style="margin:0 0 10px">🔒 Finish all ${S.core.length} practice questions to earn your first Critter Box. (${S.recs.length} answered so far.)</p>` : ''}
-      <div class="boxes" id="boxes">${r.opened.map(id => FQ.critters.find(c => c.id === id)).filter(Boolean).map(c => FQ.critterHTML(c)).join('')}${[...Array(Math.max(0, unopened))].map(() => `<button class="qbox" data-box>🎁</button>`).join('')}</div></div>
-    <div class="panel full" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <b style="flex:1">🧑‍🏫 Show your teacher this screen, or have them open <u>Teacher View</u> (top right).</b>
-      ${L.writeDay ? `<button class="btn yellow" data-surg>🩺 Paragraph Surgeon (3 min)</button>` : ''}<button class="btn white" data-code>🔑 Progress Code</button>
-      ${L.writeDay ? '' : (() => { const lo = FQ.GameKit.loadout(L); return `<button class="btn yellow" data-bonusgame>🕹️ Bonus Game · 🎒 ⚡${lo.power} 🛡️${lo.shield} 🪤${lo.buster}${lo.hot ? ' 🔥' : ''}${lo.gold ? ' ⭐' : ''}</button>`; })()}
-      <button class="btn white" data-review>🎯 Review Questions</button>
-      <button class="btn purple" data-tv>Teacher View</button>
-      <button class="btn white" data-map>🗺️ Session Map</button>
+      <div class="boxes" id="boxes">${r.opened.map(id => FQ.critters.find(c => c.id === id)).filter(Boolean).map(c => FQ.critterHTML(c)).join('')}${[...Array(Math.max(0, unopened))].map(() => `<button class="qbox" data-box aria-label="Open a Critter Box">🎁</button>`).join('')}</div>
+      <small class="rr-how">★ finish · ★★ 80%+ on the first try${L.writeDay ? '' : ' · ★★★ win the Bonus Game'}. Each star you earn also gives a Critter Box.</small></div>`; })()}
+    ${!FQ.state.slot && FQ.codeCardHTML ? FQ.codeCardHTML() : ''}
+    <div class="panel full res-btns">
       ${L.day && FQ.Weave ? (() => { const nd = FQ.Weave.nextDay(L.day); return nd && nd.L ? `<button class="btn green" data-nextday="${nd.n}">Next: Day ${nd.n} ${FQ.esc(FQ.Weave.dayTitle(nd))} ▶</button>` : ''; })() : (() => { const nx = FQ.lessons.find(x => x.ready && x.num > L.num); return nx ?`<button class="btn green" data-nextquest="${nx.id}">Next: ${nx.writeDay ? 'Writing Day' : 'Session'} ${nx.num} ${nx.icon} ▶</button>` : ''; })()}
-    </div></div>`;
-  if (S.pct >= 80) FQ.confetti();
+      ${L.writeDay ? `<button class="btn yellow" data-surg>🩺 Paragraph Surgeon (3 min)</button>` : `<button class="btn yellow" data-bonusgame>🕹️ Bonus Game <small class="bg-pow">⚡ powered up by your score</small></button>`}
+      <button class="btn white" data-review>🎯 Review Questions</button>
+      <button class="btn white" data-map>🗺️ Session Map</button>
+      <span class="rb-sp"></span>
+      <button class="btn white small" data-code>🔑 Progress Code</button>
+      <button class="btn purple small" data-tv>🧑‍🏫 Teacher View</button>
+    </div>
+    <details class="res-more full"><summary>📊 More: all my stats, coins, and Forward categories</summary><div class="res-more-in">
+      <div class="panel full"><div class="stat-row more-stats">
+        <div class="stat"><big>${(r.gym || []).length ? `${r.gym.filter(g => g.ok).length}/${r.gym.length}` : '—'}</big>Grammar Gym</div>
+        <div class="stat"><big>${r.game ? r.game.label : '—'}</big>bonus game</div>
+        <div class="stat"><big>${S.recs.length}/${L.items.length}</big>questions answered</div>
+      </div><p class="selcount">⚡ Your lesson score powers up your Bonus Game: the more you get right on the first try, the stronger you start.</p></div>
+      ${(() => { const rows = FQ.categories.map(C => { const rs = S.recs.filter(x => C.test(x.standard)); if (!rs.length) return ''; const p = Math.round(rs.filter(x => x.status === 'ok').length / rs.length * 100); const B = FQ.band(p, rs.length); return `<div class="lvrow"><span>${C.name}</span><b>${p}%</b><span class="lvl ${B.cls}">${B.name}</span></div>`; }).join(''); return rows ? `<div class="panel full"><h3 class="rh">🧭 Practice Level by Forward Category</h3>${rows}<p class="bandnote">⚠️ ${FQ.bandNote}</p></div>` : ''; })()}
+      ${FQ.coinReport ? FQ.coinReport(R) : ''}
+      ${rmUp ? '' : rmHTML}
+      ${FQ.state.slot && FQ.codeCardHTML ? FQ.codeCardHTML() : ''}
+    </div></details>
+    </div>`;
+  if (S.coreDone && S.pct >= 80) FQ.confetti();
+  if (S.coreDone && !FQ.still()) {   // the score counts up and the ring fills
+    const ring = body.querySelector('.ring'), b = ring.querySelector('b'), t0 = performance.now();
+    const tick = now => { if (!ring.isConnected) return; const k = Math.min(1, Math.max(0, now - t0) / 900), v = Math.round(S.pct * (1 - Math.pow(1 - k, 3))); ring.style.setProperty('--p', v); b.textContent = v + '%'; if (k < 1) requestAnimationFrame(tick); else if (S.pct >= 80) { const fx = FQ.FX.on(document.body), [x, y] = fx.center(ring); fx.ring(x, y, { r: 130, w: 14, color: '#fde047' }); fx.spark(x, y, { n: 24, shape: 'star', speed: 360 }); } };
+    requestAnimationFrame(tick);
+  }
   // a finished Daily Plan week gets a medal (once per day's results)
   if (L.day && S.coreDone && FQ.dayWeeks && !r['wk' + L.day.n]) {
     const wi = FQ.dayWeeks.findIndex(w => L.day.n >= w[0] && L.day.n <= w[1]), w = FQ.dayWeeks[wi];
@@ -592,19 +635,21 @@ function phaseResults(body) {
     b.classList.add('opening'); b.disabled = true;
     setTimeout(() => {
       const c = FQ.rollCritter();
-      r.opened.push(c.id); FQ.state.critters[c.id] = (FQ.state.critters[c.id] || 0) + 1;
+      r.opened.push(c.id); const res = FQ.Critters.collect(c.id);
       const d = document.createElement('div'); d.innerHTML = FQ.critterHTML(c, true, true);
       b.replaceWith(d.firstElementChild);
-      if (['Epic', 'Legendary', 'Chroma'].includes(c.r)) { FQ.confetti(); FQ.toast(`WOW! ${c.r} critter: ${c.name}!`); }
-    }, 650);
+      FQ.openBox(res);
+    }, 350);
   });
   body.querySelector('[data-rematch]').onclick = e => startRematch(L, S, body.querySelector('.rm-arena'), e.target);
+  if (FQ.Coach) FQ.Coach.bindResults(body);
+  if (FQ.Pace) FQ.Pace.bindExpert(body, L, S);
   const bg = body.querySelector('[data-bonusgame]'); if (bg) bg.onclick = () => setPhase('game');
   const sg = body.querySelector('[data-surg]'); if (sg) sg.onclick = () => go('surgeon');
   body.querySelector('[data-code]').onclick = () => FQ.showCode();
   body.querySelector('[data-review]').onclick = () => { R.qi = 0; setPhase('practice'); };
   if (FQ.bindCodeCard) FQ.bindCodeCard(body);
-  { const bp = body.querySelector('[data-back-practice]'); if (bp) bp.onclick = () => { const i = L.items.findIndex(it => !(S.r.items[it.id] && S.r.items[it.id].status !== 'retry') && !it.bonus); R.qi = Math.max(0, i); setPhase('practice'); }; }
+  { const bp = body.querySelector('[data-back-practice]'); if (bp) bp.onclick = () => { const i = FQ.firstTodo(L, S.r.items); R.qi = Math.max(0, i); setPhase('practice'); }; }
   body.querySelector('[data-tv]').onclick = showTeacherView;
   body.querySelector('[data-map]').onclick = () => go('map');
   const nq = body.querySelector('[data-nextquest]'); if (nq) nq.onclick = () => startLesson(FQ.lessons.find(x => x.id === nq.dataset.nextquest));
@@ -630,12 +675,15 @@ function showTeacherView() {
   const totalFirst = allRecs.filter(x => x.status === 'ok').length;
   const dok3 = allRecs.filter(x => x.dok === 3);
   const minutes = Math.round((Date.now() - st.startedAt) / 60000);
-  const stdName = { 'ELA.R.8.1': 'Cite evidence', 'ELA.R.8.2': 'Theme / central idea & summary', 'ELA.R.8.3': 'Ideas & connections', 'ELA.R.8.4': 'Word & phrase meaning', 'ELA.R.8.5': 'Text structure', 'ELA.R.8.6': 'Point of view / mood', 'ELA.R.8.8': 'Evaluate arguments & claims', 'ELA.R.8.9': 'Compare texts', 'ELA.W.8.2.a': 'Argument writing', 'ELA.W.8.2.b': 'Informative writing', 'ELA.W.8.3.b': 'Transitions', 'ELA.W.8.3.c': 'Precise language', 'ELA.W.8.8': 'Research sources', 'ELA.L.8.2': 'Vocabulary & roots', 'ELA.L.8.5.a': 'Active & passive voice', 'ELA.L.8.5.b': 'Verb mood', 'ELA.L.8.5.c': 'Verb tense shifts', 'ELA.L.8.6.c': 'Spelling', 'ELA.W.8.2.c': 'Narrative writing', 'ELA.W.8.2': 'Short write (mystery mode)', 'ELA.W.8.7': 'Research questions', 'ELA.W.8.9': 'Relevant evidence', 'ELA.L.8.5': 'Grammar & usage', 'ELA.L.8.1': 'Language use & style', 'ELA.L.8.3': 'Connotation & figurative language', 'ELA.L.8.2.a': 'Context clues', 'ELA.L.8.2.b': 'Greek & Latin roots', 'ELA.L.8.6': 'Capitalization & conventions', 'ELA.L.8.6.a': 'Commas, dashes & ellipses', 'ELA.L.8.6.b': 'Ellipsis for omission' };
+  const stdName = { 'ELA.R.8.1': 'Cite evidence', 'ELA.R.8.2': 'Theme / central idea & summary', 'ELA.R.8.3': 'Ideas & connections', 'ELA.R.8.4': 'Word & phrase meaning', 'ELA.R.8.5': 'Text structure', 'ELA.R.8.6': 'Point of view / mood', 'ELA.R.8.7': 'Compare media & formats', 'ELA.R.8.8': 'Evaluate arguments & claims', 'ELA.R.8.9': 'Compare texts', 'ELA.W.8.2.a': 'Argument writing', 'ELA.W.8.2.b': 'Informative writing', 'ELA.W.8.3.b': 'Transitions', 'ELA.W.8.3.c': 'Precise language', 'ELA.W.8.8': 'Research sources', 'ELA.L.8.2': 'Vocabulary & roots', 'ELA.L.8.5.a': 'Active & passive voice', 'ELA.L.8.5.b': 'Verb mood', 'ELA.L.8.5.c': 'Verb tense shifts', 'ELA.L.8.6.c': 'Spelling', 'ELA.W.8.2.c': 'Narrative writing', 'ELA.W.8.2': 'Short write (mystery mode)', 'ELA.W.8.7': 'Research questions', 'ELA.W.8.9': 'Relevant evidence', 'ELA.L.8.5': 'Grammar & usage', 'ELA.L.8.1': 'Language use & style', 'ELA.L.8.3': 'Connotation & figurative language', 'ELA.L.8.2.a': 'Context clues', 'ELA.L.8.2.b': 'Greek & Latin roots', 'ELA.L.8.6': 'Capitalization & conventions', 'ELA.L.8.6.a': 'Commas, dashes & ellipses', 'ELA.L.8.6.b': 'Ellipsis for omission' };
 
   modal(`<div class="mhead"><h2>🧑‍🏫 Teacher View — ${esc(st.player || 'Player')}</h2><button class="btn small white x" data-close>✕ Close</button></div>
     <div class="tv-note">Progress for <b>this student on this device</b>${FQ.state.slot ? ` (saving to Slot ${FQ.state.slot})` : ' (<b>not saving</b>: it clears when the tab closes; ask them to pick a save slot or get a progress code)'}. This visit started ${st.startedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} (${minutes} min ago).</div>
     ${FQ.linkBuilderHTML ? FQ.linkBuilderHTML() : ''}
     ${FQ.Rewards ? FQ.Rewards.panelHTML() : ''}
+    ${FQ.Coach ? FQ.Coach.teacherHTML() : ''}
+    ${FQ.Pace ? FQ.Pace.teacherHTML() : ''}
+    ${FQ.Align ? FQ.Align.blueprintHTML() : ''}
     ${!played.length ? '<p><b>No sessions started yet.</b></p>' : `
     <div class="stat-row" style="margin-bottom:14px">
       <div class="stat"><big>${played.filter(L => st.results[L.id].finished).length} / ${FQ.lessons.filter(L => L.ready).length}</big>sessions finished</div>
@@ -661,7 +709,7 @@ function showTeacherView() {
           <details><summary style="cursor:pointer;font-weight:800">Read the paragraph</summary><p style="white-space:pre-wrap;background:var(--paper2);padding:10px;border-radius:8px">${esc(x.writing.text)}</p></details></div>`; }).join('')}</div>`; })()}
     ${gymRecs.length || talkRecs.length ? `<div class="tv-card" style="margin-bottom:14px"><h4>🏋️ Grammar Gym & 💬 Test Talk (bellringer warm-ups)</h4>
       <table class="tv" style="margin:0">${Object.entries(gymRecs.reduce((a, g) => { (a[g.k] = a[g.k] || []).push(g); return a; }, {})).sort((a, b) => a[0].localeCompare(b[0])).map(([k, rs]) => { const ok = rs.filter(x => x.status === 'ok').length, p = Math.round(ok / rs.length * 100); return `<tr><td><b>${FQ.gymSkills[k].icon} ${esc(FQ.gymSkills[k].name)}</b><br><small>${FQ.gymSkills[k].std.replace('ELA.', '')}</small></td><td style="width:40%"><div class="bar"><i style="width:${Math.max(p, 3)}%;background:${p >= 80 ? '#22c55e' : p >= 50 ? '#f59e0b' : '#ef4444'}"></i></div></td><td><b>${ok}/${rs.length}</b></td></tr>`; }).join('')}</table>
-      ${talkRecs.length ? `<p style="margin:10px 0 0"><b>Test Talk:</b> ${talkRecs.filter(t => t.ok).length}/${talkRecs.length} correct${talkRecs.some(t => !t.ok) ? ` · <b>Words to review:</b> ${[...new Set(talkRecs.filter(t => !t.ok).map(t => t.w))].map(esc).join(', ')}` : ''}</p>` : ''}</div>` : ''}
+      ${talkRecs.length ? `<p style="margin:10px 0 0"><b>Test Talk:</b> ${talkRecs.filter(t => t.ok).length}/${talkRecs.length} correct${talkRecs.some(t => !t.ok) ? ` · <b>Words missed:</b> ${[...new Set(talkRecs.filter(t => !t.ok).map(t => t.w))].map(esc).join(', ')}` : ''}</p>` : ''}${FQ.Words && st === FQ.state ? FQ.Words.teacherLine() : ''}</div>` : ''}
     ${FQ.Weave ? FQ.Weave.teacherHTML() : ''}
     ${(() => { const ev = allRecs.filter(x => x.evidence && x.evidence !== 'none'); const rv = played.flatMap(L => st.results[L.id].reviewLog || []); const S2 = FQ.ensureState();
       return `<div class="tv-grid" style="margin-bottom:14px">
@@ -680,7 +728,7 @@ function showTeacherView() {
         ${traps.length ? `<p style="font-weight:800;margin-top:10px">Needs help with: ${traps[0] ? FQ.traps[traps[0][0]].name : ''}${Object.entries(byStd).filter(([, s]) => s.ok / s.n < .6).map(([k]) => ' · ' + (stdName[k] || k)).join('')}</p>` : ''}</div>
     </div>`}
   `);
-  { const mb = document.querySelectorAll('.modal-back'); const top = mb[mb.length - 1]; if (top && FQ.bindLinkBuilder) FQ.bindLinkBuilder(top); if (top && FQ.Rewards) FQ.Rewards.bindPanel(top, () => { top.remove(); showTeacherView(); if (FQ._screen) go(FQ.Rewards.locked(FQ._screen) ? 'map' : FQ._screen === 'lesson' ? 'lesson' : FQ._screen); }); }
+  { const mb = document.querySelectorAll('.modal-back'); const top = mb[mb.length - 1]; if (top && FQ.bindLinkBuilder) FQ.bindLinkBuilder(top); if (top && FQ.Coach) FQ.Coach.bindTeacher(top); if (top && FQ.Rewards) FQ.Rewards.bindPanel(top, () => { top.remove(); showTeacherView(); if (FQ._screen) go(FQ.Rewards.locked(FQ._screen) ? 'map' : FQ._screen === 'lesson' ? 'lesson' : FQ._screen); }); }
 }
 
 function modal(html) {
@@ -713,6 +761,7 @@ function rematchDeck(L, S) {
 function startRematch(L, S, arena, btn) {
   const { deck, focus } = rematchDeck(L, S);
   let i = 0, hp = deck.length, correct = 0;
+  const av = (FQ.state.shop && FQ.state.shop.avatar) || '⭐', act = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
   btn.disabled = true;
   arena.classList.add('on');
   const draw = () => {
@@ -721,18 +770,30 @@ function startRematch(L, S, arena, btn) {
       S.r.rematch = { correct, total: deck.length, win, focus };
       if (FQ.Rewards) { const was = FQ.Rewards.open(); FQ.Rewards.check(L); if (!was && FQ.Rewards.open()) setTimeout(() => go('lesson'), 2600); }
       if (win) { FQ.confetti(); award(100, arena, '', 'review'); }
-      arena.innerHTML = `<div class="rm-end"><div class="boss-big ${win ? 'ko' : ''}">${win ? '💥' : '👾'}</div><h3>${win ? 'K.O.! The Trap Boss is defeated! +100 bonus coins' : `The boss escaped with ${hp} HP. ${correct}/${deck.length} correct`}</h3><p>Focus: ${esc(focus)}</p></div>`;
+      arena.innerHTML = `<div class="rm-end"><div class="rm-stage">${win ? `<div class="rm-hero cheer">${FQ.Art.hero(av)}</div>` : `<div class="rm-boss">${FQ.Art.boss('trap')}</div>`}</div><h3>${win ? 'K.O.! The Trap Boss is defeated! +100 bonus coins' : `The boss escaped with ${hp} HP. ${correct}/${deck.length} correct`}</h3><p>Focus: ${esc(focus)}</p></div>`;
+      if (win) { const fx = FQ.FX.on(arena), [x, y] = fx.center(arena.querySelector('.rm-stage')); for (let k = 0; k < 4; k++) { fx.spark(x + (k - 1.5) * 90, y, { n: 18, shape: 'star', wait: k * .2, speed: 320, up: 80 }); fx.ring(x, y, { r: 120 + k * 50, color: '#fde047', wait: k * .2 }); } }
       btn.disabled = false; btn.textContent = '🔁 Rematch Again';
       return;
     }
     const q = deck[i]; const order = FQ.shuffle(q.a.map((t, k) => ({ t, ok: k === q.c })));
-    arena.innerHTML = `<div class="rm-top"><span class="boss-big">👾</span><div class="hpbar"><i style="width:${hp / deck.length * 100}%"></i><span>Boss HP ${hp}/${deck.length}</span></div><span class="rm-count">Q ${i + 1}/${deck.length}</span></div>
+    arena.innerHTML = `<div class="rm-top"><div class="hpbar"><i style="width:${hp / deck.length * 100}%"></i><span>Trap Boss HP ${hp}/${deck.length}</span></div><span class="rm-count">Question ${i + 1} of ${deck.length}</span></div>
+      <div class="rm-stage"><div class="rm-boss">${FQ.Art.boss('trap')}</div><div class="rm-hero">${FQ.Art.hero(av)}</div></div>
       <div class="rm-q">${esc(q.q)}</div><div class="rm-opts">${order.map((o, k) => `<button class="rm-o" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="rm-why"></div>`;
     arena.querySelectorAll('.rm-o').forEach(b => b.onclick = () => {
       const o = order[+b.dataset.k];
       arena.querySelectorAll('.rm-o').forEach((x, k) => { x.disabled = true; if (order[k].ok) x.classList.add('right'); });
-      if (o.ok) { correct++; hp--; b.classList.add('right'); award(20, b, '', 'review'); arena.querySelector('.boss-big').classList.add('hit'); }
-      else b.classList.add('wrong');
+      const fx = FQ.FX.on(arena), foe = arena.querySelector('.rm-boss'), me = arena.querySelector('.rm-hero'), bar = arena.querySelector('.hpbar');
+      if (o.ok) {
+        correct++; hp--; b.classList.add('right'); award(20, b, '', 'review'); act(me, 'lunge');
+        const [hx, hy] = fx.center(me), [x, y] = fx.center(foe), left = hp;
+        fx.shot(hx - 40, hy - 20, x, y, { ms: 320, wait: .15, draw: g => FQ.FX.draw.pencil(g, left ? 1 : 2), colors: ['#fde047', '#fff', '#a78bfa'] }).then(() => {
+          if (!foe.isConnected) return; act(foe, left ? 'hit' : 'ko'); fx.slash(x, y, { r: 100 }); fx.ring(x, y, { r: left ? 110 : 220, color: '#fde047' }); fx.spark(x, y, { n: left ? 20 : 44, shape: 'star', speed: left ? 280 : 460, colors: ['#fff', '#fde047', '#c084fc'] });
+          bar.querySelector('i').style.width = left / deck.length * 100 + '%'; bar.querySelector('span').textContent = `Trap Boss HP ${left}/${deck.length}`;
+        });
+      } else {
+        b.classList.add('wrong'); act(foe, 'bite');
+        setTimeout(() => { if (!me.isConnected) return; act(me, 'ouch'); const [x, y] = fx.center(me); fx.ring(x, y, { r: 90, color: '#f87171' }); fx.spark(x, y, { n: 14, colors: ['#f87171', '#fff'] }); }, 380);
+      }
       arena.querySelector('.rm-why').innerHTML = `<b>${o.ok ? '💥 Direct hit!' : '🛡️ The boss blocked it.'}</b> ${esc(q.why || '')} <button class="btn small green" data-nx>${i + 1 < deck.length ? 'Next ▶' : 'Finish ▶'}</button>`;
       arena.querySelector('[data-nx]').onclick = () => { i++; draw(); };
     });
@@ -753,13 +814,13 @@ const MODES = {
 function renderArcade(bankKey) {
   const banks = [
     ...FQ.lessons.filter(L => L.ready).map(L => ({ key: L.id, L, name: `${L.writeDay ? 'Writing Day' : 'Session'} ${L.num}: ${L.title}`, icon: L.icon, desc: L.tagline, q: FQ.GameKit.deck(L) })),
-    { key: 'mix', name: 'Mega Mix', icon: '🌀', desc: 'Every quest, all mixed up', q: FQ.lessons.filter(L => L.ready).flatMap(L => L.game) },
+    { key: 'mix', name: 'Mega Mix', icon: '🌀', desc: 'Every quest, all mixed up', q: FQ.lessons.filter(L => L.ready).flatMap(L => L.game.map(x => ({ ...x, tag: `🎯 ${L.title}` }))) },
     ...Object.entries(FQ.arcadeBanks).map(([k, b]) => ({ key: k, name: b.name, icon: b.icon, desc: b.desc, q: b.q }))
   ];
   if (bankKey) {
     const B = banks.find(b => b.key === bankKey), M = MODES[arcadeMode];
-    main().innerHTML = `<div class="page" style="height:100%;display:flex;flex-direction:column;padding-bottom:16px">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn small ghost" data-back>◀ Arcade</button><h1 class="page-title" style="font-size:26px;margin:0">${M.icon} ${M.name} · ${B.icon} ${esc(B.name)}</h1></div>
+    main().innerHTML = `<div class="page gamepage">
+      <div class="gamehead"><button class="btn small ghost" data-back>◀ Arcade</button><h1 class="page-title">${M.icon} ${M.name} <span>· ${B.icon} ${esc(B.name)}</span></h1></div>
       <div class="ghost-host" style="flex:1;min-height:0"></div></div>`;
     $('[data-back]').onclick = () => go('arcade');
     currentGame = FQ.Games[arcadeMode]($('.ghost-host'), B.L ? FQ.GameKit.deck(B.L) : B.q, { kit: B.L && FQ.state.results[B.L.id] ? { loadout: FQ.GameKit.loadout(B.L), key: B.L.id } : { key: 'arcade-' + B.key }, seconds: FQ.gameSeconds(150) + (FQ.companion() === 'tortoise' ? 15 : 0), onFinish(res) { const b = Math.round(res.gold / 10); if (b) award(b, null, '', 'games'); } });
@@ -768,15 +829,24 @@ function renderArcade(bankKey) {
   setTimeout(() => main().querySelectorAll('[data-feat]').forEach(b => b.onclick = () => go(b.dataset.feat)), 0);
   main().innerHTML = `<div class="page">
     <h1 class="page-title">🕹️ Breakout Arcade</h1>
-    <div class="featured"><button class="feat surg" data-feat="surgeon"><span class="fe">🩺</span><span><b>Paragraph Surgeon</b><small>Repair weak paragraphs: order, transitions, precise words, evidence. 3 minutes each.</small></span></button>
-      <button class="feat boss" data-feat="map"><span class="fe">🐉</span><span><b>World Bosses</b><small>Finish every session in a world to unlock its boss on the Session Map.</small></span></button></div>
+    <div class="featured"><button class="feat surg" data-feat="surgeon"><span class="fe">🩺</span><svg class="ekg" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H120L136 8L152 54L168 34H250L262 20L276 46L286 34H400"/></svg><span><b>Paragraph Surgeon</b><small>Repair weak paragraphs: order, transitions, precise words, evidence. 3 minutes each.</small></span></button>
+      <button class="feat boss" data-feat="map"><span class="fe art">${FQ.Art.boss(1)}</span><span><b>World Bosses</b><small>Each world on the Session Map has a boss. Finish that world’s sessions to unlock it.</small></span></button></div>
     <p class="page-sub">1) Pick a game mode. 2) Pick a question set. Every correct answer trains a skill you’ll use on test day.</p>
     <h2 style="font-family:var(--head);font-weight:normal;color:#fff;margin:0 0 8px">1. Game Mode</h2>
-    <div class="gmode">${Object.entries(MODES).map(([k, M]) => `<button class="lcard ${arcadeMode === k ? 'picked' : ''}" data-m="${k}" style="--c:${M.c}"><div class="top"><div class="ic">${M.icon}</div><div><div class="n">${arcadeMode === k ? '✔ SELECTED' : 'TAP TO SELECT'}</div><div class="t">${M.name}</div></div></div><div class="bot">${M.desc}</div></button>`).join('')}</div>
+    <div class="gmode">${Object.entries(MODES).map(([k, M]) => `<button class="lcard gm ${arcadeMode === k ? 'picked' : ''}" data-m="${k}" aria-pressed="${arcadeMode === k}" style="--c:${M.c}"><div class="gmini m-${k}" aria-hidden="true">${{ chests: () => FQ.caveArt() + FQ.chestArt(), tower: () => '<canvas width="520" height="190"></canvas>', cafe: () => FQ.cafeArt() + FQ.baristaArt((FQ.state.shop && FQ.state.shop.avatar) || '⭐') + '<i>☕</i><i>🍩</i><i>🥧</i>' }[k]()}</div><div class="top"><div class="ic">${M.icon}</div><div><div class="n">${arcadeMode === k ? '✔ SELECTED' : 'TAP TO SELECT'}</div><div class="t">${M.name}</div></div></div><div class="bot">${M.desc}</div></button>`).join('')}</div>
     <h2 style="font-family:var(--head);font-weight:normal;color:#fff;margin:18px 0 8px">2. Question Set</h2>
-    <div class="lesson-grid">${banks.map(b => `<button class="lcard" data-b="${b.key}" style="--c:#7c5cff"><div class="top"><div class="ic">${b.icon}</div><div><div class="n">${b.q.length} QUESTIONS</div><div class="t">${esc(b.name)}</div></div></div><div class="bot">${esc(b.desc)}<div class="meta"><span>${MODES[arcadeMode].icon} Play ${MODES[arcadeMode].name} ▶</span></div></div></button>`).join('')}</div>
+    ${(() => { const tile = b => `<button class="lcard" data-b="${b.key}" style="--c:#7c5cff"><div class="top"><div class="ic">${b.icon}</div><div><div class="n">${b.q.length} QUESTIONS</div><div class="t">${esc(b.name)}</div></div></div><div class="bot">${esc(b.desc)}<div class="meta"><span>${MODES[arcadeMode].icon} Play ${MODES[arcadeMode].name} ▶</span></div></div></button>`;
+      const mine = banks.filter(b => b.L && FQ.state.results[b.L.id] && Object.keys(FQ.state.results[b.L.id].items || {}).length), rest = banks.filter(b => mine.indexOf(b) < 0);
+      return `${mine.length ? `<p class="arc-note">⭐ From sessions you’ve played: the best review for you.</p><div class="lesson-grid">${mine.map(tile).join('')}</div>` : ''}
+      <details class="arc-more" ${mine.length ? '' : 'open'}><summary>${mine.length ? `More question sets (${rest.length})` : 'All question sets'}</summary><div class="lesson-grid">${rest.map(tile).join('')}</div></details>`; })()}
   </div>`;
-  main().querySelectorAll('[data-m]').forEach(b => b.onclick = () => { arcadeMode = b.dataset.m; renderArcade(); });
+  { const g = main().querySelector('.m-tower canvas').getContext('2d'), A = FQ.TowerArt;   // a small picture of the tower game
+    g.fillStyle = '#65c95a'; g.fillRect(0, 0, 520, 190); [['#a16207', 50], ['#e8cf9a', 42]].forEach(([c, w]) => A.line(g, [[-10, 130], [540, 130]], c, w));
+    const put = (x, y, s, f) => { g.save(); g.translate(x, y); g.scale(s, s); f(); g.restore(); };
+    [[30, 40, 1.5, 0], [235, 34, 1.3, 1], [330, 40, 1.5, 0], [60, 182, 1.2, 4], [290, 180, 1.2, 3]].forEach(([x, y, s, k]) => put(x, y, 1, () => A.tree(g, s, k)));
+    put(130, 62, 1.3, () => A.tower(g, 2, .5, 0, 0)); put(390, 58, 1.2, () => A.tower(g, 1, 2.6, 0, 0)); put(462, 118, 1.25, () => A.library(g, 0, 0, 0));
+    put(62, 126, 1.35, () => A.bugs.A(g, 1)); put(190, 126, 1.35, () => A.bugs.B(g, 2)); put(310, 126, 1.35, () => A.bugs.D(g, .5)); }
+  main().querySelectorAll('[data-m]').forEach(b => b.onclick = () => { arcadeMode = b.dataset.m; const y = main().scrollTop; renderArcade(); main().scrollTop = y; main().querySelector('.picked').focus({ preventScroll: true }); });
   main().querySelectorAll('[data-b]').forEach(b => b.onclick = () => renderArcade(b.dataset.b));
 }
 
@@ -787,31 +857,33 @@ let vaultReader = null; const vaultTools = {};
 function renderVault(sel = 'about') {
   const ready = FQ.lessons.filter(L => L.ready);
   const entries = [
-    ['about', '🎯 About the Forward Exam'], ['toolkit', '🧰 Test-Taker’s Toolkit'], ['traps', '🪤 The 4 Traps'], ['gym', '🏋️ Grammar Gym: All 25 Skills'], ['talk', '💬 Test Talk Glossary'],
+    ['about', '🎯 About the Forward Exam'], ['toolkit', '🧰 Test-Taker’s Toolkit'], ['traps', '🪤 The 4 Traps'], ['gym', '🏋️ Grammar Gym: All 25 Skills'], ['talk', '💬 Test Talk + 🔁 My Words'], ['mywrite', '✍️ My Paragraphs'],
     ...ready.flatMap(L => [
       ...(L.passages.length ? [[`p:${L.id}`, `${L.icon} ${L.title} — Text`]] : []),
       [`m:${L.id}`, `📘 ${L.title} — Mini-Lesson`],
-      ...L.items.filter(i => i.type === 'write').flatMap(i => i.mystery ? FQ.mysteryPrompts.map((P, k) => [`w:${i.id}~${k}`, `🎲 Mystery Prompt: ${P.mode[0].toUpperCase() + P.mode.slice(1)} + Model`]) : [[`w:${i.id}`, `✍️ ${i.skill.replace('Short Write: ', '')} Prompt + Model`]])])
+      ...L.items.filter(i => i.type === 'write' && (!FQ.Pace || FQ.Pace.wroteIt(i))).flatMap(i => i.mystery ? FQ.mysteryPrompts.map((P, k) => [`w:${i.id}~${k}`, `🎲 Mystery Prompt: ${P.mode[0].toUpperCase() + P.mode.slice(1)} + Model`]) : [[`w:${i.id}`, `✍️ ${i.skill.replace('Short Write: ', '')} Prompt + Model`]])])
   ];
-  const groups = [['🧭 Start Here', entries.slice(0, 5)], ...FQ.worlds.map(W => [`${W.icon} World ${W.num}: ${W.name}`, entries.filter(([k]) => { const id = (k.split(':')[1] || '').split('~')[0]; const L = ready.find(x => x.id === id || x.items.some(i => i.id === id)); return L && L.world === W.num; })])].filter(g => g[1].length);
+  const groups = [['🧭 Start Here', entries.slice(0, 6)], ...FQ.worlds.map(W => [`${W.icon} World ${W.num}: ${W.name}`, entries.filter(([k]) => { const id = (k.split(':')[1] || '').split('~')[0]; const L = ready.find(x => x.id === id || x.items.some(i => i.id === id)); return L && L.world === W.num; })])].filter(g => g[1].length);
   main().innerHTML = `<div class="page" style="height:100%;padding-bottom:16px;display:flex;flex-direction:column">
     <h1 class="page-title">📚 Study Vault</h1><p class="page-sub" style="margin-bottom:12px">Every passage, mini-lesson, writing model, and strategy, open anytime for review.</p>
     <div class="vault" style="flex:1;min-height:0">
-      <div class="vlist">${groups.map(([g, list]) => `<div class="vsec">${g}</div>${list.map(([k, t]) => `<button class="vitem ${k === sel ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}`).join('')}</div>
+      <div class="vlist">${groups.map(([g, list], gi) => { const items = list.map(([k, t]) => `<button class="vitem ${k === sel ? 'on' : ''}" data-v="${k}">${t}</button>`).join('');
+        return gi === 0 ? `<div class="vsec">${g}</div>${items}` : `<details class="vgrp" ${list.some(([k]) => k === sel) ? 'open' : ''}><summary class="vsec">${g} <small>${list.length}</small></summary>${items}</details>`; }).join('')}</div>
       <div class="vbody"></div></div></div>`;
   main().querySelectorAll('[data-v]').forEach(b => b.onclick = () => { FQ.Speech.stop(true); renderVault(b.dataset.v); });
   const vb = $('.vbody');
   if (sel === 'about') { vb.innerHTML = showAboutTest(); }
+  else if (sel === 'mywrite') { vb.innerHTML = FQ.Studio.myWritingHTML(); FQ.Studio.bindMyWriting(vb); }
   else if (sel === 'toolkit') {
     vb.innerHTML = `<div class="panel"><h3 class="rh">🧰 Strategies That Score Points</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">${Object.values(FQ.strategies).map(S => `<div class="scard" style="box-shadow:none;border:2px solid #ece8ff"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px 4px;font-family:var(--head);font-size:17px"><span style="font-size:26px">${S.icon}</span><span>${S.name}<small style="display:block;font-family:var(--body);font-size:12px;color:var(--ink2)">Use for: ${S.when}</small></span></div><ol>${S.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>`).join('')}</div>
       <h3 class="rh" style="margin-top:16px">🖥️ Forward Exam Tools You Can Practice Here</h3>
       <ul style="font-size:16px;line-height:1.7"><li><b>Cross-Off</b>: pick the tool, then click choices you’ve ruled out.</li><li><b>Highlighter</b>: mark clues in the passage or question before answering (Evidence Lock).</li><li><b>Notepad</b>: jot the gist or your thinking for each question.</li><li><b>Line Guide</b>: drag the blue line to keep your place.</li><li><b>Masking</b>: cover distractions.</li><li><b>Text-to-Speech</b>: ▶ Play, 📍 start from a sentence, ■ Stop; speeds 0.8×, 1.0×, 1.2×.</li><li><b>Magnifier</b>: ×1.5 to ×4.</li><li><b>Flag</b> + <b>Review / End Test</b>: mark questions and check them before finishing.</li></ul></div>`;
   } else if (sel === 'gym') {
-    vb.innerHTML = `<div class="panel"><h3 class="rh">🏋️ Grammar Gym: Every Grade 8 Skill</h3><p>Based on Wisconsin's Grade 8 Language standards (L.8.1–L.8.6) plus the writing moves the short-write rubric scores.</p>
-      <table class="mini-table"><tr><th>Skill</th><th>Standard</th><th>Coach’s tip</th><th>Sessions</th></tr>${Object.entries(FQ.gymSkills).map(([k, S]) => `<tr><td><b>${S.icon} ${esc(S.name)}</b></td><td>${S.std.replace('ELA.', '')}</td><td>${esc(S.tip)}</td><td>${FQ.lessons.filter(L => L.bell && L.bell.gym.includes(k)).map(L => L.num).join(', ')}</td></tr>`).join('')}</table></div>`;
+    vb.innerHTML = `<div class="panel"><h3 class="rh">🏋️ Grammar Gym: Every Grade 8 Skill</h3><p>The grammar, punctuation, and word skills the Forward Exam tests in Grade 8, plus the writing moves the short write is scored on.</p>
+      <table class="mini-table"><tr><th>Skill</th><th>Coach’s tip</th><th>Sessions</th></tr>${Object.entries(FQ.gymSkills).map(([k, S]) => `<tr><td><b>${S.icon} ${esc(S.name)}</b></td><td>${esc(S.tip)}</td><td>${FQ.lessons.filter(L => L.bell && L.bell.gym.includes(k)).map(L => L.num).join(', ')}</td></tr>`).join('')}</table></div>`;
   } else if (sel === 'talk') {
-    vb.innerHTML = `<div class="panel"><h3 class="rh">💬 Test Talk: Words Forward Questions Use</h3>
+    vb.innerHTML = `${FQ.Words ? FQ.Words.vaultHTML() : ''}<div class="panel"><h3 class="rh">💬 Test Talk: Words Forward Questions Use</h3>
       <table class="mini-table"><tr><th>Word</th><th>What it means</th><th>Session</th></tr>${Object.entries(FQ.glossary).sort((a, b) => a[0].localeCompare(b[0])).map(([w, d]) => `<tr><td><b>${esc(w)}</b></td><td>${esc(d)}</td><td>${FQ.lessons.filter(L => L.bell && L.bell.words.includes(w)).map(L => L.num).join(', ')}</td></tr>`).join('')}</table></div>`;
   } else if (sel === 'traps') {
     vb.innerHTML = `<div class="panel"><h3 class="rh">🪤 How Test Writers Build Wrong Answers</h3>${Object.values(FQ.traps).map(T => `<div class="trapcard" style="--c:${T.color}"><div class="ti">${T.icon}</div><div><div class="tn">${T.name}</div><p>${T.tell}</p><p><b>Beat it:</b> ${T.beat}</p></div></div>`).join('')}</div>`;
@@ -901,8 +973,9 @@ let shopView = 'all';
 function renderShop() {
   const S = FQ.ensureState().shop;
   const cats = [...new Set(FQ.shopItems.map(i => i.cat))];
-  const icon = { Stickers: '🌟', Backgrounds: '🖼️', Avatars: '😎', Titles: '🏷️', Themes: '🎨', Companions: '🐾', 'Critter Boxes': '🎁' }, K = FQ.Stickers;
-  const hint = { Stickers: 'They go in your 📒 Sticker Book. Use each one as many times as you want. Finish a set to win a bonus sticker!', Backgrounds: 'A whole new page for your 📒 Sticker Book', Companions: 'Perks for Bonus Games and Boss fights (your lesson Buddy is any critter you collect)', 'Critter Boxes': 'Spare copies turn into ♻️ dust on the Critters page' };
+  const icon = { Stickers: '🌟', Backgrounds: '⭐', Avatars: '😎', Titles: '🏷️', Themes: '🎨', Companions: '🐾', 'Critter Boxes': '🎁' }, K = FQ.Stickers;
+  const catName = { Backgrounds: 'Star Pages', 'Critter Boxes': 'Critter Boxes' };
+  const hint = { Stickers: 'They go in your 📒 Sticker Book. Use each one as many times as you want. Finish a set to win a bonus sticker!', Backgrounds: 'Special Sticker Book pages. No coins needed: each one unlocks by itself when you earn the ⭐ stars.', Companions: 'Helpers for Bonus Games and Boss fights', 'Critter Boxes': 'A surprise critter in every box. Get 3 of the same critter and it turns ✨ shiny!' };
   const inBook = i => i.cat === 'Stickers' || i.cat === 'Backgrounds';
   const owned = id => S.owned.includes(id) || id === 'th-purple';
   const equipped = i => (i.cat === 'Avatars' && S.avatar === i.e) || (i.cat === 'Titles' && S.title === i.id) || (i.cat === 'Themes' && S.theme === i.id.slice(3)) || (i.cat === 'Companions' && S.companion === i.id);
@@ -910,7 +983,11 @@ function renderShop() {
   const show = i => shopView === 'all' || (shopView === 'afford' && !(owned(i.id) && !i.repeat) && FQ.state.coins >= i.p && !FQ.itemLock(i)) || (shopView === 'owned' && owned(i.id) && !i.repeat) || (shopView === 'locked' && !owned(i.id) && FQ.itemLock(i));
   const pinned = FQ.Goals.pinned(), near = FQ.Goals.near(pinned ? 2 : 3);
   const canNow = FQ.shopItems.filter(i => !i.repeat && !owned(i.id) && FQ.state.coins >= i.p && !FQ.itemLock(i)).length;
-  const card = i => { const own = owned(i.id) && !i.repeat, eq = equipped(i), lock = own ? '' : FQ.itemLock(i), can = FQ.state.coins >= i.p && !lock, isGoal = FQ.state.goal === i.id;
+  // Today's Deal: one sticker the student doesn't have yet, 30% off, a new one each day
+  const deal = (() => { const pool = FQ.shopItems.filter(i => i.cat === 'Stickers' && !owned(i.id) && !FQ.itemLock(i)); if (!pool.length) return null;
+    const d = new Date(), key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${(FQ.state.player || '').toLowerCase()}`; let h = 7; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return pool[h % pool.length]; })();
+  const price = i => deal && i.id === deal.id ? Math.round(i.p * .7 / 5) * 5 : i.p;
+  const card = i => { const own = owned(i.id) && !i.repeat, eq = equipped(i), lock = own ? '' : FQ.itemLock(i), can = FQ.state.coins >= price(i) && !lock, isGoal = FQ.state.goal === i.id;
     const g = !own && FQ.Goals.gap(i), lv = K.level(i);
     return `<div class="shop-item l-${lv[0]} ${eq ? 'eq' : ''} ${lock ? 'locked' : ''} ${isGoal ? 'isgoal' : ''}">
       ${!own && !i.repeat ? `<button class="pin ${isGoal ? 'on' : ''}" data-pin="${i.id}" title="${isGoal ? 'Remove goal' : 'Save up for this'}" aria-label="${isGoal ? 'Remove goal' : 'Make ' + esc(i.n) + ' my goal'}">📌</button>` : ''}
@@ -918,20 +995,21 @@ function renderShop() {
       <div class="art ${i.cat === 'Themes' || i.cat === 'Backgrounds' ? 'wide' : ''}">${K.art(i)}</div><span class="rar">${lv[1]}</span><b>${esc(i.n)}</b><small>${esc(i.desc)}</small>
       ${lock ? `<div class="lockreq">${g.stars ? `<span>🔒 Earn ${i.stars} ★</span><div class="mini-bar"><i style="width:${Math.min(100, got / i.stars * 100)}%"></i></div><small>${got} / ${i.stars} stars</small>` : `<span>🔒 Badge: ${g.badge ? g.badge.e + ' ' + esc(g.badge.n) : ''}</span>`}</div>` : ''}
       ${own && inBook(i) ? `<button class="btn small green" ${i.cat === 'Stickers' ? 'data-stick' : 'data-usebg'}="${i.id}" aria-label="Use ${esc(i.n)} in my Sticker Book">📒 ${i.cat === 'Stickers' ? 'Stick it!' : 'Use it'}</button>` : own ? (eq ? `<button class="btn small" disabled>✔ Equipped</button>` : `<button class="btn small green" data-equip="${i.id}">Equip</button>`)
-        : `<button class="btn small ${can ? 'yellow' : 'white'}" data-buy="${i.id}" ${can ? '' : 'disabled'} aria-label="Buy ${esc(i.n)} for ${i.p} coins">${lock ? '🔒 ' : ''}🪙 ${i.p.toLocaleString()}</button>`}</div>`; };
+        : i.starPage ? '' : `<button class="btn small ${can ? 'yellow' : 'white'}" data-buy="${i.id}" ${can ? '' : 'disabled'} aria-label="Buy ${esc(i.n)} for ${price(i)} coins">${lock ? '🔒 ' : ''}🪙 ${price(i) !== i.p ? `<s>${i.p.toLocaleString()}</s> ` : ''}${price(i).toLocaleString()}</button>`}</div>`; };
   main().innerHTML = `<div class="page">
     <h1 class="page-title">🛒 Coin Shop</h1>
-    <p class="page-sub">Spend the coins you earn in sessions. Spending never lowers your level. Your level counts every coin you’ve <b>earned</b>. The best items also need ⭐ stars, which come from doing well in sessions.</p>
+    <p class="page-sub">🪙 Coins buy stickers, critter boxes, and more. ⭐ Stars (from doing well in sessions) unlock special pages for your Sticker Book.</p>
     <div class="shop-top">
-      <div class="shop-wallet">🪙 <b>${FQ.state.coins.toLocaleString()}</b> coins · ⭐ <b>${got}</b> stars · 🏅 <b>${nBadges}</b> badges${canNow ? ` · <span class="cannow">${canNow} item${canNow > 1 ? 's' : ''} you can buy now</span>` : ''}</div>
+      <div class="shop-wallet">🪙 <b>${FQ.state.coins.toLocaleString()}</b> coins · ⭐ <b>${got}</b> star${got === 1 ? '' : 's'} · 🏅 <b>${nBadges}</b> badge${nBadges === 1 ? '' : 's'}${canNow ? ` · <span class="cannow">${canNow} item${canNow > 1 ? 's' : ''} you can buy now</span>` : ''}</div>
       <div class="goals-row">${pinned ? FQ.Goals.card(pinned, true) : ''}${near.map(([i]) => FQ.Goals.card(i)).join('')}</div>
     </div>
+    ${deal && shopView === 'all' ? `<section class="shop-deal"><div class="sd-head"><span class="sd-fire" aria-hidden="true">🔥</span><div><b>Today’s Deal</b><small>30% off this sticker, just for today. A new deal every day!</small></div></div><div class="shop-grid">${card(deal)}</div></section>` : ''}
     <div class="shop-filters" role="toolbar" aria-label="Shop filters">
       ${[['all', 'All'], ['afford', '🪙 Can buy now'], ['locked', '🔒 Locked'], ['owned', '✔ Owned']].map(([k, n]) => `<button class="chip ${shopView === k ? 'on' : ''}" data-view="${k}" aria-pressed="${shopView === k}">${n}</button>`).join('')}
-      <span class="sep"></span>${cats.map(c => `<button class="chip ghost" data-jump="${c}">${icon[c]} ${c === 'Critter Boxes' ? 'Boxes' : c}</button>`).join('')}
+      <span class="sep"></span>${cats.map(c => `<button class="chip ghost" data-jump="${c}">${icon[c]} ${c === 'Critter Boxes' ? 'Boxes' : catName[c] || c}</button>`).join('')}
     </div>
     ${cats.map(c => { const list = FQ.shopItems.filter(i => i.cat === c && show(i)); if (!list.length) return '';
-      return `<h2 class="shop-cat" id="cat-${c.replace(/\s/g, '')}">${icon[c]} ${c}${hint[c] ? ` <small class="shop-hint">${hint[c]}</small>` : ''}</h2>
+      return `<h2 class="shop-cat" id="cat-${c.replace(/\s/g, '')}">${icon[c]} ${catName[c] || c}${hint[c] ? ` <small class="shop-hint">${hint[c]}</small>` : ''}</h2>
       ${c === 'Stickers' ? FQ.StickerArt.SETS.map(s => { const l = list.filter(i => i.set === s.id); return l.length ? K.setHTML(s, l.map(card).join('')) : ''; }).join('') : `<div class="shop-grid ${c === 'Backgrounds' ? 'bgs' : ''}">${list.map(card).join('')}</div>`}`; }).join('') || '<p class="selcount" style="color:#fff">Nothing here yet!</p>'}
     <div class="boxes" id="shopbox" style="margin-top:12px"></div>
   </div>`;
@@ -948,15 +1026,12 @@ function renderShop() {
     FQ.toast(FQ.state.goal ? '📌 Goal set! Track it here, on 📒 Me, and on your session results.' : 'Goal removed.'); keep(renderShop); if (FQ.state.slot) FQ.Slots.save(); });
   main().querySelectorAll('[data-equip]').forEach(b => b.onclick = () => { equip(b.dataset.equip); FQ.toast('Equipped! ✨'); keep(renderShop); if (FQ.state.slot) FQ.Slots.save(); });
   main().querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
-    const i = FQ.shopItems.find(x => x.id === b.dataset.buy); if (FQ.state.coins < i.p || FQ.itemLock(i)) return;
-    FQ.state.coins -= i.p; updateHUD();
+    const i = FQ.shopItems.find(x => x.id === b.dataset.buy); if (FQ.state.coins < price(i) || FQ.itemLock(i)) return;
+    FQ.state.coins -= price(i); updateHUD();
     if (i.repeat) {
       let c = FQ.rollCritter(); if (i.id === 'bx-mega') { let n = 0; while (['Common', 'Uncommon'].includes(c.r) && n++ < 50) c = FQ.rollCritter(); }
-      const dupe = (FQ.state.critters[c.id] || 0) > 0;
-      FQ.state.critters[c.id] = (FQ.state.critters[c.id] || 0) + 1; keep(renderShop);
-      const d = $('#shopbox'); d.innerHTML = FQ.critterHTML(c, true, true); d.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      FQ.toast(dupe ? `${c.name} again! You have ${FQ.state.critters[c.id]}. ${FQ.state.critters[c.id] >= 3 && !(FQ.state.shiny || {})[c.id] ? '✨ You can evolve it on the Critters page!' : 'Spare copies can become ♻️ dust.'}` : `New critter: ${c.name} (${c.r})!`, 3500);
-      if (['Epic', 'Legendary', 'Chroma'].includes(c.r)) FQ.confetti();
+      const res = FQ.Critters.collect(c.id); keep(renderShop);
+      FQ.openBox(res);
     } else { S.owned.push(i.id); if (FQ.state.goal === i.id) { FQ.state.goal = null; FQ.confetti(); FQ.toast(`🎯 Goal reached! ${i.e} ${i.n} is yours!`); } else { FQ.confetti(40); FQ.toast(inBook(i) ? `${i.e} ${i.n} is yours! Press 📒 to use it in your Sticker Book.` : `${i.e} ${i.n} unlocked and equipped!`, 3200); } equip(i.id); keep(renderShop);
       const set = i.set && FQ.StickerArt.SETS.find(s => s.id === i.set); if (set && K.setDone(set)) { FQ.confetti(); setTimeout(() => FQ.toast(`🎉 You finished the ${set.n} set! Bonus sticker: ${set.prize.n}!`, 4000), 900); } }
     FQ.checkBadges(); if (FQ.state.slot) FQ.Slots.save();

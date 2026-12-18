@@ -143,3 +143,20 @@ body.a11y-motion .wv-pop{animation:none}
 .wv-wk.wkdone span { margin-left: 4px; display: inline-block; animation: wv-medal .6s ease-out; }
 @keyframes wv-medal { 0% { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.25) rotate(8deg); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .wv-day, .wv-day.today:not(.done), .wv-wk.wkdone span { animation: none; transition: none; } .wv-day:not(.soon):hover { transform: none; } }
+
+/* Evidence Lock, two-part reminder, Plan It, and Paragraph Surgeon context */
+.lockbox h4 { margin: 0; }
+.locksteps { text-align: left; max-width: 520px; margin: 4px auto 6px; padding-left: 24px; font-size: 15.5px; line-height: 1.45; }
+.locksteps li { margin: 3px 0; }
+.lockideas { background: #f5f3ff; border-radius: 12px; padding: 8px 14px; margin: 0 0 10px; font-size: 15.5px; line-height: 1.45; }
+.lockideas ul { margin: 2px 0 0; padding-left: 20px; columns: 230px 2; column-gap: 24px; }
+.lockideas li { break-inside: avoid; }
+.partrecap { background: #f5f3ff; border-left: 5px solid #8b5cf6; border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-size: 15px; line-height: 1.4; }
+.partrecap small { display: block; font-weight: 900; color: #6d28d9; font-size: 13.5px; }
+.partrecap .pr-a { font-weight: 700; margin-top: 3px; }
+.qmeta .planit { background: #ede9fe; color: #5b21b6; }
+.surg-at { background: #fff3c4; border-radius: 6px; padding: 2px 4px; box-shadow: 0 0 0 2px #fcd34d; }
+/* long game questions: smaller, plainer type so the answers stay in view */
+.tqq.longq { font-family: var(--body); font-weight: 800; font-size: 15.5px; line-height: 1.3; }
+.gq.longq, .bz .gq.longq { font-family: var(--body); font-weight: 800; font-size: 18px; line-height: 1.3; }
+@media (max-width: 600px) { .gq.longq, .bz .gq.longq { font-size: 15.5px; padding: 10px 12px; } .gq.longq + .gans { grid-template-columns: minmax(0, 1fr); } }

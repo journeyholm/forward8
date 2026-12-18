@@ -15,7 +15,18 @@ FQ.Stickers = (() => {
   const owned = id => ((FQ.state.shop || {}).owned || []).includes(id);
   const setCount = set => set.items.filter(d => owned(d.key)).length;
   const setDone = set => setCount(set) === set.items.length;
-  const bgOwned = id => { const s = A.scene(id); return s.id === id && (!s.p || owned(id)); };
+  // pages: the two plain ones are free; the special ones unlock with ⭐ stars (students who bought one with coins keep it)
+  const bgOwned = id => { const s = A.scene(id); return s.id === id && (!s.stars || owned(id)); };
+  function unlockPages() {
+    const S = FQ.ensureState(), got = FQ.GameKit.totals().got, fresh = A.SCENES.filter(s => s.stars && got >= s.stars && !owned(s.id));
+    fresh.forEach(s => S.shop.owned.push(s.id)); return fresh;
+  }
+  // how much of the collection the student has (for the meter over the book)
+  function tally() {
+    const shop = A.SETS.reduce((n, s) => n + s.items.length, 0), mine = A.SETS.reduce((n, s) => n + setCount(s), 0);
+    return { mine: mine + A.free.length, all: shop + A.free.length, sets: A.SETS.filter(setDone).length, nSets: A.SETS.length, pages: A.SCENES.filter(s => bgOwned(s.id)).length, nPages: A.SCENES.length };
+  }
+  const onAPage = () => { const B = FQ.state.book, u = {}; if (B && B.p) B.p.forEach(pg => pg.s.forEach(t => { u[t.k] = 1; })); return u; };
   function has(key) {
     const d = A.get(key); if (!d) return false;
     if (d.free) return true;
@@ -51,7 +62,7 @@ FQ.Stickers = (() => {
   const FIN = { holo: '🌈 Holo', glitter: '✨ Glitter', '': '' };
   const items = [];
   A.SETS.forEach(set => set.items.forEach(d => items.push({ id: d.key, cat: 'Stickers', set: set.id, e: d.e, n: d.n, p: d.p, stars: d.stars || undefined, fin: d.fin, desc: d.fin ? `${FIN[d.fin]} finish` : 'Glossy finish' })));
-  A.SCENES.filter(s => s.p).forEach(s => items.push({ id: s.id, cat: 'Backgrounds', e: s.e, n: s.n, p: s.p, stars: s.stars || undefined, desc: 'A full page for your Sticker Book.' }));
+  A.SCENES.filter(s => s.stars).forEach(s => items.push({ id: s.id, cat: 'Backgrounds', e: s.e, n: s.n, p: 0, stars: s.stars, starPage: true, desc: 'A special Sticker Book page. It unlocks by itself when you earn the stars.' }));
   // the look of any shop card: every item becomes a sticker, a scene, or a color sample
   const LOOK = { Avatars: ['die', ''], Titles: ['shield', ''], Companions: ['circle', 'glitter'], 'Critter Boxes': ['burst', 'glitter'] };
   const TONE = [['#fef08a', '#f59e0b'], ['#a5f3fc', '#0284c7'], ['#fbcfe8', '#db2777'], ['#bbf7d0', '#16a34a'], ['#ddd6fe', '#7c3aed']];
@@ -82,19 +93,33 @@ FQ.Stickers = (() => {
   const saved = () => { if (FQ.state.slot) FQ.Slots.save(); FQ.checkBadges(); };
 
   function html() {
-    return `<section class="skb" aria-label="Sticker Book">
+    return `<section class="skb" aria-label="Sticker Book"><div class="skb-meter"></div>
       <div class="skb-left">
         <div class="skb-tabs" role="group" aria-label="Book pages"></div>
-        <div class="skb-cover"><div class="skb-rings" aria-hidden="true">${'<i></i>'.repeat(9)}</div><div class="skb-page" tabindex="0" role="group" aria-label="Sticker page"></div></div>
+        <div class="skb-cover"><div class="skb-rings" aria-hidden="true">${'<i></i>'.repeat(9)}</div><span class="skb-ribbon" aria-hidden="true"></span>
+          <div class="skb-page" tabindex="0" role="group" aria-label="Sticker page"></div>
+          <span class="skb-label" aria-hidden="true"></span><button class="skb-curl" data-curl title="Turn the page" aria-label="Turn to the next page"><span>▶</span></button></div>
         <div class="skb-tools" role="toolbar" aria-label="Sticker tools"></div>
       </div>
       <div class="skb-tray"><div class="skb-ttabs" role="group" aria-label="Sticker drawer"></div><div class="skb-drawer"></div></div>
     </section>`;
   }
+  function drawMeter() {
+    const t = tally(), bar = (a, b) => `<span class="skb-mbar"><i style="width:${Math.round(a / b * 100)}%"></i></span>`;
+    $('.skb-meter').innerHTML = `<div class="skb-m"><span class="skb-me" aria-hidden="true">🌟</span><span><b>${t.mine} / ${t.all}</b> stickers${bar(t.mine, t.all)}</span></div>
+      <div class="skb-m"><span class="skb-me" aria-hidden="true">📒</span><span><b>${t.sets} / ${t.nSets}</b> sets finished${bar(t.sets, t.nSets)}</span></div>
+      <div class="skb-m"><span class="skb-me" aria-hidden="true">🎨</span><span><b>${t.pages} / ${t.nPages}</b> pages${bar(t.pages, t.nPages)}</span></div>`;
+  }
+  function turnTo(to) {
+    const B = book(); if (to === B.i) return; const dir = to > B.i ? 'next' : 'prev'; B.i = to; sel = -1; drawAll();
+    const p = $('.skb-page'); if (!still()) { p.classList.add('flip-' + dir); setTimeout(() => p.classList.remove('flip-' + dir), 420); }
+    if (FQ.state.slot) FQ.Slots.save();
+  }
   function drawTabs() {
     const B = book();
-    $('.skb-tabs').innerHTML = B.p.map((pg, i) => `<button class="skb-tab t${i} ${i === B.i ? 'on' : ''}" data-page="${i}" aria-pressed="${i === B.i}">Page ${i + 1}</button>`).join('');
-    host.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { const to = +b.dataset.page; if (to === B.i) return; const dir = to > B.i ? 'next' : 'prev'; B.i = to; sel = -1; drawAll(); const p = $('.skb-page'); if (!still()) { p.classList.add('flip-' + dir); setTimeout(() => p.classList.remove('flip-' + dir), 420); } $(`[data-page="${to}"]`).focus(); if (FQ.state.slot) FQ.Slots.save(); });
+    $('.skb-tabs').innerHTML = B.p.map((pg, i) => `<button class="skb-tab t${i} ${i === B.i ? 'on' : ''}" data-page="${i}" aria-pressed="${i === B.i}" aria-label="Page ${i + 1}: ${pg.s.length} sticker${pg.s.length === 1 ? '' : 's'}">${A.scene(pg.b).e} Page ${i + 1}${pg.s.length ? `<small>${pg.s.length}</small>` : ''}</button>`).join('');
+    host.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { const to = +b.dataset.page; turnTo(to); $(`[data-page="${to}"]`).focus(); });
+    const sc = A.scene(page().b); $('.skb-label').textContent = `Page ${B.i + 1} · ${sc.n}`;
   }
   function drawPage() {
     const pg = page(), el = $('.skb-page');
@@ -105,21 +130,27 @@ FQ.Stickers = (() => {
     el.querySelectorAll('.skb-s').forEach(bindSticker);
   }
   function drawTools() {
-    const pg = page(), t = pg.s[sel], b = (k, ic, n, dis) => `<button class="skb-tool" data-tool="${k}" ${dis ? 'disabled' : ''} title="${n}" aria-label="${n}">${ic}</button>`;
+    const pg = page(), t = pg.s[sel], b = (k, ic, n, dis, w) => `<button class="skb-tool" data-tool="${k}" ${dis ? 'disabled' : ''} title="${n}" aria-label="${n}">${ic}${w ? `<span class="skb-tl">${w}</span>` : ''}</button>`;
     const act = document.activeElement, had = act && act.dataset ? act.dataset.tool : '';
-    $('.skb-tools').innerHTML = `${t ? `<span class="skb-name">${esc((A.get(t.k) || {}).n || 'Sticker')}</span>${b('small', '➖', 'Smaller', t.s <= MIN_S)}${b('big', '➕', 'Bigger', t.s >= MAX_S)}${b('left', '↺', 'Turn left')}${b('right', '↻', 'Turn right')}${b('flip', '⇄', 'Flip')}${b('front', '⬆', 'Move to the front', sel === pg.s.length - 1)}${b('peel', '🗑️', 'Peel off')}` : '<span class="skb-hint">👆 Tap a sticker on the page to move, turn, or resize it.</span>'}
-      <span class="skb-sp"></span><span class="skb-count">${pg.s.length} / ${MAX}</span>${b('undo', '↩️ Undo', 'Undo', !undo.length)}`;
+    $('.skb-tools').innerHTML = `${t ? `<span class="skb-name">${A.html(t.k, 'skb-mini')}${esc((A.get(t.k) || {}).n || 'Sticker')}</span>${b('small', '➖', 'Smaller', t.s <= MIN_S, 'Smaller')}${b('big', '➕', 'Bigger', t.s >= MAX_S, 'Bigger')}${b('left', '↺', 'Turn left')}${b('right', '↻', 'Turn right')}${b('flip', '⇄', 'Flip', false, 'Flip')}${b('front', '⬆', 'Move to the front', sel === pg.s.length - 1, 'Front')}${b('peel', '🗑️', 'Peel off', false, 'Peel')}` : '<span class="skb-hint">👆 Tap a sticker on the page to move, turn, or resize it. Drag the purple corner to spin it.</span>'}
+      <span class="skb-sp"></span><span class="skb-count" title="Stickers on this page">${pg.s.length} / ${MAX}</span>${b('undo', '↩️', 'Undo', !undo.length, 'Undo')}`;
     host.querySelectorAll('[data-tool]').forEach(x => x.onclick = () => tool(x.dataset.tool));
     if (had) { const f = $(`[data-tool="${had}"]`); if (f && !f.disabled) f.focus(); else $('.skb-page').focus(); }
   }
-  const tile = key => { const d = A.get(key); return `<button class="skb-pick" data-add="${key}" title="${esc(d.n)}" aria-label="Stick ${esc(d.n)} on the page">${A.html(key)}</button>`; };
+  let used = {};
+  const tile = key => { const d = A.get(key), fresh = !used[key] && !d.free; return `<button class="skb-pick ${fresh ? 'new' : ''}" data-add="${key}" title="${esc(d.n)}" aria-label="Stick ${esc(d.n)} on the page${fresh ? ' (new, not used yet)' : ''}">${A.html(key)}</button>`; };
+  // a sticker the student does not have yet: a dark outline with its price, so there is always something to save up for
+  const ghost = d => `<button class="skb-pick skb-want" data-want="${d.key}" title="${esc(d.n)}: 🪙 ${d.p.toLocaleString()}${d.stars ? ` and ★ ${d.stars}` : ''} in the Shop" aria-label="${esc(d.n)}: not yours yet. ${d.p} coins${d.stars ? ` and ${d.stars} stars` : ''} in the Shop">${A.html(d.key)}<span class="skb-price">🪙${d.p >= 1000 ? (d.p / 1000).toFixed(1).replace('.0', '') + 'k' : d.p}</span></button>`;
   function drawTray() {
     const S = FQ.ensureState();
     $('.skb-ttabs').innerHTML = [['mine', '🌟', 'Stickers'], ['crit', '🐾', 'Critters'], ['trop', '🏅', 'Badges'], ['page', '🎨', 'Pages']].map(([k, e, n]) => `<button class="skb-tt ${tab === k ? 'on' : ''}" data-tab="${k}" aria-pressed="${tab === k}"><span aria-hidden="true">${e}</span>${n}</button>`).join('');
-    const box = $('.skb-drawer'); let h = '';
+    const box = $('.skb-drawer'); let h = ''; used = onAPage();
     if (tab === 'mine') {
-      h = `<h3>Starter stickers</h3><div class="skb-grid">${A.free.map(d => tile(d.key)).join('')}</div>`
-        + A.SETS.filter(s => setCount(s)).map(s => `<h3>${s.e} ${esc(s.n)} <small>${setCount(s)}/${s.items.length}</small></h3><div class="skb-grid">${s.items.filter(d => owned(d.key)).map(d => tile(d.key)).join('')}${setDone(s) ? tile(s.prize.key) : ''}</div>`).join('')
+      const started = A.SETS.filter(s => setCount(s)), notYet = A.SETS.filter(s => !setCount(s));
+      h = `<p class="skb-tip">👆 Tap a sticker to stick it on the page, or drag it to the exact spot.</p>`
+        + started.map(s => `<h3 class="skb-seth" style="--a:${s.c[0]};--b:${s.c[1]}">${s.e} ${esc(s.n)} <small>${setCount(s)}/${s.items.length}${setDone(s) ? ' · 🏆 set finished!' : ''}</small></h3><div class="skb-grid">${s.items.map(d => owned(d.key) ? tile(d.key) : ghost(d)).join('')}${setDone(s) ? tile(s.prize.key) : ''}</div>`).join('')
+        + `<h3>⭐ Starter stickers <small>free</small></h3><div class="skb-grid">${A.free.map(d => tile(d.key)).join('')}</div>`
+        + (notYet.length ? `<h3>🛒 Sets to start</h3><div class="skb-sets">${notYet.map(s => `<button class="skb-setbtn" data-shop="Stickers" style="--a:${s.c[0]};--b:${s.c[1]}"><span aria-hidden="true">${s.e}</span>${esc(s.n)}<small>from 🪙 ${Math.min(...s.items.map(d => d.p))}</small></button>`).join('')}</div>` : '')
         + `<button class="btn small yellow skb-more" data-shop="Stickers">🛒 Get more stickers</button>`;
     } else if (tab === 'crit') {
       const mine = FQ.critters.filter(c => S.critters[c.id] > 0);
@@ -128,17 +159,19 @@ FQ.Stickers = (() => {
       const mine = FQ.badges.filter(b => (S.badges || {})[b.id]);
       h = mine.length ? `<p>Every badge you earn is also a sticker.</p><div class="skb-grid">${mine.map(b => tile('bd-' + b.id)).join('')}</div>` : '<p>No badges yet. Look in the Trophy Case below to see how to earn them. Each one turns into a sticker here!</p>';
     } else {
-      const cur = page().b;
-      h = `<p>Pick a background for this page.</p><div class="skb-scenes">${A.SCENES.map(s => { const own = bgOwned(s.id); return `<button class="skb-sc ${cur === s.id ? 'on' : ''} ${own ? '' : 'off'}" ${own ? `data-bg="${s.id}" aria-pressed="${cur === s.id}"` : 'data-shop="Backgrounds"'} aria-label="${esc(s.n)}${own ? '' : `: ${s.p} coins${s.stars ? ` and ${s.stars} stars` : ''} in the Shop`}"><span class="skb-scene" data-scene="${s.id}"></span><b>${esc(s.n)}</b>${own ? (cur === s.id ? '<small>✔ On this page</small>' : '<small>Tap to use</small>') : `<small>🔒 🪙 ${s.p.toLocaleString()}${s.stars ? ` · ★ ${s.stars}` : ''}</small>`}</button>`; }).join('')}</div>`;
+      const cur = page().b, got = FQ.GameKit.totals().got;
+      h = `<p>Pick a background for this page. ⭐ Special pages unlock by themselves as you earn stars in sessions (you have <b>${got} ★</b>).</p><div class="skb-scenes">${A.SCENES.map(s => { const own = bgOwned(s.id); return `<button class="skb-sc ${cur === s.id ? 'on' : ''} ${own ? '' : 'off'}" ${own ? `data-bg="${s.id}" aria-pressed="${cur === s.id}"` : 'data-lockpage'} aria-label="${esc(s.n)}${own ? '' : `: unlocks at ${s.stars} stars`}"><span class="skb-scene" data-scene="${s.id}">${own ? '' : `<em class="skb-lock">🔒 ★ ${s.stars}</em>`}</span><b>${s.e} ${esc(s.n)}</b>${own ? (cur === s.id ? '<small>✔ On this page</small>' : '<small>Tap to use</small>') : `<span class="skb-mbar"><i style="width:${Math.min(100, Math.round(got / s.stars * 100))}%"></i></span><small>${Math.max(0, s.stars - got)} more ★ to go</small>`}</button>`; }).join('')}</div>`;
     }
     box.innerHTML = h; hydrate(box);
     host.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; drawTray(); $('.skb-drawer').scrollTop = 0; $(`[data-tab="${tab}"]`).focus(); });
     host.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { go('shop'); const h2 = document.getElementById('cat-' + b.dataset.shop); if (h2) h2.scrollIntoView({ block: 'start' }); });
-    host.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => { if (page().b === b.dataset.bg) return; remember(); page().b = b.dataset.bg; drawPage(); drawTools(); const top = box.scrollTop; drawTray(); box.scrollTop = top; $(`[data-bg="${page().b}"]`).focus(); saved(); });
+    host.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => { if (page().b === b.dataset.bg) return; remember(); page().b = b.dataset.bg; drawPage(); drawTools(); drawTabs(); const top = box.scrollTop; drawTray(); box.scrollTop = top; $(`[data-bg="${page().b}"]`).focus(); saved(); });
     host.querySelectorAll('[data-add]').forEach(bindPick);
+    host.querySelectorAll('[data-want]').forEach(b => b.onclick = () => { const d = A.get(b.dataset.want); FQ.toast(`${d.e} ${d.n} isn’t yours yet: 🪙 ${d.p.toLocaleString()}${d.stars ? ` and ★ ${d.stars}` : ''} in the 🛒 Shop. Tap 📌 there to make it your goal!`, 3800); });
+    host.querySelectorAll('[data-lockpage]').forEach(b => b.onclick = () => FQ.toast('⭐ This page unlocks by itself when you earn enough stars. Stars come from finishing sessions, 80%+ on the first try, and winning the Bonus Game.', 4500));
   }
-  function drawAll() { drawTabs(); drawPage(); drawTools(); drawTray(); }
-  const redraw = () => { drawPage(); drawTools(); };
+  function drawAll() { drawMeter(); drawTabs(); drawPage(); drawTools(); drawTray(); }
+  const redraw = () => { drawPage(); drawTools(); drawTabs(); };
 
   /* ---------- actions ---------- */
   // an open spot: the best of some random tries, measured by the nearest sticker
@@ -152,7 +185,9 @@ FQ.Stickers = (() => {
     if (pg.s.length >= MAX) { FQ.toast(`This page is full (${MAX} stickers). Peel one off, or turn to another page.`, 3200); return; }
     remember(); if (x == null) [x, y] = spot();
     pg.s.push({ k: key, x: Math.round(clamp(x, 40, 960)), y: Math.round(clamp(y, 40, 960)), s: 8, r: (72 + Math.round(Math.random() * 6 - 3)) % 72, f: 0 });
-    sel = pg.s.length - 1; redraw(); const el = host.querySelector(`.skb-s[data-i="${sel}"]`); if (el && !still()) el.classList.add('slap');
+    sel = pg.s.length - 1; redraw(); const el = host.querySelector(`.skb-s[data-i="${sel}"]`);
+    if (el && !still()) { el.classList.add('slap'); if (FQ.FX) setTimeout(() => { if (!el.isConnected) return; const fx = FQ.FX.on(document.body), [cx, cy] = fx.center(el); fx.spark(cx, cy, { n: 14, shape: 'star', colors: ['#fde047', '#fff', '#f472b6', '#38bdf8'], speed: 230, size: 5 }); }, 160); }
+    used[key] = 1; host.querySelectorAll(`.skb-pick.new[data-add="${key}"]`).forEach(x => x.classList.remove('new'));
     if (FQ.say) FQ.say(`${A.get(key).n} sticker added to page ${book().i + 1}.`); saved();
   }
   function peel(i) {
@@ -230,11 +265,12 @@ FQ.Stickers = (() => {
   function mount(root, todo) {
     host = root.querySelector('.skb'); sel = -1; undo = []; tab = todo && todo.bg ? 'page' : 'mine'; drawAll();
     $('.skb-page').onpointerdown = e => { if (e.target === e.currentTarget) select(-1); };
+    $('[data-curl]').onclick = () => turnTo((book().i + 1) % PAGES);
     if (todo && todo.add) add(todo.add);
     if (todo && todo.bg && bgOwned(todo.bg)) { page().b = todo.bg; drawPage(); drawTray(); saved(); }
   }
   // from the Shop or the Trophy Case: open the book and stick it
   function open(todo) { go('me', todo); const m = document.getElementById('main'); if (m) m.scrollTop = 0; }
 
-  return { items, art, level, setHTML, hydrate, html, mount, open, pack, unpack, has, owned, setDone, kindsUsed, book, bgOwned, MAX };
+  return { items, art, level, setHTML, hydrate, html, mount, open, pack, unpack, has, owned, setDone, kindsUsed, book, bgOwned, unlockPages, tally, MAX };
 })();

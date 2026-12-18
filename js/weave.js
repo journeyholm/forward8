@@ -68,6 +68,7 @@ FQ.Weave = (() => {
       else if (h <= above) top = r.top - h - 8;
       else if (below >= above) { el.style.maxHeight = Math.max(160, below) + 'px'; top = r.bottom + 8; }
       else { const mh = Math.max(160, above); el.style.maxHeight = mh + 'px'; top = Math.max(8, r.top - Math.min(h, mh) - 8); }
+      top = Math.max(8, Math.min(top, window.innerHeight - el.offsetHeight - 8)); // never off the screen
       el.style.left = left + 'px'; el.style.top = top + 'px';
     };
     place();
@@ -92,13 +93,13 @@ FQ.Weave = (() => {
     log('w', key);
     pop(el, `<div class="wv-kick">📖 Word Help</div><div class="wv-word wv-read">${esc(key)}</div>
       ${lk ? `<p class="wv-read">🔒 This word is in a practice question, so you get to figure it out!</p><p class="wv-clue wv-read">🔎 <b>Strategy:</b> ${d.hint || d.c}</p>`
-           : `<p class="wv-read"><b>Here it means:</b> ${esc(d.m)}</p><p class="wv-clue wv-read">🔎 <b>Clue in the text:</b> ${d.c}</p>`}`, 'Word help: ' + key);
+           : `<p class="wv-read"><b>Here it means:</b> ${esc(d.m)}</p>${FQ.ES ? FQ.ES.word(key) : ''}<p class="wv-clue wv-read">🔎 <b>Clue in the text:</b> ${d.c}</p>`}`, 'Word help: ' + key);
   }
   /* ---------- Test Talk words in questions ---------- */
   function termPop(sp) {
     const t = sp.dataset.term;
     log('w', '💬' + t);
-    pop(sp, `<div class="wv-kick">💬 Test Talk: a word Forward questions use</div><div class="wv-word wv-read">${esc(t)}</div><p class="wv-read">${esc(FQ.glossary[t] || '')}</p>`, 'Test Talk: ' + t);
+    pop(sp, `<div class="wv-kick">💬 Test Talk: a word Forward questions use</div><div class="wv-word wv-read">${esc(t)}</div><p class="wv-read">${esc(FQ.glossary[t] || '')}</p>${FQ.ES ? FQ.ES.term(t) : ''}`, 'Test Talk: ' + t);
   }
   /* ---------- craft lens card ---------- */
   function findCraft(id) { for (const pid in W().craft) { const c = W().craft[pid].find(x => x.id === id); if (c) return c; } return null; }
@@ -285,7 +286,7 @@ FQ.Weave = (() => {
   }
   function dayTitle(D) {
     if (!D.L || D.rehearsal) return '🎭 ' + (D.label || 'Dress Rehearsal');
-    const L = lessonOf(D.L); return `${L.icon} ${L.title}`;
+    const L = lessonOf(D.L); return `${L.icon} ${L.dayTitle || L.title}`;
   }
   // a split day is ready once its questions are listed; until then Part 1 plays the whole session and later parts wait
   const built = D => !!D.items || !D.of;
@@ -372,6 +373,9 @@ FQ.Weave = (() => {
       reps = reps.map(c => ({ k: c.k, c, q: c.tryq.q, why: c.tryq.why, order: FQ.shuffle(c.tryq.a.map((t, j) => ({ t, ok: j === c.tryq.c }))) }));
       // no passage reps (e.g. a Language Lab day): Grammar Gym skills, chosen in the calendar so they don't preview a question's answer
       if (!reps.length && (D.gym || L.bell)) reps = (D.gym || L.bell.gym.slice(0, 2)).map(k => { const S = FQ.gymSkills[k], x = S.q[Math.random() * S.q.length | 0]; return { k, q: x.q, why: x.why, order: FQ.shuffle(x.a.map((t, j) => ({ t, ok: j === x.c }))) }; });
+      // the Skill Coach's question takes the place of one rep, so the day is no longer (none on the Dress Rehearsal)
+      const co = !D.rehearsal && FQ.Coach && FQ.Coach.warmRep(); if (co) { if (reps.length > 1) reps[reps.length - 1] = co; else reps.push(co); }
+      r.wm = [0, 0];
       let words = [];
       L.items.forEach(it => { termsIn([it.stem, it.parts ? it.parts.map(p => p.stem).join(' ') : ''].join(' ')).forEach(w => { if (!words.includes(w)) words.push(w); }); });
       const pref = (L.bell && L.bell.words) || [];
@@ -381,26 +385,31 @@ FQ.Weave = (() => {
       const cw = words[Math.random() * words.length | 0];
       const check = { w: cw, order: FQ.shuffle([cw, ...FQ.shuffle(all.filter(x => okw(x, cw) && !words.includes(x))).slice(0, 2)]) };
       FQ.ensureState().warmups++;
-      R.warm = { stage: 'reps', i: 0, reps, words, flipped: new Set(), check, answered: {} };
+      // 🔁 one missed word from an earlier warm-up comes back (not on the Dress Rehearsal)
+      const checks = [check].concat(!D.rehearsal && FQ.Words ? FQ.Words.checks(1, [cw]) : []);
+      R.warm = { stage: 'reps', i: 0, reps, words, flipped: new Set(), check, checks, ci: 0, answered: {}, res: {} };
     }
     const X = R.warm;
     body.style.overflow = 'auto';
     const head = `<div class="warm-head"><div class="wh-steps"><span class="${X.stage === 'reps' ? 'on' : 'done'}">🏋️ ${X.reps.length && X.reps[0].c ? 'Grammar in the Text' : 'Grammar Gym'}</span><span class="${X.stage === 'talk' || X.stage === 'check' ? 'on' : ''}">💬 Test Talk</span></div><span class="wh-time">⏱ about 2 minutes</span></div>`;
     if (X.stage === 'reps' && X.reps.length) {
-      const x = X.reps[X.i], S = FQ.gymSkills[x.k] || { name: 'Skill', icon: '🏋️', tip: '' }, ans = X.answered['g' + X.i];
+      const x = X.reps[X.i], S = x.S || FQ.gymSkills[x.k] || { name: 'Skill', icon: '🏋️', tip: '' }, ans = X.answered['g' + X.i];
       const pn = x.c ? x.c.where || (x.c.st ?'stanza ' + x.c.st[0] : 'paragraph ' + x.c.p[0]) : null;
       if (x.c && !x.full) { const ss = R.reader ? [...R.reader.el.querySelectorAll(`.s[data-cr="${x.c.id}"]`)] : []; x.full = ss.length ? ss.map(s => s.textContent.trim()).join(x.c.st ? ' / ' : ' ') : x.c.find; const o = (x.full.match(/“/g) || []).length, cq = (x.full.match(/”/g) || []).length; if (o > cq && x.full.charAt(0) === '“') x.full = x.full.slice(1); else if (cq > o && x.full.slice(-1) === '”') x.full = x.full.slice(0, -1); }
       body.innerHTML = `<div class="warm">${head}
         <div class="gymcard"><div class="gym-top"><span class="gym-skill">${S.icon} ${esc(S.name)}</span><span class="gym-count">${X.i + 1} / ${X.reps.length}</span></div>
           ${x.c ? `<div class="wv-src">📖 From today’s reading, ${pn}:</div><blockquote class="wv-quote rd">${esc(x.full)}</blockquote>` : ''}
           <div class="gym-q rd">${x.c ? esc(x.q) : x.q} <button class="say-btn" data-say aria-label="Read the question and answers aloud">🔊</button></div>
+          ${FQ.Coach ? FQ.Coach.warmNote(x, ans) : ''}
           <div class="gym-opts">${x.order.map((o, j) => `<button class="gym-o ${ans != null ? (o.ok ? 'right' : j === ans ? 'wrong' : '') : ''}" data-o="${j}" ${ans != null ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
-          ${ans != null ? `<div class="gym-why"><b>${x.order[ans].ok ? '💪 Nice rep!' : '🧠 Coach says:'}</b> ${esc(x.why)}<div class="gym-tip">📌 <b>${esc(S.name.replace(/ \(.*\)$/, ''))} tip:</b> ${esc(S.tip)}</div>${x.c ? '<div class="gym-tip">🔍 Spot it again while you read: turn on <b>Craft Lens</b>.</div>' : ''}</div>
-            <div class="submitbar"><button class="btn green" data-gnext>${X.i + 1 < X.reps.length ? 'Next Rep ▶' : 'On to Test Talk 💬 ▶'}</button></div>` : ''}
+          ${ans != null ? `<div class="gym-why"><b>${x.order[ans].ok ? '💪 Nice rep!' : '🧠 Coach says:'}</b> ${esc(x.why)}${x.co ? '' : `<div class="gym-tip">📌 <b>${esc(S.name.replace(/ \(.*\)$/, ''))} tip:</b> ${esc(S.tip)}</div>`}${x.c ? '<div class="gym-tip">🔍 Spot it again while you read: turn on <b>Craft Lens</b>.</div>' : ''}</div>
+            <div class="submitbar"><button class="btn green" data-gnext>${X.i + 1 < X.reps.length ? 'Next ▶' : 'On to Test Talk 💬 ▶'}</button></div>` : ''}
         </div></div>`;
-      body.querySelector('[data-say]').onclick = () => FQ.Speech.say((x.c ? x.full + ' ' : '') + strip(x.q) + '. ' + x.order.map((o, j) => `${j + 1}: ${o.t}`).join('. '));
+      body.querySelector('[data-say]').onclick = () => FQ.Speech.say((x.c ? x.full + ' ' : '') + strip(x.q.replace('</blockquote>', '. </blockquote>')) + '. ' + x.order.map((o, j) => `${j + 1}: ${o.t}`).join('. '));
       body.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
         const j = +b.dataset.o, ok = x.order[j].ok; X.answered['g' + X.i] = j;
+        r.wm = r.wm || [0, 0]; r.wm[1]++; if (ok) r.wm[0]++;
+        if (x.co) { FQ.Coach.warmAnswer(x, j, b); dayWarm(body); return; }   // the Skill Coach pays and speaks for its own question
         if (FQ.say) FQ.say((ok ? 'Correct. ' : 'Not quite. ') + x.why);
         r.gym.push({ k: x.k, std: S.std, ok, q: strip(x.q) });
         if (ok) { window.award(Math.round(25 * (FQ.companion && FQ.companion() === 'cat' ? 1.25 : 1)), b, '', 'gym'); window.setStreak(true); } else window.setStreak(false);
@@ -414,32 +423,36 @@ FQ.Weave = (() => {
     if (X.stage === 'talk') {
       body.innerHTML = `<div class="warm">${head}
         <div class="talk"><h3>💬 Test Talk: words in today’s questions</h3><p class="selcount">Tap each card to flip it. These words glow in the questions, so you can tap them there any time.</p>
-          <div class="talk-grid">${X.words.map((w, i) => `<button class="tcard ${X.flipped.has(i) ? 'flip' : ''}" data-f="${i}" aria-label="${esc(w)}: tap to flip"><span class="tw">${esc(w)}</span><span class="td">${esc(FQ.glossary[w] || '')}</span></button>`).join('')}</div>
-          <div class="submitbar"><button class="btn green" data-tcheck ${X.flipped.size < X.words.length ? 'disabled' : ''}>Quick Check ▶</button><span class="selcount">${X.flipped.size}/${X.words.length} flipped</span></div></div></div>`;
+          <div class="talk-grid">${X.words.map((w, i) => `<button class="tcard ${X.flipped.has(i) ? 'flip' : ''}" data-f="${i}" aria-label="${esc(w)}: tap to flip"><span class="tw">${esc(w)}</span><span class="td">${esc(FQ.glossary[w] || '')}</span>${FQ.ES ? FQ.ES.card(w) : ''}</button>`).join('')}</div>
+          <div class="submitbar"><button class="btn green" data-tcheck ${X.flipped.size < X.words.length ? 'disabled' : ''}>Quick Check ▶</button><span class="selcount">${X.flipped.size}/${X.words.length} flipped</span>${X.flipped.size < X.words.length ? '<button class="btn white small pc-skip" data-tskip>⏩ I know these words: Quick Check</button>' : ''}</div></div></div>`;
       body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { X.flipped.add(+b.dataset.f); b.classList.add('flip'); const w = X.words[+b.dataset.f]; if (FQ.say) FQ.say(`${w}: ${FQ.glossary[w]}`); if (FQ.settings && FQ.settings.autoSpeak) FQ.Speech.say(`${w}. ${FQ.glossary[w]}`); const n = body.querySelector('.submitbar .selcount'); n.textContent = `${X.flipped.size}/${X.words.length} flipped`; if (X.flipped.size >= X.words.length) body.querySelector('[data-tcheck]').disabled = false; });
       body.querySelector('[data-tcheck]').onclick = () => { X.stage = 'check'; dayWarm(body); };
+      { const sk = body.querySelector('[data-tskip]'); if (sk) sk.onclick = () => { X.stage = 'check'; dayWarm(body); }; }
       return;
     }
-    const c = X.check, ans = X.answered.c;
+    if (!X.checks) { X.checks = [X.check]; X.ci = 0; X.res = {}; }   // a warm-up saved before Word Comeback
+    const c = X.checks[X.ci], ak = X.ci ? 'c' + X.ci : 'c', ans = X.answered[ak], last = X.ci + 1 >= X.checks.length;
     body.innerHTML = `<div class="warm">${head}
-      <div class="gymcard"><div class="gym-top"><span class="gym-skill">💬 Test Talk Check</span><span class="gym-count">1 / 1</span></div>
-        <div class="gym-q">Which test word means: <b>${esc(FQ.glossary[c.w])}</b> <button class="say-btn" data-say aria-label="Read aloud">🔊</button></div>
+      <div class="gymcard"><div class="gym-top"><span class="gym-skill">💬 Test Talk Check</span><span class="gym-count">${X.ci + 1} / ${X.checks.length}</span></div>
+        ${FQ.Words ? FQ.Words.tag(c) : ''}<div class="gym-q">Which test word means: <b>${esc(FQ.glossary[c.w])}</b> <button class="say-btn" data-say aria-label="Read aloud">🔊</button></div>
         <div class="gym-opts">${c.order.map((t, j) => `<button class="gym-o ${ans != null ? (t === c.w ? 'right' : j === ans ? 'wrong' : '') : ''}" data-o="${j}" ${ans != null ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
-        ${ans != null ? `<div class="submitbar"><button class="btn green" data-cnext>Warm-Up done! Start Reading 📖 ▶</button></div>` : ''}</div></div>`;
+        ${ans != null && FQ.Words ? FQ.Words.after(c, c.order[ans] === c.w, X.res[ak]) : ''}
+        ${ans != null ? `<div class="submitbar"><button class="btn green" data-cnext>${last ? `Warm-Up done! ${L.passages.length ? 'Start Reading 📖' : 'Start Practice 🎯'} ▶` : 'Next ▶'}</button></div>` : ''}</div></div>`;
     body.querySelector('[data-say]').onclick = () => FQ.Speech.say('Which test word means: ' + FQ.glossary[c.w] + '. ' + c.order.map((t, j) => `${j + 1}: ${t}`).join('. '));
     body.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
-      const j = +b.dataset.o, ok = c.order[j] === c.w; X.answered.c = j;
+      const j = +b.dataset.o, ok = c.order[j] === c.w; X.answered[ak] = j;
+      if (FQ.Words) X.res[ak] = FQ.Words.answer(c.w, ok);
       r.talk.push({ w: c.w, ok }); if (ok) window.award(Math.round(15 * (FQ.companion && FQ.companion() === 'cat' ? 1.25 : 1)), b, '', 'talk');
       dayWarm(body);
     });
-    const nx = body.querySelector('[data-cnext]'); if (nx) nx.onclick = () => { X.stage = 'done'; window.setPhase(L.passages.length ? 'read' : 'practice'); };
+    const nx = body.querySelector('[data-cnext]'); if (nx) nx.onclick = () => { if (!last) { X.ci++; dayWarm(body); return; } X.stage = 'done'; window.setPhase(L.passages.length ? 'read' : 'practice'); };
   }
 
   /* ---------- Read step side panel extras ---------- */
   function readSideHTML(L) {
     const D = L.day, hasWeave = (L.passages || []).some(p => W().words[p] || W().craft[p]);
     return `${D && D.recap ? `<div class="scard wv-recap"><h3>⏪ Quick recap</h3><p>${esc(D.recap)}</p></div>` : ''}
-      ${hasWeave && on() ? `<div class="scard wv-how"><h3>🧭 Learn as you read</h3><ul><li>📖 Tap a <span class="wv-demo">dotted word</span> to see what it means here.</li><li>🔍 Turn on <b>Craft Lens</b> (top of the passage) to see grammar and craft in action. Each one has a quick “Try it.”</li><li>💬 Glowing words in the questions are Forward test words. Tap them too.</li></ul></div>` : ''}`;
+      ${hasWeave && on() && !D ? `<div class="scard wv-how"><h3>🧭 Learn as you read</h3><ul><li>📖 Tap a <span class="wv-demo">dotted word</span> to see what it means here.</li><li>🔍 Turn on <b>Craft Lens</b> (top of the passage) to see grammar and craft in action. Each one has a quick “Try it.”</li><li>💬 Glowing words in the questions are Forward test words. Tap them too.</li></ul></div>` : ''}`;
   }
 
   /* ---------- Teacher View card ---------- */

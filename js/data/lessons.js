@@ -17,7 +17,7 @@ FQ.traps = {
   B: { name: 'Extreme / Overgeneralization', short: 'Too Extreme', icon: '📢', color: '#ef4444',
        tell: 'It goes too far — words like always, never, only, best ever, completely — or claims more than the text proves.',
        beat: 'Circle extreme words. If the text doesn’t back up the whole claim, cross it out.' },
-  C: { name: 'Outside Knowledge / Misread', short: 'Misread', icon: '🌫️', color: '#8b5cf6',
+  C: { name: 'Outside Knowledge / Misread', short: 'Misread', icon: '🙈', color: '#8b5cf6',
        tell: 'It sounds reasonable in real life, but the passage never says or implies it — or it twists what the text says.',
        beat: 'Point to the line that proves it. No line? It’s a trap.' },
   D: { name: 'Opposite / Tone Mismatch', short: 'Opposite', icon: '🔄', color: '#0ea5e9',
@@ -43,7 +43,7 @@ FQ.strategies = {
   headings:{ icon: '🕵️', name: 'Heading Detective', when: 'Author’s point of view',
              steps: ['List the headings of each passage.', 'Ask: Do they sound curious, positive, worried, or negative?', 'Headings like “Problems” or “Concerns” signal a cautious point of view.'] },
   traps:   { icon: '🪤', name: 'Spot the Trap', when: 'Every multiple-choice item',
-             steps: ['🔍 Wrong Scope: true, but not what was asked.', '📢 Too Extreme: always / never / only.', '🌫️ Misread: not in the text.', '🔄 Opposite: flips the meaning or feeling.'] }
+             steps: ['🔍 Wrong Scope: true, but not what was asked.', '📢 Too Extreme: always / never / only.', '🙈 Misread: not in the text.', '🔄 Opposite: flips the meaning or feeling.'] }
 };
 
 FQ.lessons = [
@@ -160,13 +160,13 @@ FQ.lessons = [
     { q: 'MOOD is…', a: ['how the reader feels', 'the author’s attitude', 'the main idea', 'the setting'], c: 0 },
     { q: 'TONE is…', a: ['the author’s attitude', 'how loud a story is', 'the plot', 'the reader’s feeling'], c: 0 },
     { q: 'A SUMMARY should cover…', a: ['the whole text', 'one cool detail', 'your opinion', 'only the ending'], c: 0 },
-    { q: '“Profound effect” means…', a: ['a deep, strong effect', 'a tiny effect', 'a funny effect', 'a fake effect'], c: 0 },
+    { q: 'A “profound effect” is…', a: ['a deep, strong effect', 'a tiny effect', 'a funny effect', 'a fake effect'], c: 0 },
     { q: '“Surpass” means…', a: ['go beyond', 'fall short', 'pass the ball', 'repeat'], c: 0 },
     { q: '“Endeavor” means…', a: ['an effort or project', 'a mistake', 'a vacation', 'a recycling bin'], c: 0 },
-    { q: '“Waited in anticipation” means…', a: ['eagerly expecting', 'feeling bored', 'feeling angry', 'fast asleep'], c: 0 },
+    { q: 'If you “waited in anticipation,” you were…', a: ['eagerly expecting', 'feeling bored', 'feeling angry', 'fast asleep'], c: 0 },
     { q: 'In a two-part question, Part B should…', a: ['prove Part A', 'repeat Part A', 'ask a new question', 'be skipped'], c: 0 },
-    { q: 'Answer says “Scarlett will be the BEST president EVER.” Which trap?', a: ['📢 Too Extreme', '🔄 Opposite', '🔍 Wrong Scope', 'Not a trap'], c: 0 },
-    { q: 'A true detail offered as the theme is which trap?', a: ['🔍 Wrong Scope', '📢 Too Extreme', '🌫️ Misread', '🔄 Opposite'], c: 0 },
+    { q: 'Answer says “Scarlett will be the BEST president EVER.” Which trap is it?', a: ['📢 Too Extreme', '🔄 Opposite', '🔍 Wrong Scope', 'Not a trap'], c: 0 },
+    { q: 'A true detail offered as the theme is which trap?', a: ['🔍 Wrong Scope', '📢 Too Extreme', '🙈 Misread', '🔄 Opposite'], c: 0 },
     { q: 'THEME is…', a: ['the life lesson', 'the setting', 'the title', 'the climax'], c: 0 },
     { q: 'Best first step for a long story?', a: ['Chunk & Gist', 'Skip to the questions', 'Read only the ending', 'Guess'], c: 0 },
     { q: 'e-waste includes…', a: ['old phones & computers', 'banana peels', 'water bottles', 'paper'], c: 0 },
@@ -300,8 +300,8 @@ FQ.lessons = [
     { q: 'Best strategy for informational texts BEFORE reading?', a: ['Subheading Preview', 'Read the last line', 'Skim the questions only', 'Guess'], c: 0 },
     { q: 'A CLAIM is…', a: ['something the author argues', 'a definition', 'a heading', 'a quote'], c: 0 },
     { q: 'Claim has 2 parts. Best evidence proves…', a: ['both parts', 'one part', 'neither', 'the title'], c: 0 },
-    { q: 'Answer is the LITERAL meaning of an idiom. Which trap?', a: ['🌫️ Misread', '📢 Too Extreme', '🔍 Wrong Scope', 'Not a trap'], c: 0 },
-    { q: '“Only blind people benefit.” Which trap?', a: ['📢 Too Extreme', '🔄 Opposite', '🔍 Wrong Scope', '🌫️ Misread'], c: 0 },
+    { q: 'Answer is the LITERAL meaning of an idiom. Which trap is it?', a: ['🙈 Misread', '📢 Too Extreme', '🔍 Wrong Scope', 'Not a trap'], c: 0 },
+    { q: '“Only blind people benefit.” Which trap is it?', a: ['📢 Too Extreme', '🔄 Opposite', '🔍 Wrong Scope', '🙈 Misread'], c: 0 },
     { q: 'What inspired Connor McLeod?', a: ['being blind since birth', 'getting 56,000 signatures', 'a movie', 'his teacher'], c: 0 },
     { q: 'Context Clue Sandwich: read the sentence before, with, and…', a: ['after', 'the title', 'the answer', 'nothing'], c: 0 },
     { q: '“Although” signals a…', a: ['contrast', 'list', 'example', 'definition'], c: 0 },
@@ -468,18 +468,18 @@ FQ.worlds = [
 /* Extra arcade banks that work with any lesson */
 FQ.arcadeBanks = {
   traps: { name: 'Trap Spotter', icon: '🪤', desc: 'Name the distractor trap!', q: [
-    { q: 'Q: Best summary? A: “Scarlett hears someone suggest another drive.”', a: ['🔍 Wrong Scope', '📢 Too Extreme', '🌫️ Misread', '🔄 Opposite'], c: 0 },
-    { q: 'Answer uses “ALWAYS” but the text says “sometimes.”', a: ['📢 Too Extreme', '🔍 Wrong Scope', '🌫️ Misread', '🔄 Opposite'], c: 0 },
-    { q: 'Text: “she smiled with pride.” Answer: “She felt regret.”', a: ['🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope', '🌫️ Misread'], c: 0 },
-    { q: 'Answer sounds true in real life but the passage never says it.', a: ['🌫️ Misread', '🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope'], c: 0 },
-    { q: 'Answer is a true fact from paragraph 2, but the question asks for the theme.', a: ['🔍 Wrong Scope', '🌫️ Misread', '🔄 Opposite', '📢 Too Extreme'], c: 0 },
-    { q: 'Answer reverses cause and effect.', a: ['🔄 Opposite', '🔍 Wrong Scope', '📢 Too Extreme', '🌫️ Misread'], c: 0 },
-    { q: 'Answer: “The ONLY reason was…” (text gives several reasons).', a: ['📢 Too Extreme', '🔄 Opposite', '🌫️ Misread', '🔍 Wrong Scope'], c: 0 },
-    { q: 'Answer gives the literal meaning of an idiom.', a: ['🌫️ Misread', '📢 Too Extreme', '🔍 Wrong Scope', '🔄 Opposite'], c: 0 },
-    { q: 'Part B quote is true, but proves a different Part A answer.', a: ['🔍 Wrong Scope', '🔄 Opposite', '🌫️ Misread', '📢 Too Extreme'], c: 0 },
-    { q: 'Author is hopeful. Answer says the author is doubtful.', a: ['🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope', '🌫️ Misread'], c: 0 },
-    { q: 'Answer: “Everyone in the town agreed.”', a: ['📢 Too Extreme', '🌫️ Misread', '🔍 Wrong Scope', '🔄 Opposite'], c: 0 },
-    { q: 'Answer adds a character’s feelings the text never mentions.', a: ['🌫️ Misread', '🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope'], c: 0 }
+    { q: 'A question asks for the best summary. The answer says, “Scarlett hears someone suggest another drive.” Which trap is it?', a: ['🔍 Wrong Scope', '📢 Too Extreme', '🙈 Misread', '🔄 Opposite'], c: 0 },
+    { q: 'Answer uses “ALWAYS” but the text says “sometimes.” Which trap is it?', a: ['📢 Too Extreme', '🔍 Wrong Scope', '🙈 Misread', '🔄 Opposite'], c: 0 },
+    { q: 'Text: “she smiled with pride.” Answer: “She felt regret.” Which trap is it?', a: ['🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope', '🙈 Misread'], c: 0 },
+    { q: 'Answer sounds true in real life but the passage never says it. Which trap is it?', a: ['🙈 Misread', '🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope'], c: 0 },
+    { q: 'Answer is a true fact from paragraph 2, but the question asks for the theme. Which trap is it?', a: ['🔍 Wrong Scope', '🙈 Misread', '🔄 Opposite', '📢 Too Extreme'], c: 0 },
+    { q: 'Answer reverses cause and effect. Which trap is it?', a: ['🔄 Opposite', '🔍 Wrong Scope', '📢 Too Extreme', '🙈 Misread'], c: 0 },
+    { q: 'Answer: “The ONLY reason was…” (text gives several reasons). Which trap is it?', a: ['📢 Too Extreme', '🔄 Opposite', '🙈 Misread', '🔍 Wrong Scope'], c: 0 },
+    { q: 'Answer gives the literal meaning of an idiom. Which trap is it?', a: ['🙈 Misread', '📢 Too Extreme', '🔍 Wrong Scope', '🔄 Opposite'], c: 0 },
+    { q: 'Part B quote is true, but proves a different Part A answer. Which trap is it?', a: ['🔍 Wrong Scope', '🔄 Opposite', '🙈 Misread', '📢 Too Extreme'], c: 0 },
+    { q: 'Author is hopeful. Answer says the author is doubtful. Which trap is it?', a: ['🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope', '🙈 Misread'], c: 0 },
+    { q: 'Answer: “Everyone in the town agreed.” Which trap is it?', a: ['📢 Too Extreme', '🙈 Misread', '🔍 Wrong Scope', '🔄 Opposite'], c: 0 },
+    { q: 'Answer adds a character’s feelings the text never mentions. Which trap is it?', a: ['🙈 Misread', '🔄 Opposite', '📢 Too Extreme', '🔍 Wrong Scope'], c: 0 }
   ]},
   strategies: { name: 'Test-Taker Toolkit', icon: '🧰', desc: 'Strategies that score points', q: [
     { q: 'Two-part question: which part should you check BEFORE choosing Part A?', a: ['Part B’s quotes', 'Nothing', 'The title', 'The last question'], c: 0 },

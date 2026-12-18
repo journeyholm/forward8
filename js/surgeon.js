@@ -83,7 +83,7 @@ FQ.renderSurgeon = arg => {
     main.innerHTML = `<div class="surgery"><div class="surg-head"><button class="btn small ghost" data-back>◀ Patients</button><h1>🩺 ${FQ.esc(C.title)} <small>${C.mode}</small></h1>
       <div class="monitor" aria-hidden="true"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M0 20 H60 L70 5 L80 35 L90 20 H130 L138 10 L146 30 L152 20 H200"/></svg></div>
       <div class="vitals" aria-label="Vitals ${st.vitals} of 4">${'❤️'.repeat(st.vitals)}${'🤍'.repeat(Math.max(0, Math.min(st.step, 4) - st.vitals))}${'⚪'.repeat(Math.max(0, 4 - Math.min(st.step, 4)))}</div></div>
-      <div class="surg-steps">${steps.map((n, i) => `<span class="${i < st.step ? 'done' : i === st.step ? 'on' : ''}">${i < st.step ? '✅' : i + 1}. ${n}</span>`).join('')}</div>
+      <div class="surg-steps">${steps.map((n, i) => `<span class="${i < st.step ? 'done' : i === st.step ? 'on' : ''}">${i < st.step ? '✅ ' : i + 1 + '. '}${n}</span>`).join('')}</div>
       <div class="surg-body">${inner}</div></div>`;
     main.querySelector('[data-back]').onclick = () => go('surgeon');
   }
@@ -94,6 +94,8 @@ FQ.renderSurgeon = arg => {
     FQ.say && FQ.say((ok ? 'Correct. ' : 'Here is the fix. ') + why);
     fb.querySelector('[data-next]').onclick = next; fb.querySelector('[data-next]').focus();
   }
+  // the whole paragraph, with the sentence being fixed marked: a transition only makes sense next to its neighbors
+  const para = at => `<div class="healed">${C.s.map((t, i) => i === at ? `<span class="surg-at">${shown(i)}</span>` : shown(i)).join(' ')}</div>`;
   function choose(title, prompt, options, c, why) {
     const opts = FQ.shuffle(options.map((t, i) => ({ t, ok: i === c })));
     frame(`<div class="op"><h3>${title}</h3><div class="op-prompt">${prompt}</div>
@@ -108,7 +110,7 @@ FQ.renderSurgeon = arg => {
   function advance() { st.step++; st.tries = 0; draw(); }
   function draw() {
     if (st.step === 0) {
-      frame(`<div class="op"><h3>Operation 1: Put the sentences in order</h3><p class="selcount">Use ▲ ▼ to move sentences. A strong paragraph opens with the claim or topic, builds with details, and ends with a conclusion or resolution.</p>
+      frame(`<div class="op"><h3>Operation 1: Put the sentences in order</h3><p class="selcount">Use ▲ ▼ to move sentences. A strong paragraph opens with the claim or topic, builds with details, and ends with a conclusion or resolution. (You’ll fill in the blank next.)</p>
         <ol class="sortlist">${st.order.map((i, k) => `<li><span class="stxt">${shown(i)}</span><span class="mv"><button data-up="${k}" aria-label="Move up" ${k === 0 ? 'disabled' : ''}>▲</button><button data-dn="${k}" aria-label="Move down" ${k === st.order.length - 1 ? 'disabled' : ''}>▼</button></span></li>`).join('')}</ol>
         <div class="submitbar"><button class="btn purple" data-check>✔ Check Order</button></div><div class="surg-fb" role="status"></div></div>`);
       const mv = (k, d) => { const o = st.order; [o[k], o[k + d]] = [o[k + d], o[k]]; draw(); const b = main.querySelector(`[data-${d < 0 ? 'up' : 'dn'}="${k + d}"]`) || main.querySelector(`[data-up="${k + d}"],[data-dn="${k + d}"]`); b && b.focus(); };
@@ -122,11 +124,11 @@ FQ.renderSurgeon = arg => {
         else { st.order = C.s.map((t, i) => i); draw(); result(false, 'Opening idea first, details in a logical order, conclusion or resolution last.', advance); }
       };
     } else if (st.step === 1) {
-      choose('Operation 2: Add the missing transition', `<p>${shown(C.blank.at)}</p>`, C.blank.options, C.blank.c, C.blank.why);
+      choose('Operation 2: Add the missing transition', `${para(C.blank.at)}<p class="selcount">Read the sentences before and after the blank. Which transition fits best?</p>`, C.blank.options, C.blank.c, C.blank.why);
     } else if (st.step === 2) {
-      choose('Operation 3: Replace the vague word', `<p>${shown(C.vague.at)}</p><p class="selcount">Which word is the most precise replacement for “${FQ.esc(C.vague.word)}”?</p>`, C.vague.options, C.vague.c, C.vague.why);
+      choose('Operation 3: Replace the vague word', `${para(C.vague.at)}<p class="selcount">Which choice is the most precise replacement for “${FQ.esc(C.vague.word)}”?</p>`, C.vague.options, C.vague.c, C.vague.why);
     } else if (st.step === 3) {
-      choose('Operation 4: Pick the evidence', `<p>Which quote from the class article <b>best supports</b> this claim?</p><blockquote class="q">${FQ.esc(C.evid.claim)}</blockquote>`, C.evid.quotes, C.evid.c, C.evid.why);
+      choose('Operation 4: Pick the evidence', `<p>The writer wants to add proof for the idea below. Which quote <b>best supports</b> it?</p><blockquote class="q">${FQ.esc(C.evid.claim)}</blockquote>`, C.evid.quotes, C.evid.c, C.evid.why);
     } else {
       S.done++; const prev = S.best[C.id]; if (prev == null || st.vitals > prev) S.best[C.id] = st.vitals;
       if (st.vitals === 4) { FQ.confetti(); award(pay(60), null, '', 'surgeon'); }

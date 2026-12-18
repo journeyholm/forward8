@@ -13,6 +13,7 @@ FQ.ensureState = () => {
   S.best = S.best || {};
   S.surgeon = S.surgeon || { done: 0, best: {} };
   S.learnLog = S.learnLog || { w: {}, c: {}, t: {}, q: {}, tr: { ok: 0, n: 0 } };   // woven teaching opened (js/weave.js)
+  S.coach = S.coach || { s: {}, c: [0, 0, 0, 0], k: 0, sp: {}, tr: 0, tp: {} };   // Skill Coach (js/coach.js)
   return S;
 };
 
@@ -62,7 +63,9 @@ FQ.titleText = () => { const t = FQ.shopItems.find(i => i.id === FQ.state.shop.t
 FQ.Review = {
   add(L, it) {
     if (!FQ.GameKit.quickQ(L, it)) return;
-    const S = FQ.ensureState(); S.review[it.id] = { lid: L.id, due: S.warmups + 1, box: 0 };
+    const S = FQ.ensureState(); delete S.review[it.id]; S.review[it.id] = { lid: L.id, due: S.warmups + 1, box: 0 };
+    // keep the newest 8 so the list can shrink; older misses still count as weak skills in the Skill Coach
+    const ids = Object.keys(S.review); if (ids.length > 8) ids.slice(0, ids.length - 8).forEach(id => delete S.review[id]);
   },
   due(exceptLid, n = 2) {
     const S = FQ.ensureState();
@@ -72,7 +75,7 @@ FQ.Review = {
   },
   answer(id, ok) {
     const S = FQ.ensureState(), r = S.review[id]; if (!r) return;
-    if (ok) { r.box++; if (r.box >= 3) { delete S.review[id]; S.reviewMastered = (S.reviewMastered || 0) + 1; return 'mastered'; } r.due = S.warmups + [0, 2, 4][r.box]; }
+    if (ok) { FQ.visitFixes = (FQ.visitFixes || 0) + 1; if (FQ.visitFixes >= 3 && FQ.Rewards) FQ.Rewards.unlock('🔓 You fixed 3 old mistakes, so you earned it! The games and Shop are open for the rest of class.'); r.box++; if (r.box >= 3) { delete S.review[id]; S.reviewMastered = (S.reviewMastered || 0) + 1; return 'mastered'; } r.due = S.warmups + [0, 2, 4][r.box]; }
     else { r.box = 0; r.due = S.warmups + 1; }
   }
 };
@@ -98,8 +101,11 @@ FQ.Slots = {
   remove(n) { try { localStorage.removeItem(SLOT_KEY(n)); } catch (e) { } }
 };
 FQ.restore = st => {
-  const keep = ['player', 'coins', 'earned', 'streak', 'bestStreak', 'testMode', 'results', 'critters', 'shop', 'review', 'warmups', 'bosses', 'best', 'surgeon', 'reviewMastered', 'ledger', 'badges', 'shiny', 'dust', 'buddy', 'room', 'book', 'weakStd', 'goal', 'friend', 'seenHelp', 'learnLog', 'rehearsalTM'];
-  keep.forEach(k => { if (st[k] !== undefined) FQ.state[k] = st[k]; });
+  const keep = ['player', 'coins', 'earned', 'streak', 'bestStreak', 'testMode', 'results', 'critters', 'shop', 'review', 'warmups', 'bosses', 'best', 'surgeon', 'reviewMastered', 'ledger', 'badges', 'shiny', 'dust', 'buddy', 'room', 'book', 'weakStd', 'goal', 'friend', 'seenHelp', 'learnLog', 'rehearsalTM', 'coach', 'rush', 'words', 'seen'];
+  // a field this save doesn't have goes back to its starting value, so nothing carries over from the last student on this Chromebook
+  const base = { player: '', coins: 0, streak: 0, bestStreak: 0, testMode: false, results: {}, critters: {}, warmups: 0 };
+  keep.forEach(k => { if (st[k] !== undefined) FQ.state[k] = st[k]; else if (k in base) FQ.state[k] = JSON.parse(JSON.stringify(base[k])); else delete FQ.state[k]; });
+  if (!st.coach) delete FQ.state.coach;   // an older save: don't keep the last student's Skill Coach progress
   if (!st.book) { delete FQ.state.book; FQ.state.room = st.room || {}; }   // older saves: the Sticker Book is built from what was in My Room
   FQ.state.startedAt = new Date();
   FQ.ensureState(); FQ.run = null; FQ.applyShop();
@@ -114,11 +120,11 @@ FQ.Code = {
     const S = FQ.ensureState(), r = {};
     FQ.lessons.forEach(L => {
       const x = S.results[L.id]; if (!x) return;
-      const items = L.items.map(it => { const rec = x.items[it.id]; if (!rec || rec.status === 'retry') return '--'; return ({ ok: 'o', half: 'h', miss: 'm' }[rec.status] || '-') + ((rec.traps && rec.traps[0]) || '_'); }).join('');
+      const items = L.codeItems.map(it => { const rec = x.items[it.id]; if (!rec || rec.status === 'retry') return '--'; return ({ ok: 'o', half: 'h', miss: 'm' }[rec.status] || '-') + ((rec.traps && rec.traps[0]) || '_'); }).join('');
       const gym = (x.gym || []), talk = (x.talk || []);
       r[L.id] = [x.stars || 0, items, gym.map(g => g.k + (g.ok ? 1 : 0)).join('.'), talk.filter(t => t.ok).length + '/' + talk.length, x.boxes || 0, (x.opened || []).join(','), x.game ? (x.game.win ? 1 : 0) : -1, x.rematch ? x.rematch.correct + '/' + x.rematch.total : '', x.perfectPaid ? 1 : 0];
     });
-    const o = { v: 1, n: S.player, c: S.coins, e: S.earned, k: S.critters, b: S.best, s: S.shop, rv: S.review, w: S.warmups, x: S.bosses, sg: S.surgeon, m: S.reviewMastered || 0, lg: S.ledger, bd: S.badges, sh: S.shiny, du: S.dust, bu: S.buddy, rm: S.book ? undefined : S.room, sb: FQ.Stickers.pack() || undefined, ws: S.weakStd, bs: S.bestStreak, gl: S.goal || null, fr: S.friend || {}, hp: S.seenHelp ? 1 : 0, ll: (() => { const g = S.learnLog || {}, n = o => Object.keys(o || {}).length; return [n(g.w), Object.keys(g.c || {}).filter(k => k.charAt(0) !== '✓').length, n(g.t), n(g.q), (g.tr || {}).ok || 0, (g.tr || {}).n || 0]; })(), r };
+    const o = { v: 1, n: S.player, c: S.coins, e: S.earned, k: S.critters, b: S.best, s: S.shop, rv: S.review, w: S.warmups, x: S.bosses, sg: S.surgeon, m: S.reviewMastered || 0, lg: S.ledger, bd: S.badges, sh: S.shiny, du: S.dust, bu: S.buddy, rm: S.book ? undefined : S.room, sb: FQ.Stickers.pack() || undefined, ws: S.weakStd, bs: S.bestStreak, gl: S.goal || null, fr: S.friend || {}, hp: S.seenHelp ? 1 : 0, ll: (() => { const g = S.learnLog || {}, n = o => Object.keys(o || {}).length; return [n(g.w), Object.keys(g.c || {}).filter(k => k.charAt(0) !== '✓').length, n(g.t), n(g.q), (g.tr || {}).ok || 0, (g.tr || {}).n || 0]; })(), co: S.coach, ru: S.rush, wd: S.words && Object.keys(S.words).length ? S.words : undefined, sn: S.seen && Object.keys(S.seen).length ? Object.keys(S.seen).join('.') : undefined, r };
     const json = JSON.stringify(o);
     if (window.LZString) { const z = LZString.compressToEncodedURIComponent(json); return 'FQ2.' + z + '.' + sum(z); }
     const body = b64(json);
@@ -132,11 +138,11 @@ FQ.Code = {
     try { o = m[1] === '2' ? JSON.parse(LZString.decompressFromEncodedURIComponent(m[2])) : JSON.parse(unb64(m[2])); }
     catch (e) { throw new Error('This code is incomplete. Copy the whole code again.'); }
     if (!o) throw new Error('This code is incomplete. Copy the whole code again.');
-    const st = { player: o.n, coins: o.c, earned: o.e, critters: o.k || {}, best: o.b || {}, shop: o.s, review: o.rv || {}, warmups: o.w || 0, bosses: o.x || {}, surgeon: o.sg, reviewMastered: o.m || 0, ledger: o.lg || {}, badges: o.bd || {}, shiny: o.sh || {}, dust: o.du || 0, buddy: o.bu || null, room: o.rm || {}, book: FQ.Stickers.unpack(o.sb) || undefined, weakStd: o.ws || {}, bestStreak: o.bs || 0, goal: o.gl || null, friend: o.fr || {}, seenHelp: !!o.hp, results: {}, learnLog: (() => { const a = o.ll || [], fill = (k, n) => { const x = {}; for (let i = 0; i < (n || 0); i++) x[k + i] = 1; return x; }; return { w: fill('w', a[0]), c: fill('c', a[1]), t: fill('t', a[2]), q: fill('q', a[3]), tr: { ok: a[4] || 0, n: a[5] || 0 }, fromCode: 1 }; })() };
+    const st = { player: o.n, coins: o.c, earned: o.e, critters: o.k || {}, best: o.b || {}, shop: o.s, review: o.rv || {}, warmups: o.w || 0, bosses: o.x || {}, surgeon: o.sg, reviewMastered: o.m || 0, ledger: o.lg || {}, badges: o.bd || {}, shiny: o.sh || {}, dust: o.du || 0, buddy: o.bu || null, room: o.rm || {}, book: FQ.Stickers.unpack(o.sb) || undefined, weakStd: o.ws || {}, bestStreak: o.bs || 0, goal: o.gl || null, friend: o.fr || {}, seenHelp: !!o.hp, results: {}, coach: o.co || undefined, rush: o.ru || undefined, words: o.wd || undefined, seen: o.sn ? String(o.sn).split('.').reduce((a, k) => { a[k] = 1; return a; }, {}) : undefined, learnLog: (() => { const a = o.ll || [], fill = (k, n) => { const x = {}; for (let i = 0; i < (n || 0); i++) x[k + i] = 1; return x; }; return { w: fill('w', a[0]), c: fill('c', a[1]), t: fill('t', a[2]), q: fill('q', a[3]), tr: { ok: a[4] || 0, n: a[5] || 0 }, fromCode: 1 }; })() };
     Object.entries(o.r || {}).forEach(([lid, a]) => {
       const L = FQ.lessons.find(l => l.id === lid); if (!L) return;
       const items = {};
-      L.items.forEach((it, i) => { const s = a[1].slice(i * 2, i * 2 + 2); const status = { o: 'ok', h: 'half', m: 'miss' }[s[0]]; if (!status) return; items[it.id] = { id: it.id, status, standard: it.standard, skill: it.skill, bonus: !!it.bonus, dok: it.dok, type: it.type, traps: s[1] && s[1] !== '_' ? [s[1]] : [], writing: null }; });
+      L.codeItems.forEach((it, i) => { const s = a[1].slice(i * 2, i * 2 + 2); const status = { o: 'ok', h: 'half', m: 'miss' }[s[0]]; if (!status) return; items[it.id] = { id: it.id, status, standard: it.standard, skill: it.skill, bonus: !!it.bonus, dok: it.dok, type: it.type, traps: s[1] && s[1] !== '_' ? [s[1]] : [], writing: null }; });
       const gym = a[2] ? a[2].split('.').filter(Boolean).map(t => ({ k: t.slice(0, 2), std: (FQ.gymSkills[t.slice(0, 2)] || {}).std || '', ok: t[2] === '1' })) : [];
       const [tok, tn] = String(a[3] || '0/0').split('/').map(Number);
       const talk = [...Array(tn || 0)].map((_, i) => ({ w: '', ok: i < tok }));

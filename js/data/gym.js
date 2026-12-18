@@ -47,7 +47,7 @@ FQ.gymSkills = {
     { q: 'Which sentence has an <b>inappropriate shift</b> in mood?', a: ['Bring your notebook, and you should also bring a pencil.', 'Bring your notebook and a pencil.', 'Bring your notebook, and bring a pencil.', 'Please bring a notebook and a pencil.'], c: 0, why: 'It switches from a command to a suggestion.' },
     { q: '“Turn left at the corner, and then you will walk two blocks.” Best revision?', a: ['Turn left at the corner, and then walk two blocks.', 'You turn left, and walk two blocks!', 'Turn left, and you walked two blocks.', 'If you turn left, walk.'], c: 0, why: 'Two commands, one mood.' }
   ] },
-  G8: { name: 'Shifts in Verb Tense', std: 'ELA.L.8.5', icon: '⏳', tip: 'Stay in one time frame. If the story is in the past, keep the verbs in the past unless the time really changes.', q: [
+  G8: { name: 'Shifts in Verb Tense', std: 'ELA.L.8.5.c', icon: '⏳', tip: 'Stay in one time frame. If the story is in the past, keep the verbs in the past unless the time really changes.', q: [
     { q: 'Find the tense shift: “Yesterday we hiked to the lake and <u>see</u> a heron.”', a: ['see → saw', 'hiked → hike', 'Yesterday → Today', 'There is no shift.'], c: 0, why: '“Yesterday” = past, so “saw.”' },
     { q: 'Choose the verb: “I wished I ___ brought my gloves.”', a: ['had', 'have', 'has', 'will have'], c: 0, why: 'Past wish about an earlier past action → “had.”' },
     { q: 'Which sentence keeps the tense consistent?', a: ['The steamer passed the reef and blew its whistle.', 'The steamer passed the reef and blows its whistle.', 'The steamer passes the reef and blew its whistle.', 'The steamer will pass the reef and blew its whistle.'], c: 0, why: 'Both verbs are past tense.' },
@@ -346,7 +346,7 @@ FQ.termTwins = [['suggest', 'imply'], ['effect', 'impact'], ['point of view', 'p
   ['introduce your topic', 'concluding statement'], ['transition', 'structure'], ['function', 'author’s purpose', 'structure'], ['active voice', 'passive voice']];
 FQ.areTwins = (a, b) => FQ.termTwins.some(g => g.includes(a) && g.includes(b));
 FQ.arcadeBanks.talk = { name: 'Test Talk', icon: '💬', desc: 'Know the words Forward questions use',
-  q: Object.entries(FQ.glossary).map(([t, d], i, arr) => { const others = arr.map(([k]) => k).filter(k => k !== t && !FQ.areTwins(k, t)); const pick = []; for (let k = 0; pick.length < 3; k++) { const o = others[(i * 7 + k * 13) % others.length]; if (!pick.includes(o)) pick.push(o); } return { q: d, a: [t, ...pick], c: 0 }; }) };
+  q: Object.entries(FQ.glossary).map(([t, d], i, arr) => { const others = arr.map(([k]) => k).filter(k => k !== t && !FQ.areTwins(k, t)); const pick = []; for (let k = 0; pick.length < 3; k++) { const o = others[(i * 7 + k * 13) % others.length]; if (!pick.includes(o)) pick.push(o); } return { q: `Which test word means this? “${d}”`, a: [t, ...pick], c: 0 }; }) };
 
 /* Word forms that count as the same Test Talk word when it glows in a question */
 FQ.termForms = {

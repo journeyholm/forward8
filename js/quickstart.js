@@ -47,7 +47,7 @@ FQ.resumePoint = L => {
   const S = window.summarize(L);
   if (!S.recs.length) return null;                       // nothing answered yet: normal start
   if (S.coreDone) return { phase: 'results', qi: 0 };
-  const i = L.items.findIndex(it => !it.bonus && !(r.items[it.id] && r.items[it.id].status !== 'retry'));
+  const i = FQ.firstTodo(L, r.items);
   return { phase: 'practice', qi: Math.max(0, i) };
 };
 

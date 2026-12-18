@@ -77,7 +77,10 @@ FQ.Studio = (() => {
       lang: errors.length === 0 ? 3 : errors.length <= 3 ? 2 : 1
     };
     if (words.length < 40) Object.keys(est).forEach(k => est[k] = Math.min(est[k], 1));
-    return { words: words.length, sents, transFound, C, est, errors, vague, passive, hasQuote };
+    // filler check: the same word over and over, keyboard mashing (no vowels), or fewer than 2 sentences
+    const uniq = new Set(words.map(w => w.toLowerCase())).size, noVowel = words.filter(w => !/[aeiouy]/i.test(w)).length;
+    const junk = words.length > 0 && (uniq / words.length < .35 || noVowel / words.length > .3 || sents.length < 2);
+    return { words: words.length, sents, transFound, C, est, errors, vague, passive, hasQuote, junk };
   }
 
   function reqChecks(item, A) {
@@ -138,10 +141,14 @@ FQ.Studio = (() => {
     if (item0.mystery && !item.label) item.label = item0.label;
     const done = ['ok', 'half', 'miss'].includes(st.status);
     const stages = [['📋', 'Decode'], ['🧱', 'Plan'], ['✍️', 'Draft'], ['📏', 'Score It']];
-    host.innerHTML = `<div class="qmeta"><span>${item.label}</span><span title="Standard ${esc(item.standard)}">${esc(item.skill)}</span>${item.bonus ? '<span class="bonus">★ Bonus Challenge</span>' : ''}</div>
+    host.innerHTML = `<div class="qmeta"><span>${item.label}</span><span>${esc(item.skill)}</span>${item.bonus ? '<span class="bonus">★ Bonus Challenge</span>' : ''}</div>
       <div class="wstages">${stages.map(([ic, n], i) => `<button class="wst ${st.stage === i ? 'on' : ''} ${i < st.stage || done ? 'done' : ''}" data-st="${i}">${ic} ${i + 1}. ${n}</button>`).join('')}</div>
       <div class="wbody"></div>`;
-    host.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { st.stage = +b.dataset.st; render(item0, host, ctx); });
+    host.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+      const ta = host.querySelector('.draftbox'); if (ta) st.draft = ta.value;
+      if (+b.dataset.st === 3 && !done) { const A0 = analyze(st.draft || '', item); if (A0.words < 30 || A0.junk) { FQ.toast('Write your paragraph first (at least 30 real words), then score it.'); return; } }
+      st.stage = +b.dataset.st; render(item0, host, ctx);
+    });
     const body = host.querySelector('.wbody');
     if (item0.mystery && !st.draft && st.stage === 0) { const rb = document.createElement('button'); rb.className = 'btn white small redeal'; rb.textContent = '🔄 Deal a different prompt'; rb.onclick = () => { const keep = st.mp; st.found = new Set(); st.outline = {}; do { st.mp = Math.floor(Math.random() * FQ.mysteryPrompts.length); } while (st.mp === keep && FQ.mysteryPrompts.length > 1); render(item0, host, ctx); }; host.querySelector('.wstages').after(rb); }
     [decode, plan, draft, score][st.stage](item, st, body, ctx, () => render(item0, host, ctx));
@@ -177,7 +184,7 @@ FQ.Studio = (() => {
   /* Stage 2: Plan */
   function plan(item, st, body, ctx, rerender) {
     const O = item.outline || FQ.outlines[item.mode];
-    body.innerHTML = `<div class="mini"><b class="h">🧱 Plan Your Paragraph</b>Fill each box with a sentence or two. Tap a sentence starter to use it.${ctx.reader ? ' Select words in the passage (or highlight them), then press <b>💬 Insert Quote</b>.' : ''}</div>
+    body.innerHTML = `<div class="promptbox small rd">${item.stem}</div><div class="mini"><b class="h">🧱 Plan Your Paragraph</b>Fill each box with a sentence or two. Tap a sentence starter to use it.${ctx.reader ? ' Select words in the passage (or highlight them), then press <b>💬 Insert Quote</b>.' : ''}</div>
       ${O.map(f => `<div class="ofield"><label><b>${esc(f.label)}</b> <small>${esc(f.help)}</small></label>
         <div class="frames">${f.frames.map((fr, i) => `<button class="frame-btn" data-f="${f.k}" data-i="${i}">${esc(fr)}</button>`).join('')}${f.quote && ctx.reader ? `<button class="frame-btn q" data-q="${f.k}">💬 Insert Quote</button>` : ''}</div>
         <textarea data-k="${f.k}" rows="2" spellcheck="false">${esc(st.outline[f.k] || '')}</textarea></div>`).join('')}
@@ -240,7 +247,9 @@ FQ.Studio = (() => {
     body.querySelector('[data-back]').onclick = () => { st.draft = ta.value; st.stage = 1; rerender(); };
     body.querySelector('[data-next]').onclick = () => {
       st.draft = ta.value;
-      if (analyze(st.draft, item).words < 30) { FQ.toast('Write a little more before scoring (at least 30 words).'); return; }
+      const A0 = analyze(st.draft, item);
+      if (A0.words < 30) { FQ.toast('Write a little more before scoring (at least 30 words).'); return; }
+      if (A0.junk) { if (FQ.Pace) FQ.Pace.bump('j'); FQ.toast('🛑 That doesn’t look like a real paragraph yet. Write at least 2 real sentences that answer the prompt.', 4500); return; }
       st.stage = 3; rerender();
     };
   }
@@ -252,11 +261,12 @@ FQ.Studio = (() => {
     const done = ['ok', 'half', 'miss'].includes(st.status);
     const hlTrans = txt => { let h = esc(txt); A.transFound.concat(['while some might argue', 'in fact']).forEach(t => { h = h.replace(new RegExp('\\b(' + t.replace(/ /g, '\\s+') + ')\\b', 'gi'), '<mark class="tr">$1</mark>'); }); return h; };
     const dom = { intro: ['#8b5cf6', 'Introduction'], reasons: ['#22c55e', 'Reasons / Details'], counter: ['#ef4444', 'Opposing Claim'], trans: ['#f59e0b', 'Transitions'], concl: ['#0ea5e9', 'Conclusion'] };
-    body.innerHTML = `<div class="mini"><b class="h">📏 Score It with the real Forward rubric</b>Compare your paragraph to a 3-point model. Then score yourself honestly with DPI’s Grade 8 rubric. The coach’s estimate is only a second opinion, not an official score.</div>
+    body.innerHTML = `<div class="mini"><b class="h">📏 Score It with the real Forward rubric</b>Score yourself honestly with DPI’s Grade 8 rubric. After you submit, compare your paragraph to a 3-point model. The coach’s estimate is only a second opinion, not an official score.</div>
+      <div class="promptbox small rd">${item.stem}</div>
       <div class="compare">
         <div class="cmpcol"><h4 class="wh">📝 My Paragraph <small>(${A.words} words)</small></h4><div class="mypara">${hlTrans(st.draft)}</div></div>
-        <div class="cmpcol"><h4 class="wh">⭐ 3-Point Model</h4><div class="model">${item.exemplar.map(([t, d]) => `<span class="seg" style="--dc:${dom[d][0]}" title="${dom[d][1]}">${esc(t)}</span>`).join('')}</div>
-          <div class="legend">${Object.values(dom).map(([c, n]) => `<span style="--dc:${c}">${n}</span>`).join('')}</div></div>
+        <div class="cmpcol"><h4 class="wh">⭐ 3-Point Model</h4>${done ? `<div class="model">${item.exemplar.map(([t, d]) => `<span class="seg" style="--dc:${dom[d][0]}" title="${dom[d][1]}">${esc(t)}</span>`).join('')}</div>
+          <div class="legend">${Object.values(dom).map(([c, n]) => `<span style="--dc:${c}">${n}</span>`).join('')}</div>` : '<div class="pc-lockmodel">🔒 The model opens after you submit.<br>Score your own paragraph first, then compare.</div>'}</div>
       </div>
       <div class="rubric-real"><div class="rr-title">📏 ${R.title} <small>Wisconsin DPI Forward Exam · scored 0–3 · click the box that best matches your paragraph in each row</small></div>
       <table class="rr"><tr><th></th><th class="p3">3 Points</th><th class="p2">2 Points</th><th class="p1">1 Point</th></tr>
@@ -264,22 +274,25 @@ FQ.Studio = (() => {
         ${R.rows.map(([k, name, ...d]) => `<tr><td><b>${name}</b><div class="coachpill">🤖 coach: ${A.est[k]}</div></td>${d.map((txt, j) => { const n = 3 - j; return `<td class="cell ${st.self[k] === n ? 'mine' : ''} ${A.est[k] === n ? 'coach' : ''}" data-k="${k}" data-n="${n}" ${done ? '' : 'role="button" tabindex="0"'}>• ${txt}</td>`; }).join('')}</tr>`).join('')}
       </table><div class="selcount">Purple outline = your rating · 🤖 dashed = coach estimate (not an official score)</div></div>
       <div class="fbwrap">${st.feedback || ''}</div>
-      <div class="submitbar">${done ? `<button class="btn green" data-nextq>${ctx.isLast ? '🏁 Finish Practice' : 'Next Question ▶'}</button>` : `<button class="btn white small" data-back>◀ Revise Draft</button><button class="btn purple" data-submit ${R.rows.every(([k]) => st.self[k]) ? '' : 'disabled'}>✔ Submit My Writing</button><span class="selcount">${R.rows.filter(([k]) => st.self[k]).length}/${R.rows.length} rows rated</span>`}</div>`;
+      <div class="submitbar">${done ? `<button class="btn white small st-copy" data-copypara>📋 Copy my paragraph to turn in</button><button class="btn green" data-nextq>${ctx.isLast ? '🏁 Finish Practice' : 'Next Question ▶'}</button>` : `<button class="btn white small" data-back>◀ Revise Draft</button><button class="btn purple" data-submit ${R.rows.every(([k]) => st.self[k]) ? '' : 'disabled'}>✔ Submit My Writing</button><span class="selcount">${R.rows.filter(([k]) => st.self[k]).length}/${R.rows.length} rows rated</span>`}</div>`;
     if (!done) body.querySelectorAll('.rr .cell').forEach(c => { const f = () => { st.self[c.dataset.k] = +c.dataset.n; rerender(); }; c.onclick = f; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
     const back = body.querySelector('[data-back]'); if (back) back.onclick = () => { st.stage = 2; rerender(); };
     const nq = body.querySelector('[data-nextq]'); if (nq) nq.onclick = () => ctx.next();
+    const cp = body.querySelector('[data-copypara]'); if (cp) cp.onclick = () => copyPara(item, st);
     const sb = body.querySelector('[data-submit]');
     if (sb) sb.onclick = e => {
+      if (A.junk) { if (FQ.Pace) FQ.Pace.bump('j'); const fw = body.querySelector('.fbwrap'); fw.innerHTML = '<div class="fb bad"><h4>🛑 Not a real paragraph yet</h4><div class="why">Write at least 2 real sentences that answer the prompt, with no repeated filler. Press <b>◀ Revise Draft</b> to fix it.</div></div>'; fw.scrollIntoView({ block: 'nearest' }); return; }
       const estAvg = R.rows.reduce((s, [k]) => s + A.est[k], 0) / R.rows.length;
       const selfAvg = R.rows.reduce((s, [k]) => s + st.self[k], 0) / R.rows.length;
       st.status = estAvg >= 2.6 ? 'ok' : estAvg >= 2 ? 'half' : 'miss';
       st.writing = { text: st.draft, words: A.words, minutes: st.minutes, est: { ...A.est }, self: { ...st.self }, mode: item.mode };
-      const coins = 150 + Math.round(estAvg * 50);
+      const coins = Math.round((150 + estAvg * 50) * Math.min(1, A.words / 80));   // full coins start at 80 words
       ctx.award(coins, e.target, '', 'writing');
       const weak = R.rows.filter(([k]) => A.est[k] < 3).map(([k, n]) => n);
       const overall = n => Math.max(1, Math.round(n));
       const gap = Math.round((selfAvg - estAvg) * 10) / 10;
       st.feedback = `<div class="fb ${st.status === 'ok' ? 'good' : 'bad'}"><h4>✍️ Writing submitted! +${coins} 🪙</h4>
+        ${A.words < 80 ? `<div class="why">📏 Full coins start at 80 words. You wrote ${A.words}.</div>` : ''}
         <div class="why">Overall (best fit on the 0–3 scale): coach estimate <b>${overall(estAvg)} / 3</b> · your rating <b>${overall(selfAvg)} / 3</b>${gap >= 0.8 ? ' — you rated yourself higher than the coach. Compare your paragraph to the model again!' : ''}</div>
         ${weak.length ? `<div class="mini"><b class="h">🎯 Next time, focus on</b>${weak.join(' · ')}</div>` : '<div class="why">🌟 Every domain looks strong. That’s a 3-point paragraph shape!</div>'}
         <div class="mini" style="background:#f5f3ff"><b class="h" style="color:var(--purple)">📘 Remember</b>${item.lesson}</div></div>`;
@@ -288,5 +301,53 @@ FQ.Studio = (() => {
     };
   }
 
-  return { render, newState, analyze };
+  /* 📋 Copy my paragraph: the text plus a short header, so the teacher can read writing done on any computer */
+  function paraText(item, st, lesson) {
+    const w = st.writing || { text: st.draft, words: analyze(st.draft, item).words }, L = lesson || (FQ.run && FQ.run.lesson), R = FQ.rubrics[item.mode];
+    const avg = o => o ? Math.max(1, Math.round(R.rows.reduce((s, [k]) => s + (o[k] || 0), 0) / R.rows.length)) : '?';
+    const when = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return [`${FQ.state.player || 'Student'} · Forward Quest · ${L ? (L.day ? 'Day ' + L.day.n : (L.writeDay ? 'Writing Day ' : 'Session ') + L.num) + ' · ' + L.title : 'Short write'} · ${when}`,
+      `Prompt: ${FQ.stripHTML(item.stem.replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, ' $&')).replace(/\s+/g, ' ').trim()}`,
+      `${w.words} words · my rating ${avg(w.self)}/3 · coach estimate ${avg(w.est)}/3 (not an official score)`,
+      '', w.text.trim()].join('\n');
+  }
+  function copyPara(item, st, lesson) {
+    const txt = paraText(item, st, lesson);
+    const fallback = () => {   // no clipboard access: show the text so the student can select and copy it
+      const back = document.createElement('div'); back.className = 'modal-back';
+      back.innerHTML = `<div class="modal"><div class="mhead"><h2>📋 Copy your paragraph</h2><button class="btn small white x" data-close>✕</button></div><p>Select all the text below (Ctrl + A), then copy it (Ctrl + C).</p><textarea class="st-copybox" readonly rows="12"></textarea></div>`;
+      back.querySelector('textarea').value = txt; document.body.appendChild(back);
+      const ta = back.querySelector('textarea'); ta.focus(); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }   // older copy method: works in more browsers
+      if (ok) back.querySelector('p').innerHTML = '✅ <b>Copied!</b> Paste it wherever your teacher asks (Ctrl + V). If it didn’t paste, select the text below and copy it again.';
+      back.onclick = e => { if (e.target === back || e.target.closest('[data-close]')) back.remove(); };
+    };
+    const done = () => FQ.toast('📋 Copied! Paste it wherever your teacher asks (Ctrl + V).');
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+  }
+
+  /* Study Vault → ✍️ My Paragraphs: every submitted paragraph saved on this computer, each with a copy button */
+  function saved() {
+    const out = [];
+    FQ.lessons.forEach(L => { const r = FQ.state.results && FQ.state.results[L.id]; if (!r) return;
+      Object.values(r.items || {}).forEach(x => { if (!x.writing || !x.writing.text) return;
+        let item = L.items.find(i => i.id === x.id); if (!item) return;
+        if (item.mystery && FQ.mysteryPrompts) { const P = FQ.mysteryPrompts.find(p => p.mode === x.writing.mode); if (P) item = Object.assign({}, item, P, { id: item.id, mystery: false }); }
+        out.push({ L, item, st: { writing: x.writing } }); }); });
+    return out;
+  }
+  function myWritingHTML() {
+    const list = saved();
+    return `<div class="panel"><h3 class="rh">✍️ My Paragraphs</h3>
+      <p class="selcount">Every short write you submitted on this computer. Press 📋 to copy one and paste it wherever your teacher asks.</p>
+      ${list.length ? list.map((x, k) => `<div class="st-saved"><div class="st-shead"><b>${x.L.icon} ${x.L.writeDay ? 'Writing Day' : 'Session'} ${x.L.num}: ${esc(x.L.title)}</b><span class="selcount">${x.st.writing.words} words</span><button class="btn white small" data-copysaved="${k}">📋 Copy</button></div><p class="st-stext">${esc(x.st.writing.text)}</p></div>`).join('')
+        : '<p>No paragraphs yet. Finish a Writing Day short write and it will show up here.</p>'}</div>`;
+  }
+  function bindMyWriting(root) {
+    const list = saved();
+    root.querySelectorAll('[data-copysaved]').forEach(b => b.onclick = () => { const x = list[+b.dataset.copysaved]; if (x) copyPara(x.item, x.st, x.L); });
+  }
+
+  return { render, newState, analyze, paraText, myWritingHTML, bindMyWriting };
 })();

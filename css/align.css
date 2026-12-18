@@ -1,0 +1,32 @@
+/* Forward Quest — Spanish word help + blueprint card */
+.tcard.flip .es-td{margin-top:6px;padding-top:6px;border-top:2px dashed #ddd6fe;color:#065f46;font-weight:700}
+.es-line{margin:6px 0;padding:6px 9px;border-left:4px solid #10b981;background:#ecfdf5;border-radius:8px;color:#064e3b}
+.es-line .es-say{font-size:12px;padding:2px 8px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.al-tbl{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 6px}
+.al-tbl th,.al-tbl td{border:1px solid #e5e7eb;padding:5px 8px;text-align:left}
+.al-tbl th{background:#f5f3ff;font-weight:800}
+.al-tbl td:nth-child(n+2),.al-tbl th:nth-child(n+2){text-align:center}
+body.a11y-contrast .es-line{border-color:#000;background:#fff;color:#000}
+body.a11y-contrast .tcard.flip .es-td{color:#000;border-color:#000}
+.phase-tip.pt-has-es{flex-wrap:wrap}
+.pt-has-es .pt-es{flex:1 1 100%;order:3;font-size:13px;line-height:1.35;color:#14532d;padding:2px 0 1px}
+.trapcard .es-line{margin-top:6px;font-size:14px}
+body.a11y-contrast .pt-has-es .pt-es{color:#000}
+/* 🔁 Word Comeback */
+.wd-tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-weight:800;font-size:13px}
+.wd-fb{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fff7ed;border-left:4px solid #f59e0b;color:#3a2a00;font-size:15px;line-height:1.4}
+.wd-fb.wd-good{background:#ecfdf5;border-color:#10b981;color:#064e3b}
+.wd-vault{margin-bottom:14px}
+.wd-list{display:grid;gap:6px}
+.wd-row{display:grid;grid-template-columns:minmax(110px,180px) 1fr auto;gap:4px 12px;align-items:center;padding:8px 10px;border-radius:10px;background:#f5f3ff}
+.wd-row .es-line{grid-column:1/-1;margin:2px 0 0}
+.wd-dots{color:#7c3aed;letter-spacing:2px;font-size:15px}
+@media (max-width:520px){.wd-row{grid-template-columns:1fr auto}.wd-row>span:nth-child(2){grid-column:1/-1;order:3}}
+body.a11y-contrast .wd-tag,body.a11y-contrast .wd-fb,body.a11y-contrast .wd-row{background:#fff;color:#000;border-color:#000}
+/* 📋 Copy my paragraph */
+.st-copy{margin-right:auto}
+.st-copybox{width:100%;box-sizing:border-box;font:15px/1.45 var(--body);padding:10px;border-radius:10px;border:2px solid #ddd6fe}
+@media (max-width:520px){.submitbar .st-copy{flex:1 1 100%;margin:0 0 6px}}
+.st-saved{border:2px solid #ede9fe;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}
+.st-shead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.st-shead b{flex:1 1 auto}
+.st-stext{white-space:pre-wrap;margin:8px 0 0;font-size:15px;line-height:1.5;background:#faf9ff;padding:8px 10px;border-radius:8px}

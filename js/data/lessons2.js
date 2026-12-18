@@ -174,18 +174,18 @@ const L4 = {
   game: [
     { q: 'A CLAIM in an argument is…', a: ['a position you can argue', 'a fact everyone agrees on', 'a question', 'a summary'], c: 0 },
     { q: 'Evidence + explanation of HOW it proves the claim is called…', a: ['reasoning', 'a hook', 'a title', 'a counterclaim'], c: 0 },
-    { q: 'Best counterclaim starter?', a: ['While it may be true that…', 'In conclusion…', 'For example…', 'First of all…'], c: 0 },
+    { q: 'Which phrase best introduces a counterclaim?', a: ['While it may be true that…', 'In conclusion…', 'For example…', 'First of all…'], c: 0 },
     { q: '“Buoyant” means…', a: ['able to float', 'heavy', 'fast', 'leaky'], c: 0 },
     { q: '“Amphibious” vehicle works…', a: ['on land and in water', 'only in water', 'only in the air', 'underground'], c: 0 },
-    { q: 'Forward short write length:', a: ['one paragraph', 'five paragraphs', 'one sentence', 'two pages'], c: 0 },
+    { q: 'How long is the Forward short write?', a: ['one paragraph', 'five paragraphs', 'one sentence', 'two pages'], c: 0 },
     { q: 'About how long is the short write?', a: ['10–20 minutes', '2 minutes', '1 hour', '3 days'], c: 0 },
     { q: 'On test day, the writer’s checklist is…', a: ['the prompt itself', 'a poster', 'given by the teacher', 'on the back'], c: 0 },
     { q: 'Short write is scored on a scale of…', a: ['0–3 points', '0–100', 'A–F', '1–10'], c: 0 },
-    { q: 'Best concluding statement starter:', a: ['Clearly,…', 'For example,…', 'First,…', 'Although,…'], c: 0 },
+    { q: 'Which phrase best starts a concluding statement?', a: ['Clearly,…', 'For example,…', 'First,…', 'Although,…'], c: 0 },
     { q: '“Sealant” is used to…', a: ['make something watertight', 'make it faster', 'paint it', 'steer it'], c: 0 },
     { q: 'The opposing claim is…', a: ['the other side of the argument', 'your main claim', 'your evidence', 'the title'], c: 0 },
     { q: 'Which is REASONING?', a: ['Without the boat, the go-kart would sink.', '“A boat is made to be buoyant.”', 'Emma built a go-kart.', 'Ahoy, matey!'], c: 0 },
-    { q: 'Vague word to avoid in writing:', a: ['stuff', 'propeller', 'buoyant', 'watertight'], c: 0 }
+    { q: 'Which word is too vague for good writing?', a: ['stuff', 'propeller', 'buoyant', 'watertight'], c: 0 }
   ]
 };
 
@@ -227,7 +227,7 @@ const L5 = {
   items: [
     { id: 'L5-1', type: 'single', standard: 'ELA.L.8.6.c', skill: 'Spelling', dok: 1, strategy: 'plug',
       quote: ['In every student’s <u>academic</u> career, there may be some challenges. Perhaps a certain subject or topic of study will be more difficult. The student’s <u>reaction</u> to the situation is important. With a bit of <u>fortitude</u>, perhaps by <u>envesting</u> extra time in studying or asking a teacher for help, the student will likely experience success.'],
-      stem: 'Read the paragraph. Which underlined word is <b>misspelled</b> and needs to be corrected?',
+      stem: 'Read the paragraph. Which underlined word is <b>misspelled</b> and needs to be corrected?', quick: 'Which word is misspelled?',
       options: [
         { t: 'academic', trap: 'C', why: '“Academic” is spelled correctly.' },
         { t: 'reaction', trap: 'C', why: '“Reaction” is spelled correctly (re + action).' },
@@ -321,20 +321,20 @@ const L5 = {
       lesson: 'Counterclaim Sandwich: Although [other side], [your rebuttal + reason]. The rebuttal must push back, not agree.' }
   ],
   game: [
-    { q: 'Correct spelling:', a: ['investing', 'envesting', 'invessting', 'investting'], c: 0 },
-    { q: 'Counterclaim transition:', a: ['While it may be true that', 'As a result', 'In addition', 'To conclude'], c: 0 },
-    { q: '“Bears ___ living in the forest.” (now)', a: ['are', 'was', 'were', 'is'], c: 0 },
+    { q: 'Which word is spelled correctly?', a: ['investing', 'envesting', 'invessting', 'investting'], c: 0 },
+    { q: 'Which transition introduces a counterclaim?', a: ['While it may be true that', 'As a result', 'In addition', 'To conclude'], c: 0 },
+    { q: 'Choose the present-tense verb: “Bears ___ living in the forest.”', a: ['are', 'was', 'were', 'is'], c: 0 },
     { q: 'A campsite RULE uses…', a: ['must', 'would', 'might', 'could have'], c: 0 },
-    { q: '“If I ___ you, I would study.”', a: ['were', 'was', 'am', 'be'], c: 0 },
-    { q: 'More precise than “good teacher”:', a: ['dedicated', 'nice', 'awesome', 'okay'], c: 0 },
-    { q: 'Too informal for a speech:', a: ['chill', 'supportive', 'dedicated', 'grateful'], c: 0 },
+    { q: 'Choose the verb: “If I ___ you, I would study.”', a: ['were', 'was', 'am', 'be'], c: 0 },
+    { q: 'Which word is more precise than “good” in “a good teacher”?', a: ['dedicated', 'nice', 'awesome', 'okay'], c: 0 },
+    { q: 'Which word is too informal for a speech?', a: ['chill', 'supportive', 'dedicated', 'grateful'], c: 0 },
     { q: 'Imperative mood…', a: ['gives a command', 'asks a question', 'imagines', 'states a fact'], c: 0 },
     { q: '“Fortitude” means…', a: ['strength of mind', 'fear', 'a fort', 'speed'], c: 0 },
-    { q: 'Correct spelling:', a: ['separate', 'seperate', 'separete', 'sepperate'], c: 0 },
-    { q: 'Best support for weekend computer lab:', a: ['Most assignments need computer skills.', 'Teens need fresh air.', 'Kids stopped reading.', 'It sounds fun!'], c: 0 },
+    { q: 'Which word is spelled correctly?', a: ['separate', 'seperate', 'separete', 'sepperate'], c: 0 },
+    { q: 'Which reason best supports opening the computer lab on weekends?', a: ['Most assignments need computer skills.', 'Teens need fresh air.', 'Kids stopped reading.', 'It sounds fun!'], c: 0 },
     { q: '“As a result” signals…', a: ['cause & effect', 'counterclaim', 'example', 'conclusion'], c: 0 },
-    { q: 'Conditional mood word:', a: ['would', 'must', 'are', 'did'], c: 0 },
-    { q: 'Correct spelling:', a: ['necessary', 'neccessary', 'necesary', 'neccesary'], c: 0 }
+    { q: 'Which word signals the conditional mood?', a: ['would', 'must', 'are', 'did'], c: 0 },
+    { q: 'Which word is spelled correctly?', a: ['necessary', 'neccessary', 'necesary', 'neccesary'], c: 0 }
   ]
 };
 
@@ -450,17 +450,17 @@ const L6 = {
   ],
   game: [
     { q: 'Topic sentence should…', a: ['introduce topic + purpose', 'give the last detail', 'ask a random question', 'be a quote'], c: 0 },
-    { q: 'Most descriptive:', a: ['a sizzling stir-fry', 'some food', 'good stuff', 'a thing'], c: 0 },
-    { q: 'Summary sentence starter:', a: ['In short,', 'For example,', 'First,', 'Although,'], c: 0 },
-    { q: 'Transition that ADDS an idea:', a: ['In addition,', 'However,', 'Instead,', 'In conclusion,'], c: 0 },
-    { q: 'Transition that gives an EXAMPLE:', a: ['For instance,', 'Therefore,', 'Finally,', 'Although,'], c: 0 },
+    { q: 'Which phrase is the most descriptive?', a: ['a sizzling stir-fry', 'some food', 'good stuff', 'a thing'], c: 0 },
+    { q: 'Which phrase best starts a summary sentence?', a: ['In short,', 'For example,', 'First,', 'Although,'], c: 0 },
+    { q: 'Which transition ADDS an idea?', a: ['In addition,', 'However,', 'Instead,', 'In conclusion,'], c: 0 },
+    { q: 'Which transition introduces an EXAMPLE?', a: ['For instance,', 'Therefore,', 'Finally,', 'Although,'], c: 0 },
     { q: 'Session 3 short write has…', a: ['no passage', 'two passages', 'a video', 'a chart'], c: 0 },
     { q: 'Narrative paragraphs need a…', a: ['resolution', 'counterclaim', 'thesis statement', 'bibliography'], c: 0 },
-    { q: 'Sequence transition:', a: ['Suddenly,', 'In contrast,', 'For example,', 'Similarly,'], c: 0 },
-    { q: 'Vague word:', a: ['things', 'stir-fry', 'murals', 'engineer'], c: 0 },
+    { q: 'Which transition shows the order of events?', a: ['Suddenly,', 'In contrast,', 'For example,', 'Similarly,'], c: 0 },
+    { q: 'Which word is vague?', a: ['things', 'stir-fry', 'murals', 'engineer'], c: 0 },
     { q: '“Show, don’t tell” means use…', a: ['senses & details', 'more adverbs', 'all caps', 'shorter words'], c: 0 },
     { q: 'Forward short write modes can be…', a: ['argument, informative, OR narrative', 'only argument', 'only poems', 'only letters'], c: 0 },
-    { q: 'Informative writing’s job:', a: ['explain or inform', 'persuade', 'entertain only', 'rhyme'], c: 0 },
+    { q: 'What is the job of informative writing?', a: ['explain or inform', 'persuade', 'entertain only', 'rhyme'], c: 0 },
     { q: 'Dialogue goes inside…', a: ['quotation marks', 'parentheses', 'brackets', 'nothing'], c: 0 },
     { q: 'Creativity is best defined as…', a: ['using imagination for new ideas', 'drawing only', 'copying', 'being loud'], c: 0 }
   ]
@@ -524,7 +524,7 @@ const L7 = {
       explain: 'The best source matches the exact topic (how to grow a garden) and gives factual tips.',
       lesson: 'Source Check: Is it about my EXACT topic? Is it reliable? Does it give useful facts? A reliable source on the wrong topic is still the wrong source.' },
 
-    { id: 'L7-3', type: 'hottext', standard: 'ELA.L.8.5', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
+    { id: 'L7-3', type: 'hottext', standard: 'ELA.L.8.5.c', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
       stem: 'Click the underlined phrase that should be revised to correct a <b>shift in verb tense</b>.',
       sentences: [
         { t: 'My friends and I walked', trap: 'C', why: '“Walked” is past tense, which matches the rest of the story.' },
@@ -532,8 +532,8 @@ const L7 = {
         { t: 'the frozen lake is', trap: 'C', why: 'This states a general truth (the lake is a great place to skate), so present tense is acceptable.' },
         ' an excellent place to ice skate. Once ',
         { t: 'we got', trap: 'C', why: '“Got” is past tense and matches the story.' },
-        ' there, however, ',
-        { t: 'I wished I have brought', correct: true, why: 'This jumps to present perfect. It should be “I wished I had brought” to match the past tense.' },
+        ' there, however, I wished ',
+        { t: 'I have brought', correct: true, why: 'This jumps to present perfect. It should be “I had brought” to match the past tense.' },
         ' my gloves since it felt so cold.'
       ],
       explain: 'The story happened in the past (walked, got, wished, felt). “Have brought” shifts tense; it should be “had brought.”',
@@ -558,7 +558,7 @@ const L7 = {
         { t: 'decorate', trap: 'C', why: 'Decorating makes walls look nice, not stronger.' },
         { t: 'brace', correct: true, why: 'Brace = support and strengthen. That matches fort = strength.' },
         { t: 'assemble', trap: 'C', why: 'Assemble means put together, not make stronger.' },
-        { t: 'duplicate', trap: 'C', why: 'Duplicate means copy.' }
+        { t: 'duplicate', trap: 'C', why: 'Duplicate means to make a copy. Copying the walls would not make them stronger or readier for the storm.' }
       ],
       explain: 'Fortify = make strong (fort) so the playhouse is prepared for the storm: brace and prepare.',
       lesson: 'Root Detective: fort = strength (fortress, effort, comfort). Combine the root meaning with the sentence’s purpose (“withstand the storm”).' },
@@ -587,7 +587,7 @@ const L7 = {
       explain: 'Chronological and synchronize both contain chron (time).',
       lesson: 'Look for the full root, not just similar letters. Chron = time: chronic, chronicle, chronological, synchronize.' },
 
-    { id: 'L7-8', type: 'dropdown', bonus: true, standard: 'ELA.L.8.5', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
+    { id: 'L7-8', type: 'dropdown', bonus: true, standard: 'ELA.L.8.5.c', skill: 'Verb Tense', dok: 2, strategy: 'timecheck',
       stem: 'Choose the verbs that keep the tense consistent.',
       segments: [
         'Yesterday, Jordan ',
@@ -612,18 +612,18 @@ const L7 = {
   ],
   game: [
     { q: '“The ball was thrown by Sam.” is…', a: ['passive', 'active', 'imperative', 'future'], c: 0 },
-    { q: 'Active voice version:', a: ['Sam threw the ball.', 'The ball was thrown.', 'The ball had been thrown.', 'By Sam, thrown.'], c: 0 },
-    { q: '“Fort” means…', a: ['strength', 'time', 'carry', 'say'], c: 0 },
-    { q: '“Chron” means…', a: ['time', 'color', 'sound', 'water'], c: 0 },
-    { q: '“Port” means…', a: ['carry', 'see', 'write', 'break'], c: 0 },
-    { q: '“Dict” means…', a: ['say', 'hear', 'build', 'run'], c: 0 },
-    { q: 'Yesterday I ___ my gloves.', a: ['forgot', 'forget', 'will forget', 'forgets'], c: 0 },
-    { q: '“I wished I ___ brought gloves.”', a: ['had', 'have', 'has', 'will have'], c: 0 },
-    { q: 'Pair: “not only… ___”', a: ['but also', 'and so', 'or not', 'then'], c: 0 },
-    { q: 'Most reliable source:', a: ['a .gov website', 'a random blog', 'a social post', 'an ad'], c: 0 },
-    { q: 'Best source for HOW to grow a garden:', a: ['“Ten Tips for Growing a Garden”', 'A Walking Tour of Europe', 'Why Gardens Matter', 'A movie review'], c: 0 },
+    { q: 'Which sentence is in the active voice?', a: ['Sam threw the ball.', 'The ball was thrown.', 'The ball had been thrown.', 'By Sam, thrown.'], c: 0 },
+    { q: 'The root “fort” (as in fortify) means…', a: ['strength', 'time', 'carry', 'say'], c: 0 },
+    { q: 'The root “chron” (as in chronological) means…', a: ['time', 'color', 'sound', 'water'], c: 0 },
+    { q: 'The root “port” (as in portable) means…', a: ['carry', 'see', 'write', 'break'], c: 0 },
+    { q: 'The root “dict” (as in dictate) means…', a: ['say', 'hear', 'build', 'run'], c: 0 },
+    { q: 'Choose the verb: “Yesterday I ___ my gloves.”', a: ['forgot', 'forget', 'will forget', 'forgets'], c: 0 },
+    { q: 'Choose the verb: “I wished I ___ brought gloves.”', a: ['had', 'have', 'has', 'will have'], c: 0 },
+    { q: 'Which words finish the pair “not only … ___”?', a: ['but also', 'and so', 'or not', 'then'], c: 0 },
+    { q: 'Which source is the most reliable?', a: ['a .gov website', 'a random blog', 'a social post', 'an ad'], c: 0 },
+    { q: 'Which source best explains HOW to grow a garden?', a: ['“Ten Tips for Growing a Garden”', 'A Walking Tour of Europe', 'Why Gardens Matter', 'A movie review'], c: 0 },
     { q: '“Fortify” the walls means…', a: ['strengthen them', 'paint them', 'remove them', 'copy them'], c: 0 },
-    { q: 'By Zombies test checks for…', a: ['passive voice', 'spelling', 'tense', 'theme'], c: 0 },
+    { q: 'The “By Zombies” test checks for…', a: ['passive voice', 'spelling', 'tense', 'theme'], c: 0 },
     { q: '“Synchronize” means happen…', a: ['at the same time', 'in water', 'loudly', 'backward'], c: 0 }
   ]
 };

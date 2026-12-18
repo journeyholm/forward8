@@ -153,6 +153,8 @@ FQ.coinPop = (amount, anchor) => {
   p.textContent = `+${amount} 🪙`;
   p.style.left = (r.left + r.width / 2 - 40) + 'px'; p.style.top = (r.top - 10) + 'px';
   document.body.appendChild(p); setTimeout(() => p.remove(), 1200);
+  // a little sparkle on every right answer (nothing moves when Reduce motion is on)
+  if (anchor && FQ.FX && r.width) { const fx = FQ.FX.on(document.body), x = r.left + r.width / 2, y = r.top + r.height / 2; fx.spark(x, y, { n: 16, shape: 'star', colors: ['#fde047', '#4ade80', '#fff', '#f59e0b'], speed: 300, up: 90, area: Math.min(180, r.width * .6) }); fx.ring(x, y, { r: 60, w: 7, color: '#4ade80' }); }
 };
 FQ.confetti = (n = 70) => {
   const c = document.createElement('div'); c.className = 'confetti';

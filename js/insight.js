@@ -86,7 +86,7 @@ FQ.Insight = (() => {
     if (o.rightEl) right.appendChild(o.rightEl); else right.innerHTML = o.rightHTML || '';
     const body = el.querySelector('.ins-body'), hint = el.querySelector('.ins-modehint');
     const showHint = s => { hint.textContent = s || ''; hint.classList.toggle('show', !!s); };
-    showHint({ crossoff: '✕ Cross-Off is on: click answer choices to cross them off.', highlighter: '🖍 Highlighter is on: drag across words in the passage or question.', pin: '📍 Click a sentence to start reading from there.', mask: '⬛ Masking is on: drag on the screen to cover part of it.' }[t.tool] || '');
+    showHint({ crossoff: '✕ Cross-Off is on: click answer choices to cross them off.', highlighter: FQ.run && FQ.run.autoHL ? '' : '🖍 Highlighter is on: drag across words in the passage or question.', pin: '📍 Click a sentence to start reading from there.', mask: '⬛ Masking is on: drag on the screen to cover part of it.' }[t.tool] || '');
 
     /* ---- toolbar ---- */
     el.querySelector('[data-help]').onclick = help;
@@ -245,8 +245,7 @@ FQ.Insight = (() => {
       const mk = document.createElement('mark'); mk.className = 'ihl h' + color;
       mid.replaceWith(mk); mk.appendChild(mid); count++;
     });
-    if (count && color) FQ.Reader.hlCount++;
-    return count;
+    return count;   // highlighting question text doesn't count for the Evidence Lock: the clue has to come from the passage
   }
 
   return { mount, help, ICON };

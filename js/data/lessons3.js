@@ -3,7 +3,7 @@
    ANSWER-KEY CORRECTIONS (see README):
      • Poetry #3 (soldiers in stanza 1): Writable key says "Lonely and frightened"; the Part B evidence it keys
        ("Bent double," "marched asleep," "drunk with fatigue") supports "Weak and exhausted" → corrected.
-     • Poetry #6 (stanza chart): "Introduces the speaker of the poem" was keyed to Stanza 4, but the speaker is
+     • Poetry #6 (stanza chart): "Introduces the speaker of the poem" was keyed to Stanza 2, but the speaker is
        already present in Stanza 1 ("we cursed"); the option is reworded to "Speaks directly to the reader."
      • Prose #3 (rowing reflection, ¶9): Writable key says "pity"; the exaggerated wording ("diabolical punishment,"
        "a crime against the back") and the oiler smiling "in full sympathy" show the intended effect is humor → corrected.
@@ -141,7 +141,7 @@ const L8 = {
     { q: 'Stanza 3 shows the speaker is…', a: ['haunted in his dreams', 'going home', 'winning', 'asleep peacefully'], c: 0 },
     { q: 'The shift in stanza 4: the speaker talks to…', a: ['the reader (“you”)', 'his mother', 'the enemy', 'the gas'], c: 0 },
     { q: '“Ardent” means…', a: ['eager', 'scared', 'lazy', 'quiet'], c: 0 },
-    { q: 'Tone of “the old Lie”:', a: ['bitter', 'joyful', 'calm', 'silly'], c: 0 },
+    { q: 'What is the tone of the phrase “the old Lie”?', a: ['bitter', 'joyful', 'calm', 'silly'], c: 0 },
     { q: 'Imagery appeals to the…', a: ['senses', 'calendar', 'math', 'rules'], c: 0 },
     { q: '“Dulce et decorum est pro patria mori” means…', a: ['It is sweet and right to die for your country', 'War is over', 'Run away', 'Home sweet home'], c: 0 },
     { q: 'Pronouns changing from “we” to “you” is a…', a: ['point-of-view shift', 'rhyme scheme', 'simile', 'typo'], c: 0 },
@@ -167,7 +167,7 @@ const L9 = {
       { icon: '💡', heading: 'Theme vs. Central Idea',
         html: `<p><b>Theme / central idea</b> = the message about life, stated as a full sentence.</p>
                <div class="example"><div class="ex-label">Not a theme</div>War. (just a topic)<br><div class="ex-label" style="margin-top:6px">Theme</div>People who glorify war are selling a false picture of glory.</div>
-               <p>Watch for traps that <b>reverse</b> the poet’s view (🔄 Opposite) or add ideas the poem never says (🌫️ Misread).</p>` },
+               <p>Watch for traps that <b>reverse</b> the poet’s view (🔄 Opposite) or add ideas the poem never says (🙈 Misread).</p>` },
       { icon: '⚖️', heading: 'Two Poets, Two Views',
         html: `<p>Owen wrote “Dulce et Decorum Est” as a <b>contrast</b> to poems like Jessie Pope’s “Who’s for the Game?”</p>
                <table class="mini-table"><tr><th>Pope</th><th>Owen</th></tr><tr><td>War is a <b>game</b>, “fun,” a “show”</td><td>War is mud, gas, and a horrible death</td></tr><tr><td>Wants young men to <b>join</b></td><td>Wants readers to <b>stop</b> spreading “the old Lie”</td></tr></table>
@@ -231,7 +231,7 @@ const L9 = {
         { t: 'It denies that soldiers can die with dignity.', correct: true, why: 'The gassed soldier dies “guttering, choking, drowning,” flung into a wagon. There’s no dignity.' }
       ],
       explain: 'The poem ignores who wins, shows powerless soldiers, and shows a death without dignity.',
-      lesson: 'For each choice, point to a line that proves it. No line? It’s a 🌫️ Misread trap, even if it sounds reasonable.' },
+      lesson: 'For each choice, point to a line that proves it. No line? It’s a 🙈 Misread trap, even if it sounds reasonable.' },
 
     { id: 'L9-5', type: 'hottext', bonus: true, standard: 'ELA.R.8.6', skill: 'Comparing Poems', dok: 2, strategy: 'compare', passageHint: 'pope',
       stem: 'Click the line from “Who’s for the Game?” that <b>best</b> shows Pope presenting war as a <b>sport</b>.',
@@ -262,10 +262,10 @@ const L9 = {
     { q: 'Stanza 2 of Dulce mainly…', a: ['propels the action (gas attack)', 'sets the scene', 'speaks to the reader', 'ends the poem'], c: 0 },
     { q: 'Stanza 4 speaks directly to…', a: ['the reader', 'the enemy', 'Pope', 'the gas'], c: 0 },
     { q: 'All three long stanzas build tone with…', a: ['horrific details', 'jokes', 'rhyming games', 'statistics'], c: 0 },
-    { q: 'Owen’s view of war:', a: ['horrible, not glorious', 'a fun game', 'a fair fight', 'boring'], c: 0 },
-    { q: 'Pope’s view of war:', a: ['an exciting game', 'a horrible nightmare', 'pointless', 'a lie'], c: 0 },
-    { q: 'Transition for a DIFFERENCE:', a: ['In contrast,', 'Similarly,', 'Likewise,', 'Also,'], c: 0 },
-    { q: 'Transition for a SIMILARITY:', a: ['Similarly,', 'However,', 'Instead,', 'Although'], c: 0 },
+    { q: 'How does Owen present war in “Dulce et Decorum Est”?', a: ['horrible, not glorious', 'a fun game', 'a fair fight', 'boring'], c: 0 },
+    { q: 'How does Pope present war in “Who’s for the Game?”', a: ['an exciting game', 'a horrible nightmare', 'pointless', 'a lie'], c: 0 },
+    { q: 'Which transition shows a DIFFERENCE?', a: ['In contrast,', 'Similarly,', 'Likewise,', 'Also,'], c: 0 },
+    { q: 'Which transition shows a SIMILARITY?', a: ['Similarly,', 'However,', 'Instead,', 'Although'], c: 0 },
     { q: '“The old Lie” is that dying for your country is…', a: ['sweet and right', 'impossible', 'rare', 'quick'], c: 0 },
     { q: 'A theme is written as a…', a: ['full sentence message', 'single word', 'question', 'title'], c: 0 },
     { q: 'An answer that agrees with POPE on an Owen question is which trap?', a: ['🔄 Opposite', '🔍 Wrong Scope', '📢 Too Extreme', 'Not a trap'], c: 0 },
@@ -360,18 +360,18 @@ const L10 = {
   ],
   game: [
     { q: 'A comparison topic sentence names…', a: ['both texts', 'one text', 'no texts', 'the teacher'], c: 0 },
-    { q: 'Best contrast transition:', a: ['In contrast,', 'For example,', 'In addition,', 'First,'], c: 0 },
+    { q: 'Which transition shows contrast?', a: ['In contrast,', 'For example,', 'In addition,', 'First,'], c: 0 },
     { q: 'Quote sandwich: introduce, quote, and…', a: ['explain', 'delete', 'repeat', 'skip'], c: 0 },
     { q: 'Pope wants young readers to…', a: ['join the war', 'avoid war', 'write poems', 'play football'], c: 0 },
     { q: 'Owen wants readers to stop…', a: ['telling the old Lie', 'reading poems', 'helping soldiers', 'playing games'], c: 0 },
-    { q: 'Evidence from Pope that war is fun:', a: ['“out of the fun”', '“guttering, choking”', '“blood-shod”', '“bitter as the cud”'], c: 0 },
-    { q: 'Evidence from Owen that war is horrible:', a: ['“guttering, choking, drowning”', '“the biggest that’s played”', '“a seat in the stand”', '“Go!”'], c: 0 },
-    { q: 'Forward short write length:', a: ['one paragraph', 'five paragraphs', 'a sentence', 'a page of notes'], c: 0 },
-    { q: 'Rubric row about quotes and explanation:', a: ['Information & Details', 'Command of Language', 'Conclusion', 'Introduction'], c: 0 },
+    { q: 'Which words from Pope’s poem make war sound fun?', a: ['“out of the fun”', '“guttering, choking”', '“blood-shod”', '“bitter as the cud”'], c: 0 },
+    { q: 'Which words from Owen’s poem show that war is horrible?', a: ['“guttering, choking, drowning”', '“the biggest that’s played”', '“a seat in the stand”', '“Go!”'], c: 0 },
+    { q: 'How long is the Forward short write?', a: ['one paragraph', 'five paragraphs', 'a sentence', 'a page of notes'], c: 0 },
+    { q: 'Which rubric row is about quotes and explanation?', a: ['Information & Details', 'Command of Language', 'Conclusion', 'Introduction'], c: 0 },
     { q: '“While Pope…, Owen…” shows…', a: ['contrast', 'sequence', 'example', 'cause'], c: 0 },
     { q: 'A dropped quote is…', a: ['a quote with no explanation', 'a misspelled quote', 'a short quote', 'a title'], c: 0 },
     { q: 'Effect on the reader means…', a: ['how the poem makes readers think/feel/act', 'the rhyme scheme', 'the poem’s length', 'the font'], c: 0 },
-    { q: 'Concluding statement starter:', a: ['Clearly,', 'For instance,', 'Next,', 'Although,'], c: 0 },
+    { q: 'Which phrase best starts a concluding statement?', a: ['Clearly,', 'For instance,', 'Next,', 'Although,'], c: 0 },
     { q: 'Similarly signals…', a: ['a likeness', 'a difference', 'a cause', 'an ending'], c: 0 }
   ]
 };
@@ -495,11 +495,11 @@ const L11 = {
     { q: '“Scatheless” means…', a: ['unharmed', 'soaked', 'burned', 'lost'], c: 0 },
     { q: '“A crime against the back” is…', a: ['humorous exaggeration', 'a real crime', 'a medical fact', 'a simile'], c: 0 },
     { q: 'The setting forces the men to…', a: ['cooperate', 'argue', 'give up', 'split up'], c: 0 },
-    { q: 'Line that builds suspense:', a: ['The station was abandoned.', 'Everybody drank water.', 'The oiler steered.', 'They had cigars.'], c: 0 },
+    { q: 'Which detail builds suspense?', a: ['The station was abandoned.', 'Everybody drank water.', 'The oiler steered.', 'They had cigars.'], c: 0 },
     { q: 'The men’s bond is described as a…', a: ['subtle brotherhood', 'rivalry', 'business deal', 'family feud'], c: 0 },
-    { q: 'Captain’s idea for a sail:', a: ['his overcoat on an oar', 'a blanket', 'a flag', 'no sail'], c: 0 },
-    { q: 'Theme of the passage:', a: ['Working together helps people survive hardship', 'Boats are fun', 'Rowing is easy', 'Never go to sea'], c: 0 },
-    { q: 'Clue for “impending rescue”:', a: ['“In an hour, perhaps, they would be ashore.”', '“We’ll never make the lighthouse.”', '“Take her easy.”', '“A little more north.”'], c: 0 },
+    { q: 'What does the captain suggest using as a sail?', a: ['his overcoat on an oar', 'a blanket', 'a flag', 'no sail'], c: 0 },
+    { q: 'What is a theme of “The Open Boat”?', a: ['Working together helps people survive hardship', 'Boats are fun', 'Rowing is easy', 'Never go to sea'], c: 0 },
+    { q: 'Which sentence is a clue to the meaning of “impending rescue”?', a: ['“In an hour, perhaps, they would be ashore.”', '“We’ll never make the lighthouse.”', '“Take her easy.”', '“A little more north.”'], c: 0 },
     { q: 'The oiler smiles “in full sympathy” because he…', a: ['agrees rowing is awful', 'is rescued', 'is asleep', 'disagrees'], c: 0 }
   ]
 };
@@ -550,8 +550,8 @@ const L12 = {
         { t: '“It would be difficult to describe the subtle brotherhood of men that was here established on the seas.”', correct: true, why: 'Directly names the brotherhood.' },
         { t: '“So the cook and the correspondent held the mast and spread wide the overcoat.”', correct: true, why: 'They work together on the captain’s idea.' },
         { t: '“Shipwrecks are apropos of nothing.”', trap: 'A', why: 'A comment about shipwrecks, not the bond.' },
-        { t: '“Slowly the land arose from the sea.”', trap: 'A', why: 'Describes the setting.' },
-        { t: '“The wind slowly died away.”', trap: 'A', why: 'Describes the weather.' }
+        { t: '“Slowly the land arose from the sea.”', trap: 'A', why: 'This describes the setting (land coming into view), not how the men treat each other.' },
+        { t: '“The wind slowly died away.”', trap: 'A', why: 'This describes the weather, not the men working together or caring for each other.' }
       ],
       explain: 'The narrator names the brotherhood, and the men act on it by cooperating.',
       lesson: 'Strong evidence for a relationship = what characters SAY or DO for each other, or what the narrator says about their bond.' },
@@ -586,19 +586,19 @@ const L12 = {
       lesson: 'Describe the bond, prove it with quotes, show what it causes in the plot, name the theme, and conclude.' }
   ],
   game: [
-    { q: 'Precise word for the men’s relationship:', a: ['loyal', 'nice', 'okay', 'fine'], c: 0 },
+    { q: 'Which word describes the men’s relationship most precisely?', a: ['loyal', 'nice', 'okay', 'fine'], c: 0 },
     { q: 'The prompt asks how the relationship affects theme AND…', a: ['plot', 'rhyme', 'title', 'font'], c: 0 },
-    { q: 'Theme of “The Open Boat” excerpt:', a: ['People survive hardship together', 'Sailing is relaxing', 'Never trust captains', 'Cigars are bad'], c: 0 },
-    { q: 'Evidence of teamwork:', a: ['holding the overcoat sail', 'the wind died', 'land arose', 'the lighthouse'], c: 0 },
+    { q: 'What is a theme of “The Open Boat”?', a: ['People survive hardship together', 'Sailing is relaxing', 'Never trust captains', 'Cigars are bad'], c: 0 },
+    { q: 'Which detail shows teamwork?', a: ['holding the overcoat sail', 'the wind died', 'land arose', 'the lighthouse'], c: 0 },
     { q: 'Connect evidence to theme with…', a: ['This shows that…', 'The end.', 'Hi!', 'Once upon a time'], c: 0 },
     { q: '“No one mentioned it” shows the bond is…', a: ['unspoken', 'fake', 'loud', 'new'], c: 0 },
     { q: 'The narrator calls their bond a…', a: ['subtle brotherhood', 'secret club', 'contract', 'team sport'], c: 0 },
     { q: 'Forward short write = how many paragraphs?', a: ['one', 'three', 'five', 'zero'], c: 0 },
     { q: 'The captain is injured but…', a: ['calm and respected', 'angry', 'asleep', 'missing'], c: 0 },
-    { q: 'Concluding statement starter:', a: ['Ultimately,', 'For example,', 'First,', 'Meanwhile,'], c: 0 },
-    { q: 'Rubric: “provides closure” describes the…', a: ['conclusion', 'introduction', 'evidence', 'title'], c: 0 },
-    { q: 'Plot = …', a: ['what happens in the story', 'the message', 'the setting only', 'the author'], c: 0 },
-    { q: 'Theme = …', a: ['the life lesson', 'the events', 'the characters’ names', 'the length'], c: 0 },
+    { q: 'Which phrase best starts a concluding statement?', a: ['Ultimately,', 'For example,', 'First,', 'Meanwhile,'], c: 0 },
+    { q: 'In the rubric, “provides closure” describes the…', a: ['conclusion', 'introduction', 'evidence', 'title'], c: 0 },
+    { q: 'The PLOT of a story is…', a: ['what happens in the story', 'the message', 'the setting only', 'the author'], c: 0 },
+    { q: 'The THEME of a story is…', a: ['the life lesson', 'the events', 'the characters’ names', 'the length'], c: 0 },
     { q: 'Who steers while others hold the sail?', a: ['the oiler', 'the cook', 'the captain', 'nobody'], c: 0 }
   ]
 };

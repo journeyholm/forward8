@@ -15,7 +15,7 @@ FQ.Items = (() => {
     return `<div class="trapcard" style="--c:${T.color}"><div class="ti">${T.icon}</div><div>
       <div class="tn">Trap: ${T.name}</div>
       <p>${label ? `<b>You chose ${label}.</b> ` : ''}${why}</p>
-      <p style="opacity:.8"><i>${T.beat}</i></p></div></div>`;
+      <p style="opacity:.8"><i>${T.beat}</i></p>${FQ.ES ? FQ.ES.trap(code) : ''}</div></div>`;
   }
 
   function newState(item) {
@@ -44,6 +44,8 @@ FQ.Items = (() => {
   }
 
   function render(item, host, ctx) {
+    // the Evidence Lock turned the highlighter on: turn it back off once the choices are open
+    if (FQ.run && FQ.run.autoHL && (!item.evidenceLock || ctx.state.lockOpen || FQ.state.testMode)) { FQ.run.autoHL = false; if (FQ.run.tools.tool === 'highlighter' && ctx.setTool) { ctx.setTool('pointer'); return; } }
     if (item.type === 'write') { ctx.onHighlightHook = null; return FQ.Studio.render(item, host, ctx); }
     const st = ctx.state;
     if (st.hlSnap === undefined && ctx.reader) st.hlSnap = FQ.Evidence.snap();
@@ -53,32 +55,40 @@ FQ.Items = (() => {
 
     let h = `<div class="qmeta">
         <span>${item.label}</span>
-        ${item.dok >= 3 ? '<span class="chal" title="Challenge question (DOK 3): go back to the text">⭐ Challenge</span>' : ''}<span title="Standard ${esc(item.standard)}">${esc(item.skill)}</span>
-        ${item.bonus ? '<span class="bonus">★ Bonus Challenge</span>' : ''}
+        ${item.dok >= 3 ? '<span class="chal" title="Challenge question (DOK 3): go back to the text">⭐ Challenge</span>' : ''}<span>${esc(item.skill)}</span>
+        ${FQ.isPlan(FQ.run && FQ.run.lesson, item) ? '<span class="planit">🧱 Plan It</span>' : item.bonus ? '<span class="bonus">★ Bonus Challenge</span>' : ''}
       </div>`;
     st.hl = st.hl || {};
     if (item.quote) h += `<blockquote class="q rd hlable" data-hl="quote">${st.hl.quote || item.quote.map(q => `<p>${q}</p>`).join('')}</blockquote>`;
     if (item.stem) h += `<div class="stem rd hlable" data-hl="stem">${st.hl.stem || item.stem}</div>`;
     const TM = FQ.state.testMode;
-    if (FQ.Weave) h += FQ.Weave.teachHTML(item, st);     // 📘 Teach me (skill lesson + strategy), hidden in Test-Day Mode
-    else if (strat && !TM) h += `<details class="scard" style="box-shadow:none;border:2px solid #ece8ff;margin-bottom:10px"><summary style="padding:8px 12px;font-size:15px"><span class="ic" style="font-size:20px">${strat.icon}</span>Strategy: ${strat.name}</summary><ol>${strat.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`;
+    // locked question: the question itself always shows; only the answer choices wait
+    const locked = !st.lockOpen && !finished && !TM;
+    if (locked && item.parts) h += `<div class="stem rd" data-lockq>${item.parts[0].stem}</div>`;
+    if (locked && item.cards) h += `<div class="lockideas" data-lockq><b>Boxes:</b> ${item.columns.map(esc).join(' · ')}<br><b>Ideas to sort:</b><ul>${item.cards.map(c => `<li class="rd">${c.t}</li>`).join('')}</ul></div>`;
+    let teach = '';
+    if (FQ.Weave) teach = FQ.Weave.teachHTML(item, st);     // 📘 Teach me (skill lesson + strategy), hidden in Test-Day Mode
+    else if (strat && !TM) teach = `<details class="scard" style="box-shadow:none;border:2px solid #ece8ff;margin-bottom:10px"><summary style="padding:8px 12px;font-size:15px"><span class="ic" style="font-size:20px">${strat.icon}</span>Strategy: ${strat.name}</summary><ol>${strat.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`;
+    if (!locked) h += teach;
 
     if (TM && !st.lockOpen) st.lockOpen = true;   // Test-Day Mode: no Evidence Lock
     if (!st.lockOpen && !finished) {
       if (st.lockBase === null) st.lockBase = FQ.Reader.hlCount;
       const got = FQ.Reader.hlCount > st.lockBase;
-      h += `<div class="lockbox"><div class="big">🔒</div><h4>Evidence Lock</h4>
-        <p>This is a <b>⭐ Challenge</b> question. Strong test-takers go back to the text first.<br><b>Highlight one clue in the passage</b> that will help you answer, then unlock the choices.</p>
-        <div class="status">${got ? '✅ Clue highlighted! +20 🪙 when you unlock.' : '🖍️ Highlighter is on — drag across a clue in the passage.'}</div>
+      const where = item.passageHint && !item.bothTexts ? [item.passageHint] : (FQ.run.lesson.passages || []), names = where.map(FQ.nameOf).join(' or ');
+      h += `<div class="lockbox"><h4>🔒 Evidence Lock</h4>
+        <ol class="locksteps"><li>Read the question above.${item.parts ? ' (It’s Part A. Part B comes next.)' : ''}</li><li><b>Highlight a clue</b> in ${names || 'the passage'} that helps you ${item.cards ? 'sort one of the ideas' : 'answer the question'}.</li><li>Press <b>Unlock</b> to see the ${item.cards ? 'boxes' : 'answer choices'}.</li></ol>
+        <div class="status">${got ? '✅ Clue highlighted! Press Unlock. If your clue is the exact proof, you earn +30 🪙 after you answer.' : '🖍️ The highlighter is on. Drag across words in the passage.'}</div>
         <div class="submitbar" style="justify-content:center">
-          <button class="btn yellow" data-unlock ${got ? '' : 'disabled'}>🔓 Unlock Choices</button>
-          <button class="btn small ghost" style="background:#eee;color:#555" data-skiplock>Skip for now</button>
-        </div></div>`;
+          <button class="btn yellow" data-unlock ${got ? '' : 'disabled'}>🔓 Unlock</button>
+          <button class="btn small ghost" style="background:#eee;color:#555" data-skiplock>Open without a clue</button>
+        </div></div>` + teach;
       host.innerHTML = h;
-      if (ctx.reader && FQ.run.tools.tool !== 'highlighter' && ctx.setTool) { ctx.setTool('highlighter'); return; }
+      if (ctx.reader && FQ.run.tools.tool !== 'highlighter' && ctx.setTool) { FQ.run.autoHL = true; ctx.setTool('highlighter'); return; }
       wireCommon();
-      host.querySelector('[data-unlock]').onclick = e => { st.lockOpen = true; ctx.award(20, e.target, 'Evidence bonus', 'evidence'); render(item, host, ctx); };
-      host.querySelector('[data-skiplock]').onclick = () => { st.lockOpen = true; render(item, host, ctx); };
+      host.querySelector('[data-unlock]').onclick = () => { st.lockOpen = true; render(item, host, ctx); };
+      host.querySelector('[data-skiplock]').onclick = () => { st.lockOpen = true; st.noClue = true; if (FQ.Pace) FQ.Pace.bump('n'); render(item, host, ctx); };
+      if (got) host.querySelector('[data-unlock]').scrollIntoView({ block: 'nearest' });
       ctx.onHighlightHook = () => { if (!st.lockOpen) render(item, host, ctx); };
       return;
     }
@@ -89,7 +99,7 @@ FQ.Items = (() => {
     wireCommon();
     const body = host.querySelector('.body');
     const bar = host.querySelector('.submitbar');
-
+    if (!finished && !st.t0) st.t0 = Date.now();   // when the choices first appeared (Pace: very fast guesses)
     TYPES[item.type].draw(item, st, body, finished, () => updateBar());
     if (ctx.terms && FQ.linkTerms) FQ.linkTerms(host.querySelectorAll('.stem'), ctx.terms);
 
@@ -106,16 +116,27 @@ FQ.Items = (() => {
       const nb = bar.querySelector('[data-next]'); if (nb) nb.onclick = () => ctx.next();
     }
     updateBar();
+    // 🔊 Auto read-aloud (Accessibility): read the question and its choices once
+    if (FQ.settings.autoSpeak && FQ.Speech && !finished && st.spoke == null) {
+      st.spoke = 1;
+      const stems = [...host.querySelectorAll('.stem')].map(e => e.textContent.trim()).filter(Boolean);
+      const ops = [...host.querySelectorAll('.opt .txt')].map((e, i) => `${l(i)}. ${e.textContent.trim()}`);
+      if (stems.length || ops.length) FQ.Speech.say(stems.concat(ops).join('. '));
+    }
 
     function submit(btn) {
       const res = TYPES[item.type].grade(item, st);
+      const secs = (Date.now() - ((st.attempt ? st.t1 : st.t0) || Date.now())) / 1000;
+      const pace = FQ.Pace ? FQ.Pace.answer(secs, st.attempt === 0, res.correct) : { fast: false, nudge: false };
+      if (pace.fast) st.fast = (st.fast || 0) + 1;
       st.attempt++;
       res.wrongs.forEach(w => w.trap && st.traps.push(w.trap));
       let fb = '';
       if (res.correct) {
         st.status = st.attempt === 1 ? 'ok' : 'half';
-        let coins = st.attempt === 1 ? (st.hinted ? 70 : 100) : 50, extras = [];
+        let coins = st.attempt === 1 ? (st.hinted ? 70 : 100) : pace.fast ? 25 : 50, extras = [];
         if (st.hinted && st.attempt === 1) extras.push('💡 hint used');
+        if (st.attempt === 2 && pace.fast) extras.push('⚡ quick guess: +25 instead of +50');
         if (st.attempt === 1) {
           const sb = Math.min(50, FQ.state.streak * 10); if (sb) { coins += sb; extras.push(`🔥 streak +${sb}`); }
           if (st.elimUsed && !st.hinted) { coins += 15; extras.push('Cross-Off bonus +15'); }
@@ -131,22 +152,28 @@ FQ.Items = (() => {
         st.status = 'retry';
         ctx.streak(false);
         TYPES[item.type].prepRetry(item, st, res);
+        st.t1 = Date.now();
         fb = `<div class="fb bad"><h4>🪤 Not quite — you hit a trap!</h4>
+          ${pace.nudge && !FQ.state.testMode && FQ.Pace ? FQ.Pace.nudgeHTML() : ''}
           ${res.wrongs.map(w => trapCard(w.trap, w.why, w.label)).join('')}
           ${res.partNote ? `<div class="why">${res.partNote}</div>` : ''}
+          <div style="font-weight:800;margin-top:6px">Your trap answers are crossed out. Try again for <b>+50 🪙</b>!</div>
+          <details class="fb-more"><summary>📘 Tell me more: mini-lesson and strategy</summary>
           <div class="mini"><b class="h">📘 Mini-Lesson</b>${item.lesson}</div>
           ${FQ.Weave ? FQ.Weave.quickHTML(item) : ''}
           ${strat ?`<div class="mini" style="background:#f5f3ff"><b class="h" style="color:var(--purple)">${strat.icon} Use the strategy: ${strat.name}</b>${strat.steps[0]} ${strat.steps[1] || ''}</div>` : ''}
-          <div style="font-weight:800;margin-top:6px">Your trap answers are crossed out. Try again for <b>+50 🪙</b>!</div></div>`;
+          </details></div>`;
       } else {
         st.status = 'miss';
         TYPES[item.type].mark(item, st, false);
         fb = `<div class="fb final"><h4>📖 Here’s the answer — learn the move!</h4>
-          ${res.wrongs.map(w => trapCard(w.trap, w.why, w.label)).join('')}
           <div class="why"><b>Correct answer:</b> ${TYPES[item.type].answerText(item)}</div>
           <div class="why">${item.explain}</div>
+          <details class="fb-more"><summary>📘 Tell me more: why my answer was a trap</summary>
+          ${res.wrongs.map(w => trapCard(w.trap, w.why, w.label)).join('')}
           <div class="mini"><b class="h">📘 Remember</b>${item.lesson}</div>
           ${FQ.Weave ? FQ.Weave.quickHTML(item) : ''}
+          </details>
           ${(item.type === 'single' || item.type === 'ebsr') && FQ.run && FQ.run.lesson && !FQ.run.lesson.writeDay ? '<div class="comeback-note">🔁 This one comes back as a <b>Comeback ×2</b> question in the Bonus Game. Nail it there for double rewards!</div>' : ''}</div>`;
       }
       if (['ok', 'half', 'miss'].includes(st.status) && ctx.reader && !st.evidence) {
@@ -157,6 +184,10 @@ FQ.Items = (() => {
       ctx.record(item, st);
       render(item, host, ctx);
       const f = host.querySelector('.fbwrap'); if (f && f.firstElementChild) f.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (FQ.settings.autoSpeak && FQ.Speech && f && f.firstElementChild) {   // 🔊 read the short part of the feedback
+        const h = f.querySelector('h4'), w = f.querySelector('.trapcard p, .why');
+        FQ.Speech.say([h && h.textContent, w && w.textContent].filter(Boolean).map(x => x.replace(/[\uD800-\uDFFF]|[\u2600-\u27BF]/g, '').trim()).map(x => /[.!?]$/.test(x) ? x : x + '.').join(' '));
+      }
     }
 
     function wireCommon() { if (ctx.terms && FQ.linkTerms) FQ.linkTerms(host.querySelectorAll('.stem'), ctx.terms); if (FQ.Weave) FQ.Weave.bindItem(host, item, st); }
@@ -220,9 +251,14 @@ FQ.Items = (() => {
         if (!finished && st.partOk[0] && !st.partOk[1]) st.page = 1;
         if (!finished && !st.partOk[0] && st.partOk[1]) st.page = 0;
         const show = finished ? [0, 1] : [st.page];
-        body.innerHTML = `<div class="twopart rd">This item has two parts. First, answer part A. Then, answer part B.</div>
+        const fixing = !finished && (st.partOk[0] || st.partOk[1]);
+        const picked = k => { const s = st.sel[k], a = s instanceof Set ? [...s] : s === null ? [] : [s]; return a.map(i => `<b>${l(i)}.</b> ${item.parts[k].options[i].t}`).join('<br>'); };
+        // Part B asks about Part A, so Part A stays in view (Test-Day Mode keeps the real test's separate pages)
+        const recap = k => { const o = 1 - k; if (finished || FQ.state.testMode || (k === 0 && !st.partOk[1])) return '';
+          return `<div class="partrecap"><small>${o ? 'Your Part B proof (right ✓)' : `Remember Part A${st.partOk[0] ? ' (right ✓)' : ''}`}</small>${o ? '' : `<div>${item.parts[0].stem.replace(/<b>Part A:<\/b>\s*/, '')}</div>`}<div class="pr-a">${o ? '' : 'Your answer: '}${picked(o) || 'not answered yet. Go back to Part A first.'}</div></div>`; };
+        body.innerHTML = `<div class="twopart rd">${fixing ? `Part ${st.partOk[0] ? 'A' : 'B'} is right. Now fix Part ${st.partOk[0] ? 'B' : 'A'}.` : 'This item has two parts. First, answer part A. Then, answer part B.'}</div>
           ${finished ? '' : `<div class="pagetabs">${item.parts.map((p, k) => `<button class="pgt ${st.page === k ? 'on' : ''} ${(p.select ? st.sel[k].size === p.select : st.sel[k] !== null) ? 'ans' : ''}" data-pg="${k}">Part ${k ? 'B' : 'A'} · Page ${k + 1} of 2</button>`).join('')}</div>`}` +
-          show.map(k => { const p = item.parts[k]; return `<div class="part ${st.partOk[k] && !finished ? 'locked-ok' : ''}" data-part="${k}">
+          show.map(k => { const p = item.parts[k]; return `<div class="part ${st.partOk[k] && !finished ? 'locked-ok' : ''}" data-part="${k}">${recap(k)}
           <div class="stem rd hlable" data-hl="p${k}" style="margin-top:0">${(st.hl && st.hl['p' + k]) || p.stem}${st.partOk[k] && !finished ? ' <span class="pill g">✓ locked in</span>' : ''}</div>
           ${optionsHTML(p.options, i => p.select ? st.sel[k].has(i) : st.sel[k] === i, st.out[k], !!p.select, st.marks && st.marks[k], finished || st.partOk[k])}
           ${p.select && !finished && !st.partOk[k] ? `<div class="selcount">Selected ${st.sel[k].size} of ${p.select}</div>` : ''}
@@ -257,7 +293,7 @@ FQ.Items = (() => {
       });
       let partNote = '';
       const okA = partOk[0], okB = partOk[1];
-      if (okA && !okB) partNote = '✅ Part A is right and locked in. Now find the quote that PROVES it. 🔒';
+      if (okA && !okB) partNote = '✅ Part A is right and locked in. Now find the quote that PROVES it.';
       if (!okA && okB) partNote = '✅ Part B is right! Use that quote to rethink Part A — what does it prove?';
       return { correct: !wrongs.length, wrongs, rightWhys: [], partNote };
     },

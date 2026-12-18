@@ -32,6 +32,31 @@ FQ.critters = [
   { id: 'prose-peacock', name: 'Prose Peacock', e: '🦚', r: 'Legendary' },
   { id: 'lit-lion', name: 'Golden Lion of Literature', e: '🦁', r: 'Chroma' }
 ];
+// each critter's "skill power": one quick ELA tip that matches its name (shown when you open or look at it)
+FQ.critterTips = {
+  'comma-cat': 'Joining two complete sentences with and, but, or so? Put a comma before the joining word.',
+  'period-pup': 'A complete sentence needs a subject and a verb, and it makes sense alone. If it can’t stand alone, it’s a fragment.',
+  'noun-newt': 'A noun names a person, place, thing, or idea.',
+  'verb-bunny': 'Verbs show action or a state of being. Keep the tense the same unless the time really changes.',
+  'gist-fish': 'The gist is the big idea in a few words. Ask: what is this mostly about?',
+  'draft-duck': 'A first draft is for getting ideas down. Make it better when you revise: add proof and cut extra words.',
+  'simile-snail': 'A simile compares two things using like or as: “slow as a snail.”',
+  'context-crab': 'Stuck on a word? Read the sentences around it and look for clues.',
+  'claim-koala': 'A claim is what you argue is true. Back it up with reasons and evidence.',
+  'quill-fox': 'Pick precise words. “Sprinted” says more than “ran fast.”',
+  'thesis-turtle': 'Put your main point up front, so readers know where you’re headed.',
+  'metaphor-moth': 'A metaphor compares without like or as: “The classroom was a zoo.”',
+  'inference-owl': 'Inference = clues in the text + what you already know.',
+  'evidence-eagle': 'Find the exact sentence that proves your answer. That’s your evidence.',
+  'syntax-swan': 'Mix short and long sentences to make your writing flow.',
+  'theme-tiger': 'A theme is a message about life, not one word. “Courage” is a topic. “Courage means acting even when you’re scared” is a theme.',
+  'plot-panda': 'Plot goes from the exposition to the rising action, climax, falling action, and resolution.',
+  'mood-monkey': 'Mood is how the reader feels. Look at the setting and the author’s word choice.',
+  'diction-dragon': 'Diction means word choice. “Slim” and “skinny” mean almost the same thing, but they feel different.',
+  'unicorn': 'Before you answer, put the question in your own words.',
+  'prose-peacock': 'Show, don’t just tell: “Her hands shook” shows she was nervous.',
+  'lit-lion': 'Read like a writer: ask why the author made each choice.'
+};
 FQ.rollCritter = () => {
   const tot = Object.values(FQ.rarities).reduce((s, r) => s + r.weight, 0);
   let x = Math.random() * tot, rar = 'Common';
